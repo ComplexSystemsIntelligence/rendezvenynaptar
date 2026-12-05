@@ -1,0 +1,52 @@
+# Kiadás (14. modul): egy GitHub-kiadás közzétételekor a konténerképek a kiadás címkéjével
+# (például v1.2.0) is felkerülnek, és a kiadáshoz csatolódik a követelmény–teszt tábla.
+# A kiadást ember hozza létre és hagyja jóvá; az éles telepítés a 15. modul témája.
+name: Kiadás
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  kepek:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        resz: [api, web]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/rendezvenynaptar-${{ matrix.resz }}
+          tags: |
+            type=raw,value=${{ github.event.release.tag_name }}
+            type=sha
+      - uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.resz }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  lefedettseg:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.2
+      - name: Követelmény–teszt tábla a kiadáshoz
+        working-directory: api
+        run: uv run --frozen python scripts/lefedettseg.py --markdown > ../kovetelmeny-teszt.md
+      - run: gh release upload "${{ github.event.release.tag_name }}" kovetelmeny-teszt.md --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

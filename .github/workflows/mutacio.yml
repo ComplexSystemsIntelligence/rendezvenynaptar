@@ -1,0 +1,37 @@
+# Mutációs tesztelés hetente és kézzel (12. modul): lassú, ezért nem minden pull requesten fut.
+# Az eredmény a futás összefoglalójába kerül; a túlélők vizsgálata emberi feladat.
+name: Mutációs tesztelés
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"   # hétfőnként 3:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mutmut:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: api/uv.lock
+      - run: uv sync --frozen
+      - run: uv run mutmut run || true
+      - name: Összefoglaló
+        run: |
+          {
+            echo "## Mutációs tesztelés"
+            echo
+            echo '```'
+            uv run mutmut results 2>&1 | grep -v ": killed" | tail -40
+            echo '```'
+            echo "Dokumentált egyenértékű mutánsok: docs/tesztstrategia.md"
+          } >> "$GITHUB_STEP_SUMMARY"

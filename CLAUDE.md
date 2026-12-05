@@ -53,3 +53,9 @@ Projektleírás: @docs/mintaprojekt.md · Alapelvek: @docs/alapelvek.md
 - Adatbázis nélküli egységteszt: `@pytest.mark.db_nelkul`; tulajdonságalapú teszt: Hypothesis
 - Végponttól végpontig: web/e2e (Playwright), szerep, címke és szöveg szerinti kereséssel; CSS-osztályra nem építünk
 - „Kész” csak zöld ellenőrzéssel: a Stop-hook (.claude/hooks/kesz.py) futtatja a gyors kört; bizonyítékot mutass, ne állíts
+
+## CI/CD (14. modul, ADR-0007)
+- A main ág kapuja a .github/workflows/ellenorzes.yml; a helyi `make ellenorzes` és `make e2e` ugyanazt futtatja
+- CI-t nem kapcsolunk ki és küszöböt nem csökkentünk a zöld kedvéért; bukó CI-nél a hibát javítjuk
+- Munkafolyamatban titok csak `secrets.*`-ből; a jogosultság (`permissions`) feladatonként a legszűkebb
+- Kiadást ember hoz létre (docs/kiadas.md); az ágens kiadási jegyzetet javasolhat, de nem címkéz és nem telepít

@@ -7,6 +7,7 @@ export default defineConfig({
   server: { proxy: { "/api": "http://localhost:8000" } },
   test: {
     environment: "jsdom",
+    include: ["src/**/*.test.{ts,tsx}"], // a web/e2e Playwright-tesztjei nem a Vitesthez tartoznak
     setupFiles: ["./src/teszt/beallitas.ts"],
     globals: false,
   },

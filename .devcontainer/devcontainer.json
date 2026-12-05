@@ -14,7 +14,7 @@
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
   },
   "remoteUser": "vscode",
-  "postCreateCommand": "pip install --user uv && npm install -g pnpm@9",
+  "postCreateCommand": "pip install --user uv && corepack enable",
   "forwardPorts": [8000, 5173],
   "customizations": {
     "vscode": {

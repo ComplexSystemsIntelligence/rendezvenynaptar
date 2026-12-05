@@ -1,5 +1,7 @@
 # Rendezvénynaptár – mintaprojekt
 
+[![Ellenőrzés](https://github.com/ComplexSystemsIntelligence/rendezvenynaptar/actions/workflows/ellenorzes.yml/badge.svg)](https://github.com/ComplexSystemsIntelligence/rendezvenynaptar/actions/workflows/ellenorzes.yml)
+
 A *Vibe coding és hatékony szoftverfejlesztés MI-ágensekkel* (Pannon Egyetem) nyílt tankönyv mintaprojektje: egyetemi rendezvénynaptár, amelyet több szervezeti egység több szerepkörű munkatársa szerkeszt, rendezvényenként rögzíti az igényeket, a felelősöket és a médiamegjelenést, és amelynek nyilvános része a honlapon és mobilon is megjelenik.
 
 - Kézikönyv: <https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/>
