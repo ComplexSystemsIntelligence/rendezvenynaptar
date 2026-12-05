@@ -16,9 +16,10 @@ from sqlalchemy import text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
 from app import db  # noqa: E402
-from app.modellek import Alap, Egyseg, Felhasznalo, RendezvenyTipus, Szerep, Szerepkor  # noqa: E402
+from app.modellek import Alap, Campus, Egyseg, Felhasznalo, Szerep, Szerepkor, Tema  # noqa: E402
 
 API = os.path.dirname(os.path.dirname(__file__))
+TORZSADAT = {"tema", "campus"}
 
 
 def alembic_config() -> Config:
@@ -36,7 +37,8 @@ def sema():
 
 @pytest.fixture(autouse=True)
 def ures_tablak():
-    tablak = ", ".join(t.name for t in Alap.metadata.sorted_tables)
+    # A témák és campusok törzsadatai a 0006-os migrációból jönnek (REQ-206), ezeket nem ürítjük.
+    tablak = ", ".join(t.name for t in Alap.metadata.sorted_tables if t.name not in TORZSADAT)
     with db.motor().begin() as k:
         k.execute(text(f"TRUNCATE {tablak} RESTART IDENTITY CASCADE"))
     yield
@@ -61,19 +63,22 @@ def kliens(app):
 
 
 class Szereplok:
-    """Két kar, három egység és szerepkörönként egy-egy tesztfelhasználó."""
+    """Két kar, három egység, a migráció témái és campusai, valamint tesztfelhasználók.
+
+    Közös karbantartás (ADR-0006): a szerkesztéshez nem kell szerepkör; a szerepkörök csak az
+    egységhez tartozást (egységen belüli láthatóság) és az értesítések címzettjeit jelölik.
+    """
 
     def __init__(self, s: Session, app):
         self.s, self.app = s, app
         self.ttk = Egyseg(nev="Informatikai Intézet", kar="Műszaki Informatikai Kar")
         self.mik2 = Egyseg(nev="Villamosmérnöki Intézet", kar="Műszaki Informatikai Kar")
         self.gtk = Egyseg(nev="Gazdaságtudományi Kar Dékáni Hivatal", kar="Gazdaságtudományi Kar")
-        self.eloadas, self.nyilt_nap = RendezvenyTipus(nev="Előadás"), RendezvenyTipus(nev="Nyílt nap")
-        s.add_all([self.ttk, self.mik2, self.gtk, self.eloadas, self.nyilt_nap])
+        s.add_all([self.ttk, self.mik2, self.gtk])
         s.flush()
+        self.tema = {t.nev: t for t in s.query(Tema)}
+        self.campus = {c.nev: c for c in s.query(Campus)}
         self.szervezo = self._f("Szervező Szilvia", "szervezo@teszt.hu", (Szerep.szervezo, self.ttk))
-        self.jovahagyo = self._f("Jóváhagyó János", "jovahagyo@teszt.hu", (Szerep.jovahagyo, self.ttk))
-        self.mas_jovahagyo = self._f("Másik Márta", "masik@teszt.hu", (Szerep.jovahagyo, self.gtk))
         self.kommunikacio = self._f("Kommunikációs Kata", "komm@teszt.hu", (Szerep.kommunikacio, self.gtk))
         self.egysegazda = self._f("Egységgazda Ede", "gazda@teszt.hu", (Szerep.egysegazda, self.ttk))
         self.munkatars = self._f("Munkatárs Mária", "munkatars@teszt.hu")
@@ -110,7 +115,8 @@ def adatok(egyseg_id: int, **felulir) -> dict:
         "befejezes": "2027-05-10T14:00:00+02:00",
         "helyszin": "Egyetem u. 10., B épület",
         "egyseg_id": egyseg_id,
-        "tipus_id": 1,  # Előadás (a Szereplok első típusa)
+        "tema_idk": [4],  # Tudomány (a 0006-os migráció sorrendje szerint)
+        "campus_idk": [1],  # Veszprém
         "lathatosag": "nyilvanos",
         "felelosok": [{"nev": "Szervező Szilvia", "email": "szervezo@teszt.hu"}],
     }
@@ -133,27 +139,29 @@ def ertesito(app):
 def rendezveny(sz):
     """Gyár: létrehoz egy rendezvényt a TTK szervezőjével, és a kívánt állapotba viszi."""
 
-    def gyar(allapot: str = "piszkozat", **felulir) -> int:
-        k = sz.kliens(sz.szervezo)
+    def gyar(allapot: str = "piszkozat", ki: Felhasznalo | None = None, **felulir) -> int:
+        k = sz.kliens(ki or sz.szervezo)
         r = k.post("/api/rendezvenyek", json=adatok(sz.ttk.id, **felulir))
         assert r.status_code == 201, r.text
         rid = r.json()["id"]
-        lepesek = {
-            "piszkozat": [],
-            "bekuldott": [(sz.szervezo, "bekuldes")],
-            "jovahagyott": [(sz.szervezo, "bekuldes"), (sz.jovahagyo, "jovahagyas")],
-            "visszakuldott": [(sz.szervezo, "bekuldes"), (sz.jovahagyo, "visszakuldes")],
-            "lemondott": [(sz.szervezo, "lemondas")],
-        }[allapot]
-        for ki, muvelet in lepesek:
-            torzs = (
-                {"indoklas": "Hiányzik a helyszín pontos megnevezése."} if muvelet == "visszakuldes" else None
-            )
-            v = sz.kliens(ki).post(f"/api/rendezvenyek/{rid}/{muvelet}", json=torzs)
+        for muvelet in {"piszkozat": [], "kozzetett": ["kozzetetel"], "lemondott": ["lemondas"]}[allapot]:
+            v = k.post(f"/api/rendezvenyek/{rid}/{muvelet}")
             assert v.status_code == 200, v.text
         return rid
 
     return gyar
+
+
+@pytest.fixture
+def tar(app, tmp_path):
+    """A háttérdokumentumok ideiglenes könyvtárba kerülnek (REQ-207)."""
+    from app.modulok.dokumentumok.tar import KonyvtarTar
+    from app.modulok.dokumentumok.tar import tar as fuggoseg
+
+    t = KonyvtarTar(tmp_path)
+    app.dependency_overrides[fuggoseg] = lambda: t
+    yield t
+    app.dependency_overrides.pop(fuggoseg, None)
 
 
 @pytest.fixture

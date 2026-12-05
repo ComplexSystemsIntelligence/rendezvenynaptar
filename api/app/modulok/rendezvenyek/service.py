@@ -1,21 +1,21 @@
-"""A rendezvények üzleti szabályai: rögzítés, láthatóság, módosítás, ütközésfigyelés."""
+"""A rendezvények üzleti szabályai: rögzítés, láthatóság, módosítás, ütközésfigyelés.
 
-from datetime import datetime, time, timedelta
+ADR-0006 (közös karbantartás): bármely bejelentkezett munkatárs létrehozhat és módosíthat rendezvényt
+(REQ-201, REQ-202); a felelősséget a napló adja, nem a szerepkör."""
+
+from datetime import UTC, datetime, time, timedelta
 
 from sqlalchemy import Select, or_, select
 from sqlalchemy.orm import Session
 
 from app.hibak import Problema
-from app.modulok.jogosultsag.models import Egyseg, Felhasznalo, Szerep
-from app.modulok.jogosultsag.service import megkovetel
-from app.modulok.rendezvenyek.models import Allapot, Felelos, Lathatosag, Rendezveny, RendezvenyTipus
+from app.modulok.jogosultsag.models import Egyseg, Felhasznalo
+from app.modulok.munkafolyamat.models import NaploBejegyzes
+from app.modulok.rendezvenyek.models import Allapot, Campus, Felelos, Lathatosag, Rendezveny, Tema
 from app.modulok.rendezvenyek.schemas import RendezvenyAdatok, RendezvenyModositas
 from app.sema import BUDAPEST
 
-KOZZETETT = (Allapot.jovahagyott, Allapot.lemondott)
-# Beküldött (és – a K-05 döntéséig, REQ-028 – jóváhagyott) állapotban csak ez módosítható (REQ-022)
-CSAK_MEGJEGYZES = (Allapot.bekuldott, Allapot.jovahagyott)
-SZERKESZTHETO = (Allapot.piszkozat, Allapot.visszakuldott)
+NYILVANOSAN_LATHATO = (Allapot.kozzetett, Allapot.lemondott)
 
 
 def _egyseg(s: Session, egyseg_id: int) -> Egyseg:
@@ -27,39 +27,39 @@ def _egyseg(s: Session, egyseg_id: int) -> Egyseg:
     return e
 
 
-def _tipus(s: Session, tipus_id: int) -> None:
-    if s.get(RendezvenyTipus, tipus_id) is None:
+def _cimkek(s: Session, modell: type[Tema] | type[Campus], idk: list[int], mezo: str) -> list:
+    talalt = list(s.scalars(select(modell).where(modell.id.in_(set(idk)))))
+    if len(talalt) != len(set(idk)):
         raise Problema(
-            422, "Ismeretlen rendezvénytípus.", [{"mezo": "tipus_id", "uzenet": "nincs ilyen típus"}]
+            422, "Ismeretlen azonosító.", [{"mezo": mezo, "uzenet": "ismeretlen érték a listában"}]
         )
+    return talalt
 
 
 def letrehoz(s: Session, f: Felhasznalo, adatok: RendezvenyAdatok) -> Rendezveny:
-    """REQ-001…003, REQ-006: piszkozat létrehozása; csak az egység szervezője teheti (NFR-04)."""
+    """REQ-001…005, REQ-201, REQ-204, REQ-205: piszkozat bármely munkatárstól, bármely egység nevében."""
     _egyseg(s, adatok.egyseg_id)
-    _tipus(s, adatok.tipus_id)
-    megkovetel(f, adatok.egyseg_id, Szerep.szervezo)
-    mezok = adatok.model_dump(exclude={"felelosok"})
+    mezok = adatok.model_dump(exclude={"felelosok", "tema_idk", "campus_idk"})
     r = Rendezveny(**mezok, allapot=Allapot.piszkozat, letrehozo_id=f.id)
     r.felelosok = [Felelos(nev=fe.nev, email=str(fe.email)) for fe in adatok.felelosok]
+    r.temak = _cimkek(s, Tema, adatok.tema_idk, "tema_idk")
+    r.campusok = _cimkek(s, Campus, adatok.campus_idk, "campus_idk")
     s.add(r)
     s.flush()
     return r
 
 
 def lathato(f: Felhasznalo | None, r: Rendezveny) -> bool:
-    """REQ-042: ki láthatja a rendezvényt.
+    """REQ-042 közös karbantartás mellett (ADR-0006, K-13):
 
-    - az egység tagjai (bármely szerepkör) minden állapotban látják;
-    - közzétett (jóváhagyott vagy lemondott) állapotban: nyilvános – mindenki,
-      egyetemi – minden bejelentkezett munkatárs, egységen belüli – csak az egység tagjai."""
-    if f is not None and r.egyseg_id in f.egysegei():
-        return True
-    if r.allapot not in KOZZETETT:
-        return False
-    if r.lathatosag == Lathatosag.nyilvanos:
-        return True
-    return r.lathatosag == Lathatosag.egyetemi and f is not None
+    - bejelentkezett munkatárs minden állapotban látja a nyilvános és az egyetemi rendezvényeket;
+      az egységen belülieket csak az egység tagjai;
+    - látogató: a nyilvános, közzétett (vagy közzététel után lemondott) rendezvényeket."""
+    if f is not None:
+        return r.lathatosag != Lathatosag.egysegen_beluli or r.egyseg_id in f.egysegei()
+    return (
+        r.lathatosag == Lathatosag.nyilvanos and r.allapot in NYILVANOSAN_LATHATO and r.kozzeteve is not None
+    )
 
 
 def lekerdez(s: Session, f: Felhasznalo | None, rendezveny_id: int) -> Rendezveny:
@@ -72,11 +72,8 @@ def lekerdez(s: Session, f: Felhasznalo | None, rendezveny_id: int) -> Rendezven
 
 def lathato_lekerdezes(f: Felhasznalo) -> Select:
     """A lathato() szabálya SQL-ben, hogy a lista ne a memóriában szűrjön (NFR-01)."""
-    feltetel = (Rendezveny.allapot.in_(KOZZETETT)) & (
-        Rendezveny.lathatosag.in_((Lathatosag.nyilvanos, Lathatosag.egyetemi))
-    )
-    egysegek = f.egysegei()
-    if egysegek:
+    feltetel = Rendezveny.lathatosag != Lathatosag.egysegen_beluli
+    if egysegek := f.egysegei():
         feltetel = or_(feltetel, Rendezveny.egyseg_id.in_(egysegek))
     return select(Rendezveny).where(feltetel)
 
@@ -91,18 +88,12 @@ def lista(s: Session, f: Felhasznalo, allapot: Allapot | None, egyseg: int | Non
 
 
 def modosit(s: Session, f: Felhasznalo, rendezveny_id: int, adatok: RendezvenyModositas) -> Rendezveny:
-    """REQ-022: beküldött állapotban csak a megjegyzés módosítható; a lemondott nem módosítható."""
+    """REQ-202: bármely munkatárs módosíthatja, ami számára látható; minden módosítás a naplóba kerül.
+    Lemondott rendezvény nem módosítható (409)."""
     r = lekerdez(s, f, rendezveny_id)
-    megkovetel(f, r.egyseg_id, Szerep.szervezo)
     valtozas = adatok.model_dump(exclude_unset=True)
     if r.allapot == Allapot.lemondott:
         raise Problema(409, "Lemondott rendezvény nem módosítható.")
-    if r.allapot in CSAK_MEGJEGYZES and set(valtozas) - {"megjegyzes"}:
-        raise Problema(
-            409,
-            f"„{r.allapot.value}” állapotban csak a megjegyzés módosítható; "
-            "más változtatáshoz előbb vond vissza a beküldést.",
-        )
     kezdes = valtozas.get("kezdes", r.kezdes)
     befejezes = valtozas.get("befejezes", r.befejezes)
     if befejezes <= kezdes:  # REQ-003 a meglévő és az új időpont együttesére
@@ -111,19 +102,47 @@ def modosit(s: Session, f: Felhasznalo, rendezveny_id: int, adatok: RendezvenyMo
             "Érvénytelen időpontok.",
             [{"mezo": "befejezes", "uzenet": "a befejezésnek később kell lennie a kezdésnél"}],
         )
-    if valtozas.get("tipus_id") is not None:
-        _tipus(s, valtozas["tipus_id"])
+    if "egyseg_id" in valtozas:
+        _egyseg(s, valtozas["egyseg_id"])
     felelosok = valtozas.pop("felelosok", None)
+    tema_idk = valtozas.pop("tema_idk", None)
+    campus_idk = valtozas.pop("campus_idk", None)
+    # A naplóba csak a ténylegesen megváltozott mezők kerülnek (a felület a teljes űrlapot küldi).
+    mezok = [m for m, ertek in valtozas.items() if getattr(r, m) != ertek]
     for mezo, ertek in valtozas.items():
         setattr(r, mezo, ertek)
     if felelosok is not None:
-        r.felelosok = [Felelos(nev=fe["nev"], email=str(fe["email"])) for fe in felelosok]
+        uj = [(fe["nev"], str(fe["email"])) for fe in felelosok]
+        if uj != [(fe.nev, fe.email) for fe in r.felelosok]:
+            mezok.append("felelosok")
+            r.felelosok = [Felelos(nev=nev, email=email) for nev, email in uj]
+    if tema_idk is not None:
+        if set(tema_idk) != {t.id for t in r.temak}:
+            mezok.append("tema_idk")
+        r.temak = _cimkek(s, Tema, tema_idk, "tema_idk")
+    if campus_idk is not None:
+        if set(campus_idk) != {c.id for c in r.campusok}:
+            mezok.append("campus_idk")
+        r.campusok = _cimkek(s, Campus, campus_idk, "campus_idk")
+    mezok.sort()
+    if mezok:
+        r.modosito_id, r.modositva = f.id, datetime.now(UTC)
+        s.add(
+            NaploBejegyzes(
+                rendezveny_id=r.id,
+                felhasznalo_id=f.id,
+                regi_allapot=r.allapot,
+                uj_allapot=r.allapot,
+                mezok=mezok,
+            )
+        )
     s.flush()
+    s.refresh(r)
     return r
 
 
 def figyelmeztetesek(s: Session, r: Rendezveny) -> list[str]:
-    """REQ-005: ugyanazon a napon (Europe/Budapest) ugyanannak a karnak másik jóváhagyott, kiemelt
+    """REQ-005: ugyanazon a napon (Europe/Budapest) ugyanannak a karnak másik közzétett, kiemelt
     rendezvénye – figyelmeztetés, de nem akadály. Hogy mi „kiemelt”, a K-04 dönti el."""
     if not r.kiemelt or not r.egyseg.kar:
         return []
@@ -137,9 +156,17 @@ def figyelmeztetesek(s: Session, r: Rendezveny) -> list[str]:
             Egyseg.kar == r.egyseg.kar,
             Rendezveny.id != r.id,
             Rendezveny.kiemelt.is_(True),
-            Rendezveny.allapot == Allapot.jovahagyott,
+            Rendezveny.allapot == Allapot.kozzetett,
             Rendezveny.kezdes >= tol,
             Rendezveny.kezdes < ig,
         )
     ).all()
     return [f"Ütközés: ugyanezen a napon a kar kiemelt rendezvénye: {u.cim}" for u in utkozok]
+
+
+def temak(s: Session) -> list[Tema]:
+    return list(s.scalars(select(Tema).order_by(Tema.nev)))
+
+
+def campusok(s: Session) -> list[Campus]:
+    return list(s.scalars(select(Campus).order_by(Campus.nev)))

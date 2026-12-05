@@ -39,14 +39,14 @@ def test_ac050a_atiranyit_a_szolgaltatohoz(kliens_oidc):
 
 def test_req050_visszahivas_munkamenetet_ad_es_letezo_felhasznalot_koti(kliens_oidc, monkeypatch, sz):
     _szolgaltato(
-        monkeypatch, {"email": "Jovahagyo@teszt.hu", "email_verified": True, "name": "Jóváhagyó János"}
+        monkeypatch, {"email": "Szervezo@teszt.hu", "email_verified": True, "name": "Szervező Szilvia"}
     )
-    kliens_oidc.get("/api/auth/bejelentkezes", params={"vissza": "/jovahagyas"})
+    kliens_oidc.get("/api/auth/bejelentkezes", params={"vissza": "/feladatok"})
     r = kliens_oidc.get("/api/auth/visszahivas")
-    assert r.status_code == 302 and r.headers["location"] == "/jovahagyas"
+    assert r.status_code == 302 and r.headers["location"] == "/feladatok"
     assert "httponly" in r.headers["set-cookie"].lower()
     me = kliens_oidc.get("/api/me").json()
-    assert me["email"] == "jovahagyo@teszt.hu" and me["szerepkorok"][0]["szerep"] == "jovahagyo"
+    assert me["email"] == "szervezo@teszt.hu" and me["szerepkorok"][0]["szerep"] == "szervezo"
 
 
 def test_ac050b_ellenorizetlen_email_401(kliens_oidc, monkeypatch):

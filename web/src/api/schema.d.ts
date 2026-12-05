@@ -12,8 +12,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Nyilvános, jóváhagyott (vagy lemondott) rendezvények listája
-         * @description REQ-040, REQ-041, REQ-042, REQ-043, REQ-027, NFR-03 (személyes adat nélkül)
+         * Nyilvános, közzétett (vagy közzététel után lemondott) rendezvények listája
+         * @description REQ-040, REQ-041, REQ-042, REQ-043, REQ-027, REQ-206, NFR-03 (személyes adat nélkül)
          */
         get: operations["nyilvanosRendezvenyek"];
         put?: never;
@@ -41,15 +41,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/public/tipusok": {
+    "/api/public/temak": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** A rendezvénytípusok listája (REQ-006; a lista tartalma K-10) */
-        get: operations["rendezvenyTipusok"];
+        /** A témák listája (REQ-204) */
+        get: operations["temak"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/campusok": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A campusok listája (REQ-205) */
+        get: operations["campusok"];
         put?: never;
         post?: never;
         delete?: never;
@@ -192,7 +209,7 @@ export interface paths {
         /** A felhasználó által látható rendezvények (REQ-042) */
         get: operations["rendezvenyekListaja"];
         put?: never;
-        /** Piszkozat létrehozása (REQ-001, REQ-002, REQ-003, REQ-005) */
+        /** Piszkozat létrehozása bármely munkatárstól, bármely egység nevében (REQ-001…005, REQ-201, REQ-204, REQ-205) */
         post: operations["rendezvenyLetrehozas"];
         delete?: never;
         options?: never;
@@ -216,11 +233,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Módosítás; beküldött állapotban csak a megjegyzés (REQ-022) */
+        /** Módosítás bármely munkatárstól, aki látja; naplózva (REQ-202). Lemondott rendezvénynél 409. */
         patch: operations["rendezvenyModositas"];
         trace?: never;
     };
-    "/api/rendezvenyek/{rendezvenyId}/bekuldes": {
+    "/api/rendezvenyek/{rendezvenyId}/kozzetetel": {
         parameters: {
             query?: never;
             header?: never;
@@ -231,8 +248,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Beküldés jóváhagyásra (REQ-020, REQ-021) */
-        post: operations["bekuldes"];
+        /** Közzététel jóváhagyás nélkül (REQ-203, REQ-040) */
+        post: operations["kozzetetel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -250,46 +267,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** A beküldés visszavonása piszkozatba (REQ-022) */
+        /** A közzététel visszavonása piszkozatba (REQ-203) */
         post: operations["visszavonas"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/rendezvenyek/{rendezvenyId}/jovahagyas": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                rendezvenyId: components["parameters"]["RendezvenyId"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Jóváhagyás (REQ-023, REQ-025, REQ-030, REQ-040) */
-        post: operations["jovahagyas"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/rendezvenyek/{rendezvenyId}/visszakuldes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                rendezvenyId: components["parameters"]["RendezvenyId"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Visszaküldés kötelező indoklással (REQ-024, REQ-025) */
-        post: operations["visszakuldes"];
         delete?: never;
         options?: never;
         head?: never;
@@ -307,7 +286,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Lemondás (REQ-027) */
+        /** Lemondás bármely munkatárstól (REQ-027, REQ-203) */
         post: operations["lemondas"];
         delete?: never;
         options?: never;
@@ -324,7 +303,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Az állapotváltozások naplója (NFR-05) */
+        /** Az állapotváltozások és módosítások naplója; mindenki látja, aki a rendezvényt (NFR-05, REQ-202) */
         get: operations["allapotNaplo"];
         put?: never;
         post?: never;
@@ -372,6 +351,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rendezvenyek/{rendezvenyId}/dokumentumok": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rendezvenyId: components["parameters"]["RendezvenyId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Háttérdokumentum feltöltése (REQ-207; PDF, Word, Excel, PowerPoint, PNG, JPEG; legfeljebb 20 MB) */
+        post: operations["dokumentumFeltoltes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dokumentumok/{dokumentumId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dokumentumId: number;
+            };
+            cookie?: never;
+        };
+        /** Letöltés mellékletként (REQ-207; csak bejelentkezve) */
+        get: operations["dokumentumLetoltes"];
+        put?: never;
+        post?: never;
+        /** Törlés bármely munkatárstól, aki a rendezvényt látja; naplózva (REQ-207, REQ-202) */
+        delete: operations["dokumentumTorles"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/mediaigenyek": {
         parameters: {
             query?: never;
@@ -379,7 +397,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A kommunikációs feladatlista (REQ-030) */
+        /** A kommunikációs feladatlista; a lemondottak kivételével minden médiaigény (REQ-208) */
         get: operations["mediaigenyekListaja"];
         put?: never;
         post?: never;
@@ -414,11 +432,11 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {string} */
-        Allapot: "piszkozat" | "bekuldott" | "jovahagyott" | "visszakuldott" | "lemondott";
+        Allapot: "piszkozat" | "kozzetett" | "lemondott";
         /** @enum {string} */
         Lathatosag: "nyilvanos" | "egyetemi" | "egysegen_beluli";
         /** @enum {string} */
-        Szerep: "szervezo" | "jovahagyo" | "kommunikacio" | "egysegazda";
+        Szerep: "szervezo" | "kommunikacio" | "egysegazda";
         /** @enum {string} */
         IgenyTipus: "helyszin" | "technika" | "ellatas" | "egyeb";
         /** @enum {string} */
@@ -431,7 +449,8 @@ export interface components {
             /** @description az egység kara (REQ-005) */
             kar?: string | null;
         };
-        RendezvenyTipus: {
+        /** @description téma vagy campus (REQ-204, REQ-205) */
+        Cimke: {
             id: number;
             nev: string;
         };
@@ -457,22 +476,26 @@ export interface components {
             /** Format: email */
             email: string;
         };
-        RendezvenyAdatok: {
+        RendezvenyAlap: {
             cim: string;
-            leiras?: string;
+            leiras?: string | null;
             /** Format: date-time */
             kezdes: string;
             /** Format: date-time */
             befejezes: string;
             helyszin: string;
             egyseg_id: number;
-            /** @description rendezvénytípus (REQ-006) */
-            tipus_id: number;
             lathatosag: components["schemas"]["Lathatosag"];
             /** @default false */
             kiemelt: boolean;
-            megjegyzes?: string;
+            megjegyzes?: string | null;
             felelosok: components["schemas"]["Felelos"][];
+        };
+        RendezvenyAdatok: components["schemas"]["RendezvenyAlap"] & {
+            /** @description témák (REQ-204) */
+            tema_idk: number[];
+            /** @description campusok (REQ-205) */
+            campus_idk: number[];
         };
         /** @description részleges módosítás; minden mező opcionális */
         RendezvenyModositas: {
@@ -483,26 +506,49 @@ export interface components {
             /** Format: date-time */
             befejezes?: string;
             helyszin?: string;
-            tipus_id?: number;
+            egyseg_id?: number;
+            tema_idk?: number[];
+            campus_idk?: number[];
             lathatosag?: components["schemas"]["Lathatosag"];
             kiemelt?: boolean;
             megjegyzes?: string;
             felelosok?: components["schemas"]["Felelos"][];
         };
-        Rendezveny: components["schemas"]["RendezvenyAdatok"] & {
+        Rendezveny: components["schemas"]["RendezvenyAlap"] & {
             id: number;
+            temak: components["schemas"]["Cimke"][];
+            campusok: components["schemas"]["Cimke"][];
             allapot: components["schemas"]["Allapot"];
             /** Format: date-time */
             letrehozva: string;
-            /** @description a jóváhagyó neve (REQ-023) */
-            jovahagyta?: string | null;
+            /** @description aki utoljára közzétette (REQ-203) */
+            kozzetette?: string | null;
+            /**
+             * Format: date-time
+             * @description az első közzététel ideje
+             */
+            kozzeteve?: string | null;
+            /** @description az utolsó módosító (REQ-202) */
+            modositotta?: string | null;
             /** Format: date-time */
-            jovahagyva?: string | null;
-            visszakuldes_indoklasa?: string | null;
+            modositva?: string | null;
             igenyek: components["schemas"]["SzervezesiIgeny"][];
             mediaigenyek: components["schemas"]["Mediaigeny"][];
+            dokumentumok: components["schemas"]["Dokumentum"][];
             /** @description nem blokkoló figyelmeztetések, pl. ütközés (REQ-005) */
             figyelmeztetesek: string[];
+        };
+        /** @description háttérdokumentum metaadatai (REQ-207); a nyilvános felületen nem jelenik meg */
+        Dokumentum: {
+            id: number;
+            fajlnev: string;
+            /** @description MIME-típus */
+            tipus: string;
+            /** @description bájt */
+            meret: number;
+            /** Format: date-time */
+            feltoltve: string;
+            feltoltotte: string;
         };
         /** @description nyilvános nézet személyes adat nélkül (NFR-03) */
         NyilvanosRendezveny: {
@@ -515,7 +561,8 @@ export interface components {
             befejezes: string;
             helyszin: string;
             egyseg: components["schemas"]["Egyseg"];
-            tipus: components["schemas"]["RendezvenyTipus"] | null;
+            temak: components["schemas"]["Cimke"][];
+            campusok: components["schemas"]["Cimke"][];
             /** @description lemondott rendezvény (REQ-027) */
             elmarad: boolean;
         };
@@ -550,6 +597,8 @@ export interface components {
             felhasznalo: string;
             regi_allapot: components["schemas"]["Allapot"];
             uj_allapot: components["schemas"]["Allapot"];
+            /** @description módosításnál a megváltozott mezők (REQ-202); állapotváltásnál null */
+            mezok?: string[] | null;
             megjegyzes?: string | null;
         };
         /** @description RFC 9457 Problem Details */
@@ -588,7 +637,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problema"];
             };
         };
-        /** @description a felhasználónak nincs jogosultsága a művelethez (REQ-025, NFR-04) */
+        /** @description a felhasználónak nincs jogosultsága a művelethez (NFR-04) */
         NincsJogosultsag: {
             headers: {
                 [name: string]: unknown;
@@ -638,8 +687,10 @@ export interface components {
     parameters: {
         RendezvenyId: number;
         EgysegId: number;
-        /** @description rendezvénytípus szerinti szűrés (REQ-043) */
-        Tipus: number;
+        /** @description témára szűrés; több érték esetén bármelyik egyezése elég (REQ-206) */
+        Tema: number[];
+        /** @description campusra szűrés; több érték esetén bármelyik egyezése elég (REQ-206) */
+        Campus: number[];
         /** @description a kezdés legkorábbi időpontja (alapértelmezés: most) */
         Tol: string;
         /** @description a kezdés legkésőbbi időpontja (alapértelmezés: tol + 92 nap) */
@@ -660,8 +711,10 @@ export interface operations {
                 ig?: components["parameters"]["Ig"];
                 /** @description szervezeti egység szerinti szűrés (REQ-043) */
                 egyseg?: number;
-                /** @description rendezvénytípus szerinti szűrés (REQ-043) */
-                tipus?: components["parameters"]["Tipus"];
+                /** @description témára szűrés; több érték esetén bármelyik egyezése elég (REQ-206) */
+                tema?: components["parameters"]["Tema"];
+                /** @description campusra szűrés; több érték esetén bármelyik egyezése elég (REQ-206) */
+                campus?: components["parameters"]["Campus"];
             };
             header?: never;
             path?: never;
@@ -685,8 +738,10 @@ export interface operations {
         parameters: {
             query?: {
                 egyseg?: number;
-                /** @description rendezvénytípus szerinti szűrés (REQ-043) */
-                tipus?: components["parameters"]["Tipus"];
+                /** @description témára szűrés; több érték esetén bármelyik egyezése elég (REQ-206) */
+                tema?: components["parameters"]["Tema"];
+                /** @description campusra szűrés; több érték esetén bármelyik egyezése elég (REQ-206) */
+                campus?: components["parameters"]["Campus"];
             };
             header?: never;
             path?: never;
@@ -706,7 +761,7 @@ export interface operations {
             429: components["responses"]["TulSokKeres"];
         };
     };
-    rendezvenyTipusok: {
+    temak: {
         parameters: {
             query?: never;
             header?: never;
@@ -715,13 +770,34 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description típusok név szerint */
+            /** @description név szerint rendezve */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RendezvenyTipus"][];
+                    "application/json": components["schemas"]["Cimke"][];
+                };
+            };
+            429: components["responses"]["TulSokKeres"];
+        };
+    };
+    campusok: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description név szerint rendezve */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cimke"][];
                 };
             };
             429: components["responses"]["TulSokKeres"];
@@ -929,7 +1005,6 @@ export interface operations {
                 };
             };
             401: components["responses"]["NincsBejelentkezve"];
-            403: components["responses"]["NincsJogosultsag"];
             422: components["responses"]["ErvenytelenAdat"];
         };
     };
@@ -982,13 +1057,12 @@ export interface operations {
                 };
             };
             401: components["responses"]["NincsBejelentkezve"];
-            403: components["responses"]["NincsJogosultsag"];
             404: components["responses"]["NemTalalhato"];
             409: components["responses"]["AllapotUtkozes"];
             422: components["responses"]["ErvenytelenAdat"];
         };
     };
-    bekuldes: {
+    kozzetetel: {
         parameters: {
             query?: never;
             header?: never;
@@ -1001,7 +1075,6 @@ export interface operations {
         responses: {
             200: components["responses"]["RendezvenyValasz"];
             401: components["responses"]["NincsBejelentkezve"];
-            403: components["responses"]["NincsJogosultsag"];
             404: components["responses"]["NemTalalhato"];
             409: components["responses"]["AllapotUtkozes"];
         };
@@ -1019,50 +1092,8 @@ export interface operations {
         responses: {
             200: components["responses"]["RendezvenyValasz"];
             401: components["responses"]["NincsBejelentkezve"];
-            403: components["responses"]["NincsJogosultsag"];
             404: components["responses"]["NemTalalhato"];
             409: components["responses"]["AllapotUtkozes"];
-        };
-    };
-    jovahagyas: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                rendezvenyId: components["parameters"]["RendezvenyId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: components["responses"]["RendezvenyValasz"];
-            401: components["responses"]["NincsBejelentkezve"];
-            403: components["responses"]["NincsJogosultsag"];
-            404: components["responses"]["NemTalalhato"];
-            409: components["responses"]["AllapotUtkozes"];
-        };
-    };
-    visszakuldes: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                rendezvenyId: components["parameters"]["RendezvenyId"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Indoklas"];
-            };
-        };
-        responses: {
-            200: components["responses"]["RendezvenyValasz"];
-            401: components["responses"]["NincsBejelentkezve"];
-            403: components["responses"]["NincsJogosultsag"];
-            404: components["responses"]["NemTalalhato"];
-            409: components["responses"]["AllapotUtkozes"];
-            422: components["responses"]["ErvenytelenAdat"];
         };
     };
     lemondas: {
@@ -1078,7 +1109,6 @@ export interface operations {
         responses: {
             200: components["responses"]["RendezvenyValasz"];
             401: components["responses"]["NincsBejelentkezve"];
-            403: components["responses"]["NincsJogosultsag"];
             404: components["responses"]["NemTalalhato"];
             409: components["responses"]["AllapotUtkozes"];
         };
@@ -1104,7 +1134,6 @@ export interface operations {
                 };
             };
             401: components["responses"]["NincsBejelentkezve"];
-            403: components["responses"]["NincsJogosultsag"];
             404: components["responses"]["NemTalalhato"];
         };
     };
@@ -1133,7 +1162,6 @@ export interface operations {
                 };
             };
             401: components["responses"]["NincsBejelentkezve"];
-            403: components["responses"]["NincsJogosultsag"];
             404: components["responses"]["NemTalalhato"];
             409: components["responses"]["AllapotUtkozes"];
             422: components["responses"]["ErvenytelenAdat"];
@@ -1164,10 +1192,88 @@ export interface operations {
                 };
             };
             401: components["responses"]["NincsBejelentkezve"];
-            403: components["responses"]["NincsJogosultsag"];
             404: components["responses"]["NemTalalhato"];
             409: components["responses"]["AllapotUtkozes"];
             422: components["responses"]["ErvenytelenAdat"];
+        };
+    };
+    dokumentumFeltoltes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rendezvenyId: components["parameters"]["RendezvenyId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    fajl: string;
+                };
+            };
+        };
+        responses: {
+            /** @description feltöltve */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dokumentum"];
+                };
+            };
+            401: components["responses"]["NincsBejelentkezve"];
+            404: components["responses"]["NemTalalhato"];
+            409: components["responses"]["AllapotUtkozes"];
+            422: components["responses"]["ErvenytelenAdat"];
+        };
+    };
+    dokumentumLetoltes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dokumentumId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description a dokumentum, eredeti típusával (Content-Disposition attachment) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+            401: components["responses"]["NincsBejelentkezve"];
+            404: components["responses"]["NemTalalhato"];
+        };
+    };
+    dokumentumTorles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dokumentumId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description törölve */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["NincsBejelentkezve"];
+            404: components["responses"]["NemTalalhato"];
         };
     };
     mediaigenyekListaja: {

@@ -2,7 +2,7 @@ from app.modulok.jogosultsag.schemas import EgysegKi
 from app.sema import KimenoIdopont, Sema
 
 
-class TipusKi(Sema):
+class CimkeKi(Sema):
     id: int
     nev: str
 
@@ -17,5 +17,6 @@ class NyilvanosRendezveny(Sema):
     befejezes: KimenoIdopont
     helyszin: str
     egyseg: EgysegKi
-    tipus: TipusKi | None
+    temak: list[CimkeKi]
+    campusok: list[CimkeKi]
     elmarad: bool

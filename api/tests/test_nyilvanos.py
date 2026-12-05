@@ -1,4 +1,4 @@
-"""15. lépés: nyilvános lista személyes adat nélkül, szűrés egységre (REQ-040, REQ-041, REQ-043, NFR-03)."""
+"""Nyilvános lista személyes adat nélkül; szűrés egységre, témára, campusra (REQ-040…043, REQ-206, NFR-03)."""
 
 import json
 
@@ -12,11 +12,11 @@ def _nyilvanos(sz, **params):
     return r.json()
 
 
-def test_ac040a_jovahagyas_utan_megjelenik(sz, rendezveny):
-    """AC-040a (REQ-040, REQ-041)."""
-    rid = rendezveny("bekuldott")
+def test_ac040a_kozzetetel_utan_megjelenik(sz, rendezveny):
+    """AC-040a (REQ-040, REQ-041), az ADR-0006 szerint: közzététel után, jóváhagyás nélkül."""
+    rid = rendezveny()
     assert _nyilvanos(sz) == []
-    sz.kliens(sz.jovahagyo).post(f"/api/rendezvenyek/{rid}/jovahagyas")
+    sz.kliens(sz.munkatars).post(f"/api/rendezvenyek/{rid}/kozzetetel")
     [e] = _nyilvanos(sz)
     assert e["id"] == rid and e["elmarad"] is False
     assert e["egyseg"] == {"id": sz.ttk.id, "nev": "Informatikai Intézet", "kar": "Műszaki Informatikai Kar"}
@@ -24,30 +24,29 @@ def test_ac040a_jovahagyas_utan_megjelenik(sz, rendezveny):
 
 def test_ac042a_egyetemi_belso_nem_jelenik_meg(sz, rendezveny):
     """AC-042a (REQ-042)."""
-    rendezveny("jovahagyott", lathatosag="egyetemi")
-    rendezveny("jovahagyott", lathatosag="egysegen_beluli")
+    rendezveny("kozzetett", lathatosag="egyetemi")
+    rendezveny("kozzetett", lathatosag="egysegen_beluli")
     assert _nyilvanos(sz) == []
 
 
 def test_ac043a_szures_egysegre(sz, rendezveny):
     """AC-043a (REQ-043): három kar rendezvényei, szűrés egyre."""
-    rendezveny("jovahagyott", cim="Informatika")
+    rendezveny("kozzetett", cim="Informatika")
     gtk = sz.kliens(sz.gtk_szervezo)
     rid = gtk.post("/api/rendezvenyek", json={**_adatok(sz.gtk.id), "cim": "Gazdaság"}).json()["id"]
-    gtk.post(f"/api/rendezvenyek/{rid}/bekuldes")
-    sz.kliens(sz.mas_jovahagyo).post(f"/api/rendezvenyek/{rid}/jovahagyas")
+    gtk.post(f"/api/rendezvenyek/{rid}/kozzetetel")
     assert {e["cim"] for e in _nyilvanos(sz)} == {"Informatika", "Gazdaság"}
     assert [e["cim"] for e in _nyilvanos(sz, egyseg=sz.gtk.id)] == ["Gazdaság"]
 
 
 def test_ac027a_lemondott_elmarad_jelolessel(sz, rendezveny):
     """AC-027a (REQ-027)."""
-    rid = rendezveny("jovahagyott")
+    rid = rendezveny("kozzetett")
     sz.kliens(sz.szervezo).post(f"/api/rendezvenyek/{rid}/lemondas")
     assert _nyilvanos(sz)[0]["elmarad"] is True
 
 
-def test_req027_jovahagyas_elott_lemondott_nem_jelenik_meg(sz, rendezveny):
+def test_req027_kozzetetel_elott_lemondott_nem_jelenik_meg(sz, rendezveny):
     rendezveny("lemondott")
     assert _nyilvanos(sz) == []
 
@@ -60,10 +59,9 @@ def test_nfr03_nincs_szemelyes_adat(sz, rendezveny):
         f"/api/rendezvenyek/{rid}/igenyek",
         json={"tipus": "egyeb", "leiras": "Virág", "felelos_nev": "Titkos Teréz", "hatarido": "2027-05-01"},
     )
-    k.post(f"/api/rendezvenyek/{rid}/bekuldes")
-    sz.kliens(sz.jovahagyo).post(f"/api/rendezvenyek/{rid}/jovahagyas")
+    k.post(f"/api/rendezvenyek/{rid}/kozzetetel")
     szoveg = json.dumps(_nyilvanos(sz), ensure_ascii=False)
-    for tilos in ("Szervező Szilvia", "szervezo@teszt.hu", "Titkos Teréz", "dékán", "Jóváhagyó János"):
+    for tilos in ("Szervező Szilvia", "szervezo@teszt.hu", "Titkos Teréz", "dékán"):
         assert tilos not in szoveg
     assert set(_nyilvanos(sz)[0]) == {
         "id",
@@ -73,22 +71,23 @@ def test_nfr03_nincs_szemelyes_adat(sz, rendezveny):
         "befejezes",
         "helyszin",
         "egyseg",
-        "tipus",
+        "temak",
+        "campusok",
         "elmarad",
     }
 
 
 def test_ac004a_nyilvanos_api_idozonaval(sz, rendezveny):
     """AC-004a (REQ-004) a nyilvános API-ban."""
-    rendezveny("jovahagyott", kezdes="2027-03-28T10:00:00+02:00", befejezes="2027-03-28T12:00:00+02:00")
+    rendezveny("kozzetett", kezdes="2027-03-28T10:00:00+02:00", befejezes="2027-03-28T12:00:00+02:00")
     assert _nyilvanos(sz)[0]["kezdes"] == "2027-03-28T10:00:00+02:00"
 
 
 def test_idoablak_es_rendezes(sz, rendezveny):
     rendezveny(
-        "jovahagyott", cim="Később", kezdes="2027-06-01T10:00:00+02:00", befejezes="2027-06-01T11:00:00+02:00"
+        "kozzetett", cim="Később", kezdes="2027-06-01T10:00:00+02:00", befejezes="2027-06-01T11:00:00+02:00"
     )
-    rendezveny("jovahagyott", cim="Korábban")
+    rendezveny("kozzetett", cim="Korábban")
     assert [e["cim"] for e in _nyilvanos(sz)] == ["Korábban", "Később"]
     assert [e["cim"] for e in _nyilvanos(sz, ig="2027-05-31T00:00:00+02:00")] == ["Korábban"]
 
@@ -103,14 +102,54 @@ def _adatok(egyseg_id):
     return adatok(egyseg_id)
 
 
-def test_req043_szures_rendezvenytipusra(sz, rendezveny):
-    """REQ-043 (K-08 döntése): szűrés típusra is."""
-    rendezveny("jovahagyott", cim="Előadás-típusú")
-    rendezveny("jovahagyott", cim="Nyílt nap-típusú", tipus_id=sz.nyilt_nap.id)
-    assert [e["cim"] for e in _nyilvanos(sz, tipus=sz.nyilt_nap.id)] == ["Nyílt nap-típusú"]
-    assert _nyilvanos(sz, tipus=sz.nyilt_nap.id)[0]["tipus"] == {"id": sz.nyilt_nap.id, "nev": "Nyílt nap"}
+def test_ac206a_szures_temara(sz, rendezveny):
+    """AC-206a (REQ-206): Kultúra+Sport és Tudomány; Sportra szűrve csak az első."""
+    rendezveny("kozzetett", cim="Egyetemi futás", tema_idk=[sz.tema["Kultúra"].id, sz.tema["Sport"].id])
+    rendezveny("kozzetett", cim="Kutatók éjszakája", tema_idk=[sz.tema["Tudomány"].id])
+    assert [e["cim"] for e in _nyilvanos(sz, tema=sz.tema["Sport"].id)] == ["Egyetemi futás"]
+    assert {t["nev"] for t in _nyilvanos(sz, tema=sz.tema["Sport"].id)[0]["temak"]} == {"Kultúra", "Sport"}
 
 
-def test_req006_tipuslista_nyilvanos(sz):
-    r = sz.kliens(None).get("/api/public/tipusok")
-    assert r.status_code == 200 and [t["nev"] for t in r.json()] == ["Előadás", "Nyílt nap"]
+def test_req206_tobb_ertek_eseten_barmelyik_egyezese_eleg(sz, rendezveny):
+    rendezveny("kozzetett", cim="A", tema_idk=[sz.tema["Sport"].id])
+    rendezveny("kozzetett", cim="B", tema_idk=[sz.tema["Tudomány"].id])
+    rendezveny("kozzetett", cim="C", tema_idk=[sz.tema["Kultúra"].id])
+    talalat = _nyilvanos(sz, tema=[sz.tema["Sport"].id, sz.tema["Tudomány"].id])
+    assert sorted(e["cim"] for e in talalat) == ["A", "B"]
+
+
+def test_req206_szures_campusra_es_egyutt_a_temaval(sz, rendezveny):
+    rendezveny(
+        "kozzetett", cim="Ajkai sport", campus_idk=[sz.campus["Ajka"].id], tema_idk=[sz.tema["Sport"].id]
+    )
+    rendezveny("kozzetett", cim="Ajkai tudomány", campus_idk=[sz.campus["Ajka"].id])
+    rendezveny("kozzetett", cim="Veszprémi sport", tema_idk=[sz.tema["Sport"].id])
+    assert sorted(e["cim"] for e in _nyilvanos(sz, campus=sz.campus["Ajka"].id)) == [
+        "Ajkai sport",
+        "Ajkai tudomány",
+    ]
+    talalat = _nyilvanos(sz, campus=sz.campus["Ajka"].id, tema=sz.tema["Sport"].id)
+    assert [e["cim"] for e in talalat] == ["Ajkai sport"], "különböző szempontok között ÉS kapcsolat"
+
+
+def test_req206_tobb_campusos_rendezveny_egyszer_jelenik_meg(sz, rendezveny):
+    rendezveny("kozzetett", campus_idk=[sz.campus["Ajka"].id, sz.campus["Veszprém"].id])
+    assert len(_nyilvanos(sz, campus=[sz.campus["Ajka"].id, sz.campus["Veszprém"].id])) == 1
+
+
+def test_req204_req205_cimkelistak_nyilvanosak(sz):
+    latogato = sz.kliens(None)
+    assert [t["nev"] for t in latogato.get("/api/public/temak").json()] == [
+        "Egyetemi élet",
+        "Fenntarthatóság",
+        "Kultúra",
+        "Sport",
+        "Tudomány",
+    ]
+    assert [c["nev"] for c in latogato.get("/api/public/campusok").json()] == [
+        "Ajka",
+        "Nagykanizsa",
+        "Veszprém",
+        "Zalaegerszeg",
+    ]
+    assert latogato.get("/api/public/tipusok").status_code == 404

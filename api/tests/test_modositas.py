@@ -1,52 +1,85 @@
-"""11. lépés: módosítás állapottól függően (REQ-022)."""
-
-import pytest
+"""Módosítás közös karbantartás mellett, módosítási naplóval (REQ-202, ADR-0006)."""
 
 
-def test_piszkozat_szabadon_modosithato(sz, rendezveny):
+def test_req202_barki_modosithatja_a_felelosoket_is(sz, rendezveny):
     rid = rendezveny()
-    r = sz.kliens(sz.szervezo).patch(
+    r = sz.kliens(sz.munkatars).patch(
         f"/api/rendezvenyek/{rid}",
         json={"cim": "Nyílt nap 2027", "felelosok": [{"nev": "Új Felelős", "email": "uj@teszt.hu"}]},
     )
     assert r.status_code == 200
     assert r.json()["cim"] == "Nyílt nap 2027" and r.json()["felelosok"][0]["nev"] == "Új Felelős"
+    assert r.json()["modositotta"] == "Munkatárs Mária"
 
 
-def test_ac022a_bekuldott_idopont_nem_modosithato(sz, rendezveny):
-    """AC-022a (REQ-022)."""
-    rid = rendezveny("bekuldott")
-    r = sz.kliens(sz.szervezo).patch(f"/api/rendezvenyek/{rid}", json={"kezdes": "2027-05-11T10:00:00+02:00"})
-    assert r.status_code == 409
+def test_ac202a_kozzetett_mas_altal_modosithato_es_naplozott(sz, rendezveny):
+    """AC-202a (REQ-202)."""
+    rid = rendezveny("kozzetett")
+    r = sz.kliens(sz.gtk_szervezo).patch(f"/api/rendezvenyek/{rid}", json={"helyszin": "Aula"})
+    assert r.status_code == 200 and r.json()["helyszin"] == "Aula"
+    utolso = sz.kliens(sz.munkatars).get(f"/api/rendezvenyek/{rid}/naplo").json()[-1]
+    assert utolso["felhasznalo"] == "GTK Gábor" and utolso["mezok"] == ["helyszin"]
+    assert utolso["regi_allapot"] == utolso["uj_allapot"] == "kozzetett"
+
+
+def test_req202_kozzetett_idopontja_is_modosithato_es_azonnal_latszik(sz, rendezveny):
+    rid = rendezveny("kozzetett")
+    sz.kliens(sz.munkatars).patch(f"/api/rendezvenyek/{rid}", json={"kezdes": "2027-05-10T09:00:00+02:00"})
     assert (
-        sz.kliens(sz.szervezo).get(f"/api/rendezvenyek/{rid}").json()["kezdes"] == "2027-05-10T10:00:00+02:00"
+        sz.kliens(None)
+        .get("/api/public/events", params={"tol": "2027-05-01T00:00:00+02:00"})
+        .json()[0]["kezdes"]
+        == "2027-05-10T09:00:00+02:00"
     )
 
 
-def test_req022_bekuldottnal_a_megjegyzes_modosithato(sz, rendezveny):
-    rid = rendezveny("bekuldott")
-    r = sz.kliens(sz.szervezo).patch(f"/api/rendezvenyek/{rid}", json={"megjegyzes": "A büfé 9-kor nyit."})
-    assert r.status_code == 200 and r.json()["megjegyzes"] == "A büfé 9-kor nyit."
-
-
-@pytest.mark.parametrize("allapot", ["jovahagyott", "lemondott"])
-def test_req028_k05_dontesig_jovahagyott_es_lemondott_sem_modosithato(sz, rendezveny, allapot):
-    """REQ-028 a K-05 döntésére vár: addig a jóváhagyott rendezvény időpontja sem változhat."""
-    rid = rendezveny(allapot)
-    r = sz.kliens(sz.szervezo).patch(f"/api/rendezvenyek/{rid}", json={"helyszin": "Aula"})
-    assert r.status_code == 409
-
-
-def test_visszakuldott_szerkesztheto(sz, rendezveny):
-    rid = rendezveny("visszakuldott")
-    assert (
-        sz.kliens(sz.szervezo)
-        .patch(f"/api/rendezvenyek/{rid}", json={"helyszin": "B épület, 101"})
-        .status_code
-        == 200
-    )
-
-
-def test_nfr04_csak_szervezo_modosithat(sz, rendezveny):
+def test_req202_tobb_mezo_egy_bejegyzesben_abc_rendben(sz, rendezveny):
     rid = rendezveny()
-    assert sz.kliens(sz.jovahagyo).patch(f"/api/rendezvenyek/{rid}", json={"cim": "X"}).status_code == 403
+    sz.kliens(sz.munkatars).patch(
+        f"/api/rendezvenyek/{rid}", json={"megjegyzes": "Büfé 9-kor.", "campus_idk": [1, 2], "cim": "X"}
+    )
+    naplo = sz.kliens(sz.munkatars).get(f"/api/rendezvenyek/{rid}/naplo").json()
+    assert [n["mezok"] for n in naplo] == [["campus_idk", "cim", "megjegyzes"]]
+
+
+def test_req202_csak_a_valoban_megvaltozott_mezok_kerulnek_naploba(sz, rendezveny):
+    """A felület a teljes űrlapot küldi; a napló ettől még csak a valódi változást mutatja."""
+    rid = rendezveny()
+    k = sz.kliens(sz.munkatars)
+    teljes = {
+        k_: v
+        for k_, v in k.get(f"/api/rendezvenyek/{rid}").json().items()
+        if k_ in {"cim", "kezdes", "befejezes", "helyszin", "egyseg_id", "lathatosag", "kiemelt", "felelosok"}
+    }
+    k.patch(
+        f"/api/rendezvenyek/{rid}", json={**teljes, "helyszin": "Aula", "tema_idk": [4], "campus_idk": [1]}
+    )
+    assert [n["mezok"] for n in k.get(f"/api/rendezvenyek/{rid}/naplo").json()] == [["helyszin"]]
+
+
+def test_req202_ures_modositas_nem_kerul_naploba(sz, rendezveny):
+    rid = rendezveny()
+    assert sz.kliens(sz.munkatars).patch(f"/api/rendezvenyek/{rid}", json={}).status_code == 200
+    assert sz.kliens(sz.munkatars).get(f"/api/rendezvenyek/{rid}/naplo").json() == []
+
+
+def test_lemondott_nem_modosithato(sz, rendezveny):
+    rid = rendezveny("lemondott")
+    assert (
+        sz.kliens(sz.szervezo).patch(f"/api/rendezvenyek/{rid}", json={"helyszin": "Aula"}).status_code == 409
+    )
+
+
+def test_req003_hibas_idopont_modositaskor(sz, rendezveny):
+    rid = rendezveny()
+    r = sz.kliens(sz.munkatars).patch(
+        f"/api/rendezvenyek/{rid}", json={"befejezes": "2027-05-10T09:00:00+02:00"}
+    )
+    assert r.status_code == 422 and r.json()["hibak"][0]["mezo"] == "befejezes"
+
+
+def test_k13_egysegen_belulit_csak_az_egyseg_tagja_modosithatja(sz, rendezveny):
+    """K-13 mintamegoldása: aki nem látja, nem is módosíthatja (404, a létezése sem derül ki)."""
+    rid = rendezveny(lathatosag="egysegen_beluli")
+    assert sz.kliens(sz.munkatars).patch(f"/api/rendezvenyek/{rid}", json={"cim": "X"}).status_code == 404
+    assert sz.kliens(sz.egysegazda).patch(f"/api/rendezvenyek/{rid}", json={"cim": "X"}).status_code == 200

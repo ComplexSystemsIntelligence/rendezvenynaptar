@@ -60,36 +60,48 @@ def ellenorzo(sz):
     return kliens
 
 
-def test_teljes_munkafolyamat_a_szerzodes_szerint(sz, ellenorzo):
-    szervezo, jovahagyo, komm = ellenorzo(sz.szervezo), ellenorzo(sz.jovahagyo), ellenorzo(sz.kommunikacio)
+def test_teljes_munkafolyamat_a_szerzodes_szerint(sz, ellenorzo, tar):
+    szervezo, munkatars, komm = ellenorzo(sz.szervezo), ellenorzo(sz.munkatars), ellenorzo(sz.kommunikacio)
     latogato, gazda = ellenorzo(None), ellenorzo(sz.egysegazda)
 
     assert latogato.get("/api/me").status_code == 401
     szervezo.get("/api/me")
     szervezo.get("/api/egysegek")
+    latogato.get("/api/public/temak")
+    latogato.get("/api/public/campusok")
     assert szervezo.post("/api/rendezvenyek", json=adatok(sz.ttk.id, felelosok=[])).status_code == 422
     rid = szervezo.post("/api/rendezvenyek", json=adatok(sz.ttk.id, kiemelt=True)).json()["id"]
-    szervezo.patch(f"/api/rendezvenyek/{rid}", json={"leiras": "Bemutatkoznak a laborok."})
-    szervezo.post(
+    munkatars.patch(
+        f"/api/rendezvenyek/{rid}", json={"leiras": "Bemutatkoznak a laborok.", "campus_idk": [1, 2]}
+    )
+    munkatars.post(
         f"/api/rendezvenyek/{rid}/igenyek",
         json={"tipus": "helyszin", "leiras": "Aula", "felelos_nev": "Gondnok Géza", "hatarido": "2027-05-01"},
     )
-    szervezo.post(f"/api/rendezvenyek/{rid}/mediaigenyek", json={"tipus": "foto", "hatarido": "2027-05-08"})
-    assert jovahagyo.post(f"/api/rendezvenyek/{rid}/jovahagyas").status_code == 409
-    szervezo.post(f"/api/rendezvenyek/{rid}/bekuldes")
-    assert szervezo.patch(f"/api/rendezvenyek/{rid}", json={"cim": "X"}).status_code == 409
+    munkatars.post(f"/api/rendezvenyek/{rid}/mediaigenyek", json={"tipus": "foto", "hatarido": "2027-05-08"})
+    did = munkatars.post(
+        f"/api/rendezvenyek/{rid}/dokumentumok",
+        files={"fajl": ("program.pdf", b"%PDF-1.7\nprogram", "application/pdf")},
+    ).json()["id"]
+    assert (
+        munkatars.post(
+            f"/api/rendezvenyek/{rid}/dokumentumok",
+            files={"fajl": ("x.exe", b"MZ", "application/octet-stream")},
+        ).status_code
+        == 422
+    )
+    munkatars.get(f"/api/dokumentumok/{did}")
+    assert latogato.get(f"/api/dokumentumok/{did}").status_code == 401
+    assert munkatars.post(f"/api/rendezvenyek/{rid}/visszavonas").status_code == 409
+    munkatars.post(f"/api/rendezvenyek/{rid}/kozzetetel")
+    szervezo.patch(f"/api/rendezvenyek/{rid}", json={"helyszin": "Aula"})
     szervezo.post(f"/api/rendezvenyek/{rid}/visszavonas")
-    szervezo.post(f"/api/rendezvenyek/{rid}/bekuldes")
-    assert jovahagyo.post(f"/api/rendezvenyek/{rid}/visszakuldes", json={}).status_code == 422
-    jovahagyo.post(f"/api/rendezvenyek/{rid}/visszakuldes", json={"indoklas": "Pontos terem kell."})
-    szervezo.post(f"/api/rendezvenyek/{rid}/bekuldes")
-    assert szervezo.post(f"/api/rendezvenyek/{rid}/jovahagyas").status_code == 403
-    jovahagyo.post(f"/api/rendezvenyek/{rid}/jovahagyas")
-    jovahagyo.get(f"/api/rendezvenyek/{rid}/naplo")
-    jovahagyo.get("/api/rendezvenyek", params={"allapot": "jovahagyott"})
-    jovahagyo.get(f"/api/rendezvenyek/{rid}")
-    latogato.get("/api/public/events", params={"tol": "2027-01-01T00:00:00+01:00"})
-    latogato.get("/api/public/events.ics")
+    szervezo.post(f"/api/rendezvenyek/{rid}/kozzetetel")
+    munkatars.get(f"/api/rendezvenyek/{rid}/naplo")
+    munkatars.get("/api/rendezvenyek", params={"allapot": "kozzetett"})
+    munkatars.get(f"/api/rendezvenyek/{rid}")
+    latogato.get("/api/public/events", params={"tol": "2027-01-01T00:00:00+01:00", "tema": [4, 5]})
+    latogato.get("/api/public/events.ics", params={"campus": 1})
     [m] = komm.get("/api/mediaigenyek").json()
     komm.post(f"/api/mediaigenyek/{m['id']}/befogadas")
     komm.post(f"/api/mediaigenyek/{m['id']}/lezaras")
@@ -99,5 +111,6 @@ def test_teljes_munkafolyamat_a_szerzodes_szerint(sz, ellenorzo):
         json={"felhasznalo_email": "uj@teszt.hu", "szerep": "szervezo"},
     ).json()["id"]
     gazda.delete(f"/api/egysegek/{sz.ttk.id}/szerepkorok/{szid}")
-    szervezo.post(f"/api/rendezvenyek/{rid}/lemondas")
+    munkatars.delete(f"/api/dokumentumok/{did}")
+    munkatars.post(f"/api/rendezvenyek/{rid}/lemondas")
     assert szervezo.get("/api/rendezvenyek/9999").status_code == 404

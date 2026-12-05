@@ -11,6 +11,8 @@ export type NyilvanosRendezveny = Sema<"NyilvanosRendezveny">;
 export type Felhasznalo = Sema<"Felhasznalo">;
 export type Problema = Sema<"Problema">;
 export type Mediaigeny = Sema<"Mediaigeny">;
+export type Cimke = Sema<"Cimke">;
+export type Dokumentum = Sema<"Dokumentum">;
 
 // Ugyanarról a címről szolgáljuk ki (fejlesztésben a Vite proxyja), így a munkamenet-süti működik.
 export const api = createClient<paths>({

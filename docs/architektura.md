@@ -9,8 +9,7 @@ A diagramok a C4-modell első két szintjét követik.
 
 ```mermaid
 flowchart LR
-  szervezo([Szervező]) --> rn
-  jovahagyo([Jóváhagyó]) --> rn
+  munkatars([Munkatárs\nközös karbantartás]) --> rn
   komm([Kommunikációs munkatárs]) --> rn
   egysegazda([Egységgazda]) --> rn
   latogato([Látogató]) --> rn
@@ -46,11 +45,16 @@ flowchart TB
 
 | Modul | Felelősség | Követelmények |
 |---|---|---|
-| `rendezvenyek` | rendezvény rögzítése, módosítása, ütközésfigyelés | REQ-001…005, REQ-022 |
-| `igenyek` | szervezési és médiaigények | REQ-010, REQ-011, REQ-030, REQ-031 |
-| `jovahagyas` | állapotgép, jóváhagyás, visszaküldés, lemondás, napló | REQ-020…028, NFR-05 |
-| `kozzetetel` | nyilvános lista, nyilvános API | REQ-040…043, NFR-03 |
-| `jogosultsag` | azonosítás, szerepkörök, ellenőrzés | REQ-025, REQ-050, REQ-051, NFR-04 |
+| `rendezvenyek` | rendezvény rögzítése, módosítása (naplózva), témák, campusok, ütközésfigyelés | REQ-001…005, REQ-201, REQ-202, REQ-204, REQ-205 |
+| `igenyek` | szervezési és médiaigények, kommunikációs feladatlista | REQ-010, REQ-011, REQ-031, REQ-208 |
+| `munkafolyamat` | állapotgép: közzététel, visszavonás, lemondás; napló | REQ-027, REQ-203, NFR-05 |
+| `dokumentumok` | háttérdokumentumok, fájltár | REQ-207 |
+| `kozzetetel` | nyilvános lista, nyilvános API, iCal, szűrés | REQ-040…043, REQ-101…103, REQ-206, NFR-03 |
+| `jogosultsag` | azonosítás, egységtagság, szerepkörök | REQ-050, REQ-051, NFR-04 |
+
+A jogosultsági modell az [ADR-0006](adr/0006-kozos-karbantartas.md) óta közös karbantartás: bármely bejelentkezett
+munkatárs szerkeszthet; a szerepkör csak az egységtagságot (egységen belüli láthatóság) és a kommunikációs
+feladatlistát dönti el. A felelősséget a mindenki számára látható napló adja.
 
 Szabály: egy modul csak a másik modul szolgáltatásrétegét hívhatja, a tábláit nem.
 
@@ -59,15 +63,10 @@ Szabály: egy modul csak a másik modul szolgáltatásrétegét hívhatja, a tá
 ```mermaid
 stateDiagram-v2
   [*] --> piszkozat
-  piszkozat --> bekuldott: bekuldes (REQ-020)
-  bekuldott --> piszkozat: visszavonas (REQ-022)
-  bekuldott --> jovahagyott: jovahagyas (REQ-023)
-  bekuldott --> visszakuldott: visszakuldes + indoklás (REQ-024)
-  visszakuldott --> bekuldott: bekuldes
+  piszkozat --> kozzetett: kozzetetel (REQ-203)
+  kozzetett --> piszkozat: visszavonas (REQ-203)
   piszkozat --> lemondott: lemondas (REQ-027)
-  bekuldott --> lemondott: lemondas
-  jovahagyott --> lemondott: lemondas
-  visszakuldott --> lemondott: lemondas
+  kozzetett --> lemondott: lemondas
 ```
 
 ## 5. Adatmodell
@@ -81,13 +80,19 @@ erDiagram
   RENDEZVENY ||--o{ SZERVEZESI_IGENY : ""
   RENDEZVENY ||--o{ MEDIAIGENY : ""
   RENDEZVENY ||--o{ ALLAPOT_NAPLO : ""
+  RENDEZVENY }o--|{ TEMA : "rendezveny_tema"
+  RENDEZVENY }o--|{ CAMPUS : "rendezveny_campus"
+  RENDEZVENY ||--o{ DOKUMENTUM : ""
   FELHASZNALO ||--o{ ALLAPOT_NAPLO : "végezte"
   EGYSEG { int id string nev string kar }
   FELHASZNALO { int id string nev string email string oidc_azonosito }
   SZEREPKOR { int id int felhasznalo_id int egyseg_id string szerep }
-  RENDEZVENY { int id string cim timestamptz kezdes timestamptz befejezes string helyszin string lathatosag bool kiemelt string allapot }
+  RENDEZVENY { int id string cim timestamptz kezdes timestamptz befejezes string helyszin string lathatosag bool kiemelt string allapot timestamptz kozzeteve timestamptz modositva }
+  TEMA { int id string nev }
+  CAMPUS { int id string nev }
+  DOKUMENTUM { int id int rendezveny_id string fajlnev string tipus bigint meret string tarolo_kulcs }
   FELELOS { int id int rendezveny_id string nev string email }
   SZERVEZESI_IGENY { int id int rendezveny_id string tipus string leiras string felelos_nev date hatarido }
   MEDIAIGENY { int id int rendezveny_id string tipus date hatarido string allapot }
-  ALLAPOT_NAPLO { int id int rendezveny_id int felhasznalo_id string regi string uj timestamptz idopont }
+  ALLAPOT_NAPLO { int id int rendezveny_id int felhasznalo_id string regi string uj string_array mezok timestamptz idopont }
 ```

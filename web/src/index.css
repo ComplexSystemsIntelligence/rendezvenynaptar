@@ -38,9 +38,8 @@ fieldset { border: 1px solid var(--keret); border-radius: 4px; margin: 0 0 1rem;
 .figyelmeztetes { border-left: 4px solid var(--narancs); background: #fbefe6; padding: .5rem .75rem; }
 .panel { border: 1px solid var(--keret); padding: 1rem; border-radius: 4px; margin: 1rem 0; }
 .allapot { font-size: .8rem; vertical-align: middle; padding: .15rem .5rem; border-radius: 999px; background: var(--halvany); color: var(--sotet); }
-.allapot--jovahagyott { background: #def0e5; color: var(--zold); }
-.allapot--visszakuldott, .allapot--lemondott { background: #fbeaea; color: var(--piros); }
-.allapot--bekuldott { background: #fbefe6; color: #7a3b12; }
+.allapot--kozzetett { background: #def0e5; color: var(--zold); }
+.allapot--lemondott { background: #fbeaea; color: var(--piros); }
 .esemenylista { list-style: none; padding: 0; }
 .esemenylista article { border-bottom: 1px solid var(--keret); padding: .75rem 0; }
 .esemenylista h3 { margin: 0; }
@@ -60,3 +59,7 @@ fieldset { border: 1px solid var(--keret); border-radius: 4px; margin: 0 0 1rem;
 .gomblista { list-style: none; padding: 0; display: grid; gap: .5rem; max-width: 32rem; }
 .felhasznalo { opacity: .9; }
 @media (max-width: 40rem) { .havinezet td { height: auto; } }
+.valasztok label { display: inline-block; margin: 0 1.25rem .35rem 0; }
+.cimkek { color: var(--szurke); font-size: .9rem; margin-top: 0; }
+.dokumentumok li { margin-bottom: .35rem; }
+button.kicsi { padding: .1rem .5rem; font-size: .85rem; }

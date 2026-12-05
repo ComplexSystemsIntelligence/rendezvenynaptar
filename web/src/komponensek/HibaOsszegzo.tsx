@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 
 const MEZONEVEK: Record<string, string> = {
-  cim: "Cím", kezdes: "Kezdés", befejezes: "Befejezés", helyszin: "Helyszín", egyseg_id: "Szervező egység", tipus_id: "Rendezvénytípus",
-  lathatosag: "Láthatóság", felelosok: "Felelősök", leiras: "Leírás", megjegyzes: "Megjegyzés", indoklas: "Indoklás",
+  cim: "Cím", kezdes: "Kezdés", befejezes: "Befejezés", helyszin: "Helyszín", egyseg_id: "Szervező egység", tema_idk: "Téma", campus_idk: "Campus",
+  lathatosag: "Láthatóság", felelosok: "Felelősök", leiras: "Leírás", megjegyzes: "Belső megjegyzés", fajl: "Fájl",
 };
 
 /** A beküldés után a hibák összegzése kap fókuszt, így a képernyőolvasó is azonnal felolvassa (WCAG 3.3.1). */

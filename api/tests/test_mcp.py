@@ -1,4 +1,4 @@
-"""SPEC 002, REQ-120…121: csak olvasó MCP-szerver a nyilvános rendezvényekhez."""
+"""SPEC 002, REQ-120…121: csak olvasó MCP-szerver a nyilvános rendezvényekhez; szűrés (REQ-206)."""
 
 import asyncio
 import json
@@ -14,13 +14,13 @@ def _hiv(nev, **arg):
 def test_req120_eszkozok_csak_olvasok():
     eszkozok = asyncio.run(szerver.list_tools())
     nevek = {e.name: e for e in eszkozok}
-    assert set(nevek) == {"rendezvenyek_keresese", "rendezveny_reszletei", "rendezvenytipusok"}
+    assert set(nevek) == {"rendezvenyek_keresese", "rendezveny_reszletei", "cimkek"}
     assert all(e.annotations.read_only_hint for e in eszkozok)
 
 
 def test_ac121a_kereses_szemelyes_adat_nelkul(sz, rendezveny):
     rendezveny(
-        "jovahagyott",
+        "kozzetett",
         cim="Robotika nyílt nap",
         kezdes="2027-01-10T10:00:00+01:00",
         befejezes="2027-01-10T12:00:00+01:00",
@@ -33,7 +33,7 @@ def test_ac121a_kereses_szemelyes_adat_nelkul(sz, rendezveny):
 
 def test_req121_nem_nyilvanos_nem_latszik(sz, rendezveny):
     rendezveny(
-        "jovahagyott",
+        "kozzetett",
         lathatosag="egyetemi",
         kezdes="2027-01-10T10:00:00+01:00",
         befejezes="2027-01-10T12:00:00+01:00",
@@ -44,7 +44,7 @@ def test_req121_nem_nyilvanos_nem_latszik(sz, rendezveny):
 
 
 def test_reszletek_es_ismeretlen_azonosito(sz, rendezveny):
-    rid = rendezveny("jovahagyott", kezdes="2027-01-10T10:00:00+01:00", befejezes="2027-01-10T12:00:00+01:00")
+    rid = rendezveny("kozzetett", kezdes="2027-01-10T10:00:00+01:00", befejezes="2027-01-10T12:00:00+01:00")
     adat, _ = _hiv("rendezveny_reszletei", rendezveny_id=rid)
     assert adat["result"]["id"] == rid
     adat, _ = _hiv("rendezveny_reszletei", rendezveny_id=9999)
@@ -61,7 +61,7 @@ def test_req120_valodi_stdio_kapcsolat(sz, rendezveny):
     from mcp.client.stdio import StdioServerParameters, stdio_client
 
     rendezveny(
-        "jovahagyott",
+        "kozzetett",
         cim="Stdio-próba",
         kezdes="2027-01-10T10:00:00+01:00",
         befejezes="2027-01-10T12:00:00+01:00",
@@ -83,24 +83,27 @@ def test_req120_valodi_stdio_kapcsolat(sz, rendezveny):
     assert v.structured_content["result"][0]["cim"] == "Stdio-próba"
 
 
-def test_req120_kereses_tipusra(sz, rendezveny):
+def test_req206_kereses_temara_es_campusra(sz, rendezveny):
     rendezveny(
-        "jovahagyott",
-        cim="Előadás",
+        "kozzetett",
+        cim="Kutatói nap",
         kezdes="2027-01-10T10:00:00+01:00",
         befejezes="2027-01-10T12:00:00+01:00",
     )
     rendezveny(
-        "jovahagyott",
-        cim="Nyílt nap",
-        tipus_id=sz.nyilt_nap.id,
+        "kozzetett",
+        cim="Kanizsai futás",
+        tema_idk=[sz.tema["Sport"].id],
+        campus_idk=[sz.campus["Nagykanizsa"].id],
         kezdes="2027-01-11T10:00:00+01:00",
         befejezes="2027-01-11T12:00:00+01:00",
     )
-    adat, _ = _hiv("rendezvenyek_keresese", napok=366, tipus_id=sz.nyilt_nap.id)
-    assert [e["cim"] for e in adat["result"]] == ["Nyílt nap"]
-    tipusok, _ = _hiv("rendezvenytipusok")
-    assert [t["nev"] for t in tipusok["result"]] == ["Előadás", "Nyílt nap"]
+    adat, _ = _hiv("rendezvenyek_keresese", napok=366, tema_idk=[sz.tema["Sport"].id])
+    assert [e["cim"] for e in adat["result"]] == ["Kanizsai futás"]
+    adat, _ = _hiv("rendezvenyek_keresese", napok=366, campus_idk=[sz.campus["Veszprém"].id])
+    assert [e["cim"] for e in adat["result"]] == ["Kutatói nap"]
+    cimkek, _ = _hiv("cimkek")
+    assert len(cimkek["temak"]) == 5 and {c["nev"] for c in cimkek["campusok"]} >= {"Ajka", "Veszprém"}
 
 
 def test_ac122a_tavoli_http_vegpont(sz, rendezveny, uj_app):
@@ -108,7 +111,7 @@ def test_ac122a_tavoli_http_vegpont(sz, rendezveny, uj_app):
     from fastapi.testclient import TestClient
 
     rendezveny(
-        "jovahagyott",
+        "kozzetett",
         cim="Távoli próba",
         kezdes="2027-01-10T10:00:00+01:00",
         befejezes="2027-01-10T12:00:00+01:00",

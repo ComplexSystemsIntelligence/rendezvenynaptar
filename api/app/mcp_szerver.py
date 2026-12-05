@@ -8,6 +8,7 @@ Helyben (stdio): `uv run python -m app.mcp_szerver`; a Claude Code a tároló .m
 Távolról (K-09): az API `POST /mcp` végpontja (Streamable HTTP), hitelesítés nélkül, sebességkorláttal."""
 
 from datetime import UTC, datetime, timedelta
+from typing import TypedDict
 
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
@@ -31,10 +32,11 @@ def _lista(
     egyseg: int | None,
     kereses: str | None,
     legfeljebb: int,
-    tipus: int | None = None,
+    temak: list[int] | None = None,
+    campusok: list[int] | None = None,
 ) -> list[dict]:
     with Session(db.motor()) as s:
-        esemenyek = service.nyilvanos(s, tol, ig, egyseg, tipus)
+        esemenyek = service.nyilvanos(s, tol, ig, egyseg, temak, campusok)
     if kereses:
         k = kereses.casefold()
         esemenyek = [
@@ -50,24 +52,40 @@ def rendezvenyek_keresese(
     napok: int = 30,
     kereses: str | None = None,
     egyseg_id: int | None = None,
-    tipus_id: int | None = None,
+    tema_idk: list[int] | None = None,
+    campus_idk: list[int] | None = None,
     legfeljebb: int = 20,
 ) -> list[dict]:
     """Nyilvános rendezvények a következő `napok` napban (legfeljebb 366), kezdés szerint rendezve.
     A `kereses` a címben, a leírásban és a szervező egység nevében keres (kis- és nagybetű mindegy).
-    A `tipus_id` a rendezvénytípusra szűr (a `rendezvenytipusok` eszköz adja a listát).
+    A `tema_idk` és a `campus_idk` témára és campusra szűr, bármelyik egyezése elég (a listát a `cimkek`
+    eszköz adja).
     A lemondott rendezvényeknél `elmarad` igaz."""
     most = datetime.now(UTC)
-    return _lista(
-        most, most + timedelta(days=max(1, min(napok, 366))), egyseg_id, kereses, legfeljebb, tipus_id
-    )
+    ig = most + timedelta(days=max(1, min(napok, 366)))
+    return _lista(most, ig, egyseg_id, kereses, legfeljebb, tema_idk, campus_idk)
+
+
+class Cimke(TypedDict):
+    id: int
+    nev: str
+
+
+class Cimkek(TypedDict):
+    temak: list[Cimke]
+    campusok: list[Cimke]
 
 
 @szerver.tool(annotations=CSAK_OLVAS)
-def rendezvenytipusok() -> list[dict]:
-    """A rendezvénytípusok listája (azonosító és név) a típus szerinti kereséshez."""
+def cimkek() -> Cimkek:
+    """A témák és a campusok listája (azonosító és név) a szűréshez."""
+    from app.modulok.rendezvenyek import service as rendezvenyek
+
     with Session(db.motor()) as s:
-        return [{"id": t.id, "nev": t.nev} for t in service.tipusok(s)]
+        return {
+            "temak": [{"id": t.id, "nev": t.nev} for t in rendezvenyek.temak(s)],
+            "campusok": [{"id": c.id, "nev": c.nev} for c in rendezvenyek.campusok(s)],
+        }
 
 
 @szerver.tool(annotations=CSAK_OLVAS)

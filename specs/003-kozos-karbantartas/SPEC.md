@@ -1,0 +1,45 @@
+# SPEC 003 (változáskérés): Közös karbantartás, témák és helyszínek, háttérdokumentumok
+
+Állapot: **mintamegoldás – jóváhagyva (J1)** · Jóváhagyta: dr. Abonyi János, 2026-12-05
+Kockázati osztály: **R2** (jogosultsági modell változása, fájlfeltöltés) · Kapcsolódó: SPEC 001, SPEC 002, ADR-0006
+
+## 1. A változás oka
+A termékgazda döntése (2026-12-05): a rendezvénynaptárat **közösen tartják karban**. Bármely munkatárs
+felvehet rendezvényt, rendelkezhet a közzétételéről, kérhet sajtót és médiát, és feltölthet háttérdokumentumot;
+a nyilvános megjelenés előtt **nincs jóváhagyás**. A rendezvények az egyetemi honlap kategóriáihoz igazodnak:
+témák és helyszínek (campusok) tetszőleges kombinációban.
+
+## 2. Felváltott követelmények
+- SPEC 001 REQ-020…025 (beküldés, jóváhagyás, visszaküldés, jóváhagyói jogosultság) – **megszűnik**, helyette REQ-203.
+- SPEC 001 REQ-022, REQ-028 (módosítás beküldött/jóváhagyott állapotban) – **megszűnik**, helyette REQ-202.
+- SPEC 001 REQ-006 (egyetlen rendezvénytípus) – **megszűnik**, helyette REQ-204, REQ-205.
+- SPEC 001 REQ-030 (médiaigény a jóváhagyás után kerül a feladatlistára) – **módosul**: REQ-208.
+- SPEC 001 REQ-026 (emlékeztető a jóváhagyóknak) – jóváhagyás híján **tárgytalan**; az új tárgyát a K-11 dönti el.
+- A *jóváhagyó* szerepkör megszűnik; a *szervező* szerepkör nem feltétele a szerkesztésnek.
+
+## 3. Követelmények (EARS, MoSCoW)
+- REQ-201 [M] A rendszer bármely bejelentkezett munkatársnak lehetővé teszi rendezvény létrehozását bármely szervezeti egység nevében.
+- REQ-202 [M] A rendszer bármely bejelentkezett munkatársnak lehetővé teszi a számára látható rendezvény módosítását; minden módosítást naplóz (ki, mikor, mely mezők).
+- REQ-203 [M] Amikor egy munkatárs közzéteszi a rendezvényt, a rendszer jóváhagyás nélkül „közzétett” állapotba teszi; a közzététel visszavonható, a rendezvény lemondható.
+- REQ-204 [M] A rendszer minden rendezvényhez rögzíti a témáit (Egyetemi élet, Fenntarthatóság, Kultúra, Tudomány, Sport) tetszőleges kombinációban, legalább eggyel.
+- REQ-205 [M] A rendszer minden rendezvényhez rögzíti a helyszínét adó campusokat (Veszprém, Ajka, Nagykanizsa, Zalaegerszeg) tetszőleges kombinációban, legalább eggyel.
+- REQ-206 [M] A nyilvános naptár, a nyilvános API, az iCal, a beágyazott naptár és az MCP-szerver szűrhető szervezeti egységre, témára és campusra; több érték esetén bármelyik egyezése elég.
+- REQ-207 [M] A rendszer bármely bejelentkezett munkatársnak lehetővé teszi háttérdokumentum feltöltését és törlését (PDF, Word, Excel, PowerPoint, kép; legfeljebb 20 MB); a dokumentumokat csak bejelentkezett munkatársak látják, a nyilvános felületen nem jelennek meg.
+- REQ-208 [M] Amikor egy munkatárs médiaigényt (fotó, videó, sajtóközlemény, közösségi média) rögzít, az azonnal a kommunikációs feladatlistára kerül, a rendezvény állapotától függetlenül (lemondott kivételével).
+- REQ-209 [M] A rendszer a munkanapokat a Munka Törvénykönyve 102. § szerinti munkaszüneti napok és az évenkénti munkarend-rendelet áthelyezései szerint számolja (K-03b).
+
+## 4. Elfogadási kritériumok
+- AC-201a (REQ-201) Adott egy szerepkör nélküli munkatárs; amikor rendezvényt hoz létre egy tetszőleges egység nevében; akkor a rendezvény létrejön.
+- AC-202a (REQ-202) Adott egy más által létrehozott, közzétett rendezvény; amikor egy munkatárs módosítja a helyszínét; akkor a módosítás megtörténik, és a naplóban szerepel a módosító és a „helyszin” mező.
+- AC-203a (REQ-203) Adott egy piszkozat; amikor a munkatárs közzéteszi; akkor azonnal megjelenik a nyilvános API-ban, jóváhagyás nélkül.
+- AC-204a (REQ-204) Adott egy rendezvény téma nélkül; amikor mentik; akkor a rendszer a hiányzó témát jelzi.
+- AC-206a (REQ-206) Adott egy Kultúra+Sport és egy Tudomány témájú rendezvény; amikor a látogató Sportra szűr; akkor csak az első jelenik meg.
+- AC-207a (REQ-207) Adott egy feltöltött háttérdokumentum; amikor a nyilvános API-t vagy bejelentkezés nélkül a letöltési címet kérik; akkor a dokumentum nem érhető el.
+- AC-207b (REQ-207) Adott egy 20 MB-nál nagyobb vagy nem engedélyezett típusú fájl; amikor feltöltik; akkor a rendszer elutasítja és megnevezi az okot.
+- AC-208a (REQ-208) Adott egy piszkozat; amikor fotósigényt rögzítenek; akkor az igény megjelenik a kommunikációs feladatlistán.
+- AC-209a (REQ-209) 2026. december 23. (szerda) után az első munkanap december 28. (hétfő), mert december 24–26. munkaszüneti nap.
+
+## 5. Nyitott kérdések
+- K-11 Mi legyen az emlékeztető (REQ-026) új tárgya, ha nincs jóváhagyás – például a 3 munkanapja befogadatlan médiaigény a kommunikációs munkatársaknak? — felelős: termékgazda
+- K-12 A 2027. évi munkarend-rendelet megjelenésekor az áthelyezett napokat fel kell venni (`api/app/munkanap.py`). — felelős: üzemeltetés
+- K-13 Szerkesztheti-e bárki az *egységen belüli* rendezvényeket, vagy csak az egység tagjai? (A mintamegoldás: csak akik látják, azaz az egység tagjai.) — felelős: termékgazda
