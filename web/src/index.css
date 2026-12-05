@@ -1,0 +1,62 @@
+/* Pannon Egyetem színei; kontraszt legalább 4,5:1 a szövegre (WCAG 2.2 AA, 1.4.3) */
+:root {
+  --kek: #285780; --sotet: #1b3a57; --halvany: #e6eef6; --narancs: #b85a1f; --zold: #2f6e4c; --piros: #a12f2f;
+  --szoveg: #1f2933; --szurke: #5b6470; --keret: #c9d3de;
+  font-family: "IBM Plex Sans", system-ui, sans-serif; color: var(--szoveg); line-height: 1.5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, .nev { font-family: Raleway, "IBM Plex Sans", sans-serif; color: var(--sotet); }
+a { color: var(--kek); }
+:focus-visible { outline: 3px solid var(--narancs); outline-offset: 2px; }
+.ugras { position: absolute; left: -999px; }
+.ugras:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem; z-index: 10; }
+.rejtett { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fejlec { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between;
+  background: var(--kek); color: #fff; padding: .75rem 1.5rem; border-bottom: 4px solid var(--narancs); }
+.fejlec a, .fejlec .nev { color: #fff; text-decoration: none; font-weight: 700; }
+.fejlec nav { display: flex; gap: 1rem; flex-wrap: wrap; }
+.fejlec nav a.active { text-decoration: underline; text-underline-offset: 4px; }
+main { max-width: 64rem; margin: 0 auto; padding: 1.5rem; }
+button, .gomb { font: inherit; border: 1px solid var(--kek); background: #fff; color: var(--kek); border-radius: 4px;
+  padding: .45rem .9rem; cursor: pointer; text-decoration: none; display: inline-block; min-height: 2.75rem; }
+button.elsodleges, .gomb { background: var(--kek); color: #fff; }
+button.veszely { border-color: var(--piros); color: var(--piros); }
+button[aria-pressed="true"] { background: var(--sotet); color: #fff; }
+button:disabled { opacity: .6; cursor: default; }
+.eszkozsor, .muveletek, .honaplapozo { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: 1rem 0; }
+.honaplapozo h2 { margin: 0 1rem; }
+.mezo { margin: 0 0 1rem; display: flex; flex-direction: column; gap: .25rem; }
+.mezo label { font-weight: 600; }
+.mezo input, .mezo textarea, .mezo select, .eszkozsor select { font: inherit; padding: .45rem; border: 1px solid var(--szurke); border-radius: 4px; }
+.mezo--hibas input, .mezo--hibas textarea, .mezo--hibas select { border: 2px solid var(--piros); }
+.hiba { color: var(--piros); font-weight: 600; margin: 0; }
+.sugo { color: var(--szurke); margin: 0; font-size: .9rem; }
+.ketoszlop { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 1rem; }
+fieldset { border: 1px solid var(--keret); border-radius: 4px; margin: 0 0 1rem; padding: 1rem; }
+.hibaosszegzo { border: 2px solid var(--piros); background: #fbeaea; padding: .75rem 1rem; margin-bottom: 1rem; border-radius: 4px; }
+.figyelmeztetes { border-left: 4px solid var(--narancs); background: #fbefe6; padding: .5rem .75rem; }
+.panel { border: 1px solid var(--keret); padding: 1rem; border-radius: 4px; margin: 1rem 0; }
+.allapot { font-size: .8rem; vertical-align: middle; padding: .15rem .5rem; border-radius: 999px; background: var(--halvany); color: var(--sotet); }
+.allapot--jovahagyott { background: #def0e5; color: var(--zold); }
+.allapot--visszakuldott, .allapot--lemondott { background: #fbeaea; color: var(--piros); }
+.allapot--bekuldott { background: #fbefe6; color: #7a3b12; }
+.esemenylista { list-style: none; padding: 0; }
+.esemenylista article { border-bottom: 1px solid var(--keret); padding: .75rem 0; }
+.esemenylista h3 { margin: 0; }
+.esemenylista p { margin: .2rem 0; }
+.elmarad { color: var(--piros); }
+.tabla { width: 100%; border-collapse: collapse; }
+.tabla th, .tabla td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--keret); }
+.havinezet { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.havinezet th { text-transform: capitalize; padding: .3rem; }
+.havinezet td { vertical-align: top; height: 6rem; border: 1px solid var(--keret); padding: .25rem; font-size: .85rem; }
+.havinezet td.ures { background: #f5f7f9; }
+.napszam { font-weight: 700; color: var(--szurke); }
+.cellaesemeny { margin: .2rem 0; }
+.adatlap { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; }
+.adatlap dt { font-weight: 600; }
+.adatlap dd { margin: 0; }
+.gomblista { list-style: none; padding: 0; display: grid; gap: .5rem; max-width: 32rem; }
+.felhasznalo { opacity: .9; }
+@media (max-width: 40rem) { .havinezet td { height: auto; } }

@@ -1,5 +1,5 @@
 # Gyakori parancsok. A backend parancsai az api/ mappában futnak (uv).
-.PHONY: db api-telepites api migracio mintaadatok test-api lint-api lefedettseg ellenorzes
+.PHONY: db api-telepites api migracio mintaadatok test-api lint-api lefedettseg web-telepites web test-web lint-web ellenorzes
 
 db:            ## helyi PostgreSQL (Docker Compose)
 	docker compose up -d db
@@ -25,4 +25,16 @@ lint-api:      ## stílus és statikus ellenőrzés
 lefedettseg:   ## követelmény–teszt táblázat (a PR leírásába)
 	cd api && uv run python scripts/lefedettseg.py --markdown
 
-ellenorzes: lint-api test-api ## a PR előtt
+web-telepites: ## a felület függőségei
+	cd web && pnpm install --frozen-lockfile
+
+web:           ## fejlesztői felület: http://localhost:5173 (az API-t a make api indítja)
+	cd web && pnpm dev
+
+test-web:      ## felületi tesztek (Vitest, MSW, axe-core)
+	cd web && pnpm test
+
+lint-web:      ## típusellenőrzés és oxlint
+	cd web && pnpm tipusok && pnpm lint
+
+ellenorzes: lint-api test-api lint-web test-web ## a PR előtt
