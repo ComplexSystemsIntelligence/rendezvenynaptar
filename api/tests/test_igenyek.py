@@ -51,6 +51,10 @@ def test_req201_kozzetetthez_mas_egyseg_munkatarsa_is_felveheti(sz, rendezveny):
     )
 
 
-def test_nem_lathato_rendezvenyhez_404(sz, rendezveny):
+def test_k13_egysegen_belulihez_barki_felvehet_igenyt(sz, rendezveny):
     rid = rendezveny(lathatosag="egysegen_beluli")
-    assert sz.kliens(sz.munkatars).post(f"/api/rendezvenyek/{rid}/igenyek", json=_igeny()).status_code == 404
+    assert sz.kliens(sz.munkatars).post(f"/api/rendezvenyek/{rid}/igenyek", json=_igeny()).status_code == 201
+
+
+def test_nem_letezo_rendezvenyhez_404(sz):
+    assert sz.kliens(sz.munkatars).post("/api/rendezvenyek/9999/igenyek", json=_igeny()).status_code == 404

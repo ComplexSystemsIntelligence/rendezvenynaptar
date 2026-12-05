@@ -1,4 +1,5 @@
-"""Lista és részletek láthatóság szerint (REQ-042; közös karbantartás mellett ADR-0006, K-13)."""
+"""Lista és részletek láthatóság szerint (REQ-042; ADR-0006, K-13: bejelentkezve minden rendezvény látható,
+a láthatóság a nyilvánosság felé dönt)."""
 
 import pytest
 
@@ -20,19 +21,16 @@ def test_req042_piszkozatot_minden_munkatars_latja(sz, rendezveny):
 
 @pytest.mark.parametrize(
     ("lathatosag", "munkatars", "latogato"),
-    [("nyilvanos", True, True), ("egyetemi", True, False), ("egysegen_beluli", False, False)],
+    [("nyilvanos", True, True), ("egyetemi", True, False), ("egysegen_beluli", True, False)],
 )
 def test_req042_kozzetett_lathatosag_szerint(sz, rendezveny, lathatosag, munkatars, latogato):
     rid = rendezveny("kozzetett", lathatosag=lathatosag)
     assert _lathato(sz, sz.munkatars, rid) is munkatars
     assert _lathato(sz, None, rid) is latogato
-    assert _lathato(sz, sz.egysegazda, rid), "az egység tagja mindig látja"
 
 
-def test_req042_nem_lathato_404_nem_403(sz, rendezveny):
-    """A rejtett rendezvény létezése se derüljön ki."""
-    rid = rendezveny(lathatosag="egysegen_beluli")
-    assert sz.kliens(sz.munkatars).get(f"/api/rendezvenyek/{rid}").status_code == 404
+def test_nem_letezo_404(sz):
+    assert sz.kliens(sz.munkatars).get("/api/rendezvenyek/9999").status_code == 404
 
 
 def test_req042_lista_szurve(sz, rendezveny):
@@ -40,7 +38,7 @@ def test_req042_lista_szurve(sz, rendezveny):
     rendezveny("kozzetett", cim="Egyetemi", lathatosag="egyetemi")
     rendezveny("kozzetett", cim="Belső", lathatosag="egysegen_beluli")
     cimek = {r["cim"] for r in sz.kliens(sz.munkatars).get("/api/rendezvenyek").json()}
-    assert cimek == {"Piszkozat", "Egyetemi"}
+    assert cimek == {"Piszkozat", "Egyetemi", "Belső"}, "K-13: bejelentkezve minden rendezvény"
     cimek = {r["cim"] for r in sz.kliens(sz.szervezo).get("/api/rendezvenyek").json()}
     assert cimek == {"Piszkozat", "Egyetemi", "Belső"}
 

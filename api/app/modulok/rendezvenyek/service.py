@@ -5,7 +5,7 @@ ADR-0006 (közös karbantartás): bármely bejelentkezett munkatárs létrehozha
 
 from datetime import UTC, datetime, time, timedelta
 
-from sqlalchemy import Select, or_, select
+from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
 from app.hibak import Problema
@@ -50,13 +50,13 @@ def letrehoz(s: Session, f: Felhasznalo, adatok: RendezvenyAdatok) -> Rendezveny
 
 
 def lathato(f: Felhasznalo | None, r: Rendezveny) -> bool:
-    """REQ-042 közös karbantartás mellett (ADR-0006, K-13):
+    """REQ-042 közös karbantartás mellett (ADR-0006, K-13 döntése 2026-12-05: mindenki mindent szerkeszthet):
 
-    - bejelentkezett munkatárs minden állapotban látja a nyilvános és az egyetemi rendezvényeket;
-      az egységen belülieket csak az egység tagjai;
+    - bejelentkezett munkatárs minden rendezvényt lát (és szerkeszthet), az egységen belülieket is;
+      a láthatóság csak azt dönti el, mi jut ki a nyilvánosság felé;
     - látogató: a nyilvános, közzétett (vagy közzététel után lemondott) rendezvényeket."""
     if f is not None:
-        return r.lathatosag != Lathatosag.egysegen_beluli or r.egyseg_id in f.egysegei()
+        return True
     return (
         r.lathatosag == Lathatosag.nyilvanos and r.allapot in NYILVANOSAN_LATHATO and r.kozzeteve is not None
     )
@@ -71,11 +71,8 @@ def lekerdez(s: Session, f: Felhasznalo | None, rendezveny_id: int) -> Rendezven
 
 
 def lathato_lekerdezes(f: Felhasznalo) -> Select:
-    """A lathato() szabálya SQL-ben, hogy a lista ne a memóriában szűrjön (NFR-01)."""
-    feltetel = Rendezveny.lathatosag != Lathatosag.egysegen_beluli
-    if egysegek := f.egysegei():
-        feltetel = or_(feltetel, Rendezveny.egyseg_id.in_(egysegek))
-    return select(Rendezveny).where(feltetel)
+    """A lathato() szabálya SQL-ben (NFR-01): bejelentkezve minden rendezvény (K-13)."""
+    return select(Rendezveny)
 
 
 def lista(s: Session, f: Felhasznalo, allapot: Allapot | None, egyseg: int | None) -> list[Rendezveny]:

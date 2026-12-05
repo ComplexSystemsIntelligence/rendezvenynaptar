@@ -109,7 +109,7 @@ export function RendezvenyUrlap() {
           onChange={(e) => allit("lathatosag", e.target.value as Urlap["lathatosag"])}>
           <option value="nyilvanos">Nyilvános</option>
           <option value="egyetemi">Egyetemi (bejelentkezett munkatársaknak)</option>
-          <option value="egysegen_beluli">Egységen belüli</option>
+          <option value="egysegen_beluli">Egységen belüli (munkatársaknak, az egység belügye)</option>
         </Mezo>
         <div className="mezo">
           <label><input type="checkbox" checked={u.kiemelt} onChange={(e) => allit("kiemelt", e.target.checked)} /> Kiemelt rendezvény</label>

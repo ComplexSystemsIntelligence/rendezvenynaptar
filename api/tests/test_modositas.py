@@ -78,8 +78,9 @@ def test_req003_hibas_idopont_modositaskor(sz, rendezveny):
     assert r.status_code == 422 and r.json()["hibak"][0]["mezo"] == "befejezes"
 
 
-def test_k13_egysegen_belulit_csak_az_egyseg_tagja_modosithatja(sz, rendezveny):
-    """K-13 mintamegoldása: aki nem látja, nem is módosíthatja (404, a létezése sem derül ki)."""
+def test_k13_mindenki_mindent_szerkeszthet(sz, rendezveny):
+    """K-13 döntése (2026-12-05): az egységen belüli rendezvényt is bármely munkatárs szerkesztheti."""
     rid = rendezveny(lathatosag="egysegen_beluli")
-    assert sz.kliens(sz.munkatars).patch(f"/api/rendezvenyek/{rid}", json={"cim": "X"}).status_code == 404
-    assert sz.kliens(sz.egysegazda).patch(f"/api/rendezvenyek/{rid}", json={"cim": "X"}).status_code == 200
+    assert sz.kliens(sz.munkatars).patch(f"/api/rendezvenyek/{rid}", json={"cim": "X"}).status_code == 200
+    assert sz.kliens(sz.gtk_szervezo).post(f"/api/rendezvenyek/{rid}/kozzetetel").status_code == 200
+    assert sz.kliens(None).get("/api/public/events", params={"tol": "2027-05-01T00:00:00+02:00"}).json() == []
