@@ -5,12 +5,13 @@ Projektleírás: @docs/mintaprojekt.md · Alapelvek: @docs/alapelvek.md
 ## Környezet
 - Fejlesztői konténer: .devcontainer/ (Python 3.12, Node.js 22, gh, Claude Code) – VS Code: „Reopen in Container”
 - Adatbázis: `docker compose up -d` (PostgreSQL 17, localhost:5432); kapcsolat: .env.example alapján .env
-- Szerkezet: api/ (FastAPI, 8. modul); tervezett: web/ (React + TypeScript), mobile/ (Expo)
+- Szerkezet: api/ (FastAPI, 8. modul), web/ (React + TypeScript + Vite, 9. modul); tervezett: mobile/ (Expo)
 
 ## Parancsok (Makefile)
 - `make db` · `make migracio` · `make api` (http://localhost:8000/docs)
 - `make test-api` – pytest a rendezveny_teszt adatbázison; `make lint-api` – ruff
-- PR előtt: `make ellenorzes` (lint + teszt)
+- `make web` (http://localhost:5173) · `make test-web` · `make lint-web`
+- PR előtt: `make ellenorzes` (lint + teszt, backend és felület)
 
 ## Backend-szabályok (api/)
 - Moduláris monolit: app/modulok/<modul>/{models,schemas,service,routes}.py; az útvonalban nincs üzleti logika
@@ -29,3 +30,10 @@ Projektleírás: @docs/mintaprojekt.md · Alapelvek: @docs/alapelvek.md
 ## Szabályok a specifikációhoz
 - Üzleti szabályt (szám, határidő, jogosultság, kivétel) nem találunk ki: ami nem a termékgazdától jön, az nyitott kérdés
 - A specifikáció jóváhagyott állapotát csak ember állíthatja be
+
+## Felület-szabályok (web/)
+- Az API-típusok a szerződésből: `pnpm api-tipusok`; kézzel írt API-típus nincs
+- Minden hívás az `src/api/kliens.ts` `api` kliensén át; a hibák RFC 9457 szerint, mezőnként a mezők mellett
+- Időpont csak Europe/Budapest zónában (src/ido.ts); a böngésző időzónájára építeni tilos
+- Akadálymentesség (NFR-02): címkézett mezők, szöveges hiba, fókusz a hibaösszegzőn, állapot nem csak színnel; új nézethez axe-teszt
+- A felületen elrejtett gomb nem jogosultság: a backend mindig ellenőriz
