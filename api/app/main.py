@@ -6,6 +6,8 @@ from app import hibak
 from app.azonositas import fejlesztoi_router
 from app.config import beallitasok
 from app.modulok.jogosultsag.routes import router as jogosultsag
+from app.modulok.jovahagyas.routes import router as jovahagyas
+from app.modulok.rendezvenyek.routes import router as rendezvenyek
 
 
 def letrehoz() -> FastAPI:
@@ -18,6 +20,8 @@ def letrehoz() -> FastAPI:
         return {"allapot": "rendben", "env": b.env}
 
     app.include_router(jogosultsag)
+    app.include_router(rendezvenyek)
+    app.include_router(jovahagyas)
     if b.auth_mode == "fejlesztoi":
         app.include_router(fejlesztoi_router)
     return app

@@ -2,5 +2,18 @@
 
 from app.db import Alap
 from app.modulok.jogosultsag.models import Egyseg, Felhasznalo, Szerep, Szerepkor
+from app.modulok.jovahagyas.models import NaploBejegyzes
+from app.modulok.rendezvenyek.models import Allapot, Felelos, Lathatosag, Rendezveny
 
-__all__ = ["Alap", "Egyseg", "Felhasznalo", "Szerep", "Szerepkor"]
+__all__ = [
+    "Alap",
+    "Allapot",
+    "Egyseg",
+    "Felelos",
+    "Felhasznalo",
+    "Lathatosag",
+    "NaploBejegyzes",
+    "Rendezveny",
+    "Szerep",
+    "Szerepkor",
+]

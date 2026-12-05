@@ -99,3 +99,56 @@ class Szereplok:
 @pytest.fixture
 def sz(s, app) -> Szereplok:
     return Szereplok(s, app)
+
+
+def adatok(egyseg_id: int, **felulir) -> dict:
+    """Érvényes rendezvényadatok; a tesztek csak az eltérést adják meg."""
+    alap = {
+        "cim": "Nyílt nap",
+        "kezdes": "2027-05-10T10:00:00+02:00",
+        "befejezes": "2027-05-10T14:00:00+02:00",
+        "helyszin": "Egyetem u. 10., B épület",
+        "egyseg_id": egyseg_id,
+        "lathatosag": "nyilvanos",
+        "felelosok": [{"nev": "Szervező Szilvia", "email": "szervezo@teszt.hu"}],
+    }
+    alap.update(felulir)
+    return alap
+
+
+@pytest.fixture
+def ertesito(app):
+    from app.ertesites import MemoriaErtesito
+    from app.ertesites import ertesito as fuggoseg
+
+    m = MemoriaErtesito()
+    app.dependency_overrides[fuggoseg] = lambda: m
+    yield m
+    app.dependency_overrides.pop(fuggoseg, None)
+
+
+@pytest.fixture
+def rendezveny(sz):
+    """Gyár: létrehoz egy rendezvényt a TTK szervezőjével, és a kívánt állapotba viszi."""
+
+    def gyar(allapot: str = "piszkozat", **felulir) -> int:
+        k = sz.kliens(sz.szervezo)
+        r = k.post("/api/rendezvenyek", json=adatok(sz.ttk.id, **felulir))
+        assert r.status_code == 201, r.text
+        rid = r.json()["id"]
+        lepesek = {
+            "piszkozat": [],
+            "bekuldott": [(sz.szervezo, "bekuldes")],
+            "jovahagyott": [(sz.szervezo, "bekuldes"), (sz.jovahagyo, "jovahagyas")],
+            "visszakuldott": [(sz.szervezo, "bekuldes"), (sz.jovahagyo, "visszakuldes")],
+            "lemondott": [(sz.szervezo, "lemondas")],
+        }[allapot]
+        for ki, muvelet in lepesek:
+            torzs = (
+                {"indoklas": "Hiányzik a helyszín pontos megnevezése."} if muvelet == "visszakuldes" else None
+            )
+            v = sz.kliens(ki).post(f"/api/rendezvenyek/{rid}/{muvelet}", json=torzs)
+            assert v.status_code == 200, v.text
+        return rid
+
+    return gyar

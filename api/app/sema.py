@@ -15,8 +15,8 @@ def budapesti(dt: datetime) -> str:
 
 
 # Bemenet: csak időzónás időpont fogadható el; kimenet: Europe/Budapest eltolással.
-Idopont = Annotated[AwareDatetime, PlainSerializer(budapesti, return_type=str)]
-KimenoIdopont = Annotated[datetime, PlainSerializer(budapesti, return_type=str)]
+Idopont = Annotated[AwareDatetime, PlainSerializer(budapesti, return_type=str, when_used="json")]
+KimenoIdopont = Annotated[datetime, PlainSerializer(budapesti, return_type=str, when_used="json")]
 
 
 class Sema(_Base):
