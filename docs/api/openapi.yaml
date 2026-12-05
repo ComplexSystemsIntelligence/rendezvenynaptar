@@ -1,0 +1,623 @@
+openapi: 3.1.0
+info:
+  title: Rendezvénynaptár API
+  version: 0.1.0
+  description: |
+    A rendezvénynaptár szerződése (ADR-0004: szerződés előbb). A végpontok a SPEC 001 követelményeit
+    valósítják meg; a REQ-azonosítók a műveletek leírásában szerepelnek.
+    Hibák: RFC 9457 Problem Details (application/problem+json).
+    Hitelesítés: munkamenet-süti (`rn_session`) az OpenID Connect-bejelentkezés után (ADR-0003).
+  license:
+    name: MIT
+servers:
+  - url: http://localhost:8000
+    description: helyi fejlesztés
+tags:
+  - name: nyilvános
+  - name: rendezvények
+  - name: igények
+  - name: jogosultság
+security:
+  - munkamenet: []
+
+paths:
+  /api/public/events:
+    get:
+      tags: [nyilvános]
+      operationId: nyilvanosRendezvenyek
+      summary: Nyilvános, jóváhagyott (vagy lemondott) rendezvények listája
+      description: REQ-040, REQ-041, REQ-042, REQ-043, REQ-027, NFR-03 (személyes adat nélkül)
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Tol'
+        - $ref: '#/components/parameters/Ig'
+        - name: egyseg
+          in: query
+          schema: { type: integer }
+          description: szervezeti egység szerinti szűrés (REQ-043)
+      responses:
+        '200':
+          description: a rendezvények kezdési idő szerint
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/NyilvanosRendezveny' }
+
+  /api/me:
+    get:
+      tags: [jogosultság]
+      operationId: sajatAdatok
+      summary: A bejelentkezett felhasználó és szerepkörei
+      responses:
+        '200':
+          description: felhasználó
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Felhasznalo' }
+        '401': { $ref: '#/components/responses/NincsBejelentkezve' }
+
+  /api/egysegek:
+    get:
+      tags: [jogosultság]
+      operationId: egysegek
+      summary: Szervezeti egységek
+      responses:
+        '200':
+          description: egységek
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Egyseg' }
+        '401': { $ref: '#/components/responses/NincsBejelentkezve' }
+
+  /api/egysegek/{egysegId}/szerepkorok:
+    parameters:
+      - $ref: '#/components/parameters/EgysegId'
+    post:
+      tags: [jogosultság]
+      operationId: szerepkorKiosztas
+      summary: Szerepkör kiosztása az egységben (REQ-051)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SzerepkorKiosztas' }
+      responses:
+        '201':
+          description: kiosztva
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Szerepkor' }
+        '401': { $ref: '#/components/responses/NincsBejelentkezve' }
+        '403': { $ref: '#/components/responses/NincsJogosultsag' }
+
+  /api/rendezvenyek:
+    get:
+      tags: [rendezvények]
+      operationId: rendezvenyekListaja
+      summary: A felhasználó által látható rendezvények (REQ-042)
+      parameters:
+        - name: allapot
+          in: query
+          schema: { $ref: '#/components/schemas/Allapot' }
+        - name: egyseg
+          in: query
+          schema: { type: integer }
+      responses:
+        '200':
+          description: rendezvények
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Rendezveny' }
+        '401': { $ref: '#/components/responses/NincsBejelentkezve' }
+    post:
+      tags: [rendezvények]
+      operationId: rendezvenyLetrehozas
+      summary: Piszkozat létrehozása (REQ-001, REQ-002, REQ-003, REQ-005)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RendezvenyAdatok' }
+      responses:
+        '201':
+          description: létrehozva; ütközés esetén figyelmeztetéssel (REQ-005)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Rendezveny' }
+        '401': { $ref: '#/components/responses/NincsBejelentkezve' }
+        '403': { $ref: '#/components/responses/NincsJogosultsag' }
+        '422': { $ref: '#/components/responses/ErvenytelenAdat' }
+
+  /api/rendezvenyek/{rendezvenyId}:
+    parameters:
+      - $ref: '#/components/parameters/RendezvenyId'
+    get:
+      tags: [rendezvények]
+      operationId: rendezveny
+      summary: Egy rendezvény adatai igényekkel
+      responses:
+        '200':
+          description: rendezvény
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Rendezveny' }
+        '401': { $ref: '#/components/responses/NincsBejelentkezve' }
+        '404': { $ref: '#/components/responses/NemTalalhato' }
+    patch:
+      tags: [rendezvények]
+      operationId: rendezvenyModositas
+      summary: Módosítás; beküldött állapotban csak a megjegyzés (REQ-022)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RendezvenyModositas' }
+      responses:
+        '200':
+          description: módosítva
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Rendezveny' }
+        '401': { $ref: '#/components/responses/NincsBejelentkezve' }
+        '403': { $ref: '#/components/responses/NincsJogosultsag' }
+        '404': { $ref: '#/components/responses/NemTalalhato' }
+        '409': { $ref: '#/components/responses/AllapotUtkozes' }
+        '422': { $ref: '#/components/responses/ErvenytelenAdat' }
+
+  /api/rendezvenyek/{rendezvenyId}/bekuldes:
+    parameters: [ { $ref: '#/components/parameters/RendezvenyId' } ]
+    post:
+      tags: [rendezvények]
+      operationId: bekuldes
+      summary: Beküldés jóváhagyásra (REQ-020, REQ-021)
+      responses:
+        '200': { $ref: '#/components/responses/RendezvenyValasz' }
+        '401': { $ref: '#/components/responses/NincsBejelentkezve' }
+        '403': { $ref: '#/components/responses/NincsJogosultsag' }
+        '404': { $ref: '#/components/responses/NemTalalhato' }
+        '409': { $ref: '#/components/responses/AllapotUtkozes' }
+
+  /api/rendezvenyek/{rendezvenyId}/visszavonas:
+    parameters: [ { $ref: '#/components/parameters/RendezvenyId' } ]
+    post:
+      tags: [rendezvények]
+      operationId: visszavonas
+      summary: A beküldés visszavonása piszkozatba (REQ-022)
+      responses:
+        '200': { $ref: '#/components/responses/RendezvenyValasz' }
+        '401': { $ref: '#/components/responses/NincsBejelentkezve' }
+        '403': { $ref: '#/components/responses/NincsJogosultsag' }
+        '404': { $ref: '#/components/responses/NemTalalhato' }
+        '409': { $ref: '#/components/responses/AllapotUtkozes' }
+
+  /api/rendezvenyek/{rendezvenyId}/jovahagyas:
+    parameters: [ { $ref: '#/components/parameters/RendezvenyId' } ]
+    post:
+      tags: [rendezvények]
+      operationId: jovahagyas
+      summary: Jóváhagyás (REQ-023, REQ-025, REQ-030, REQ-040)
+      responses:
+        '200': { $ref: '#/components/responses/RendezvenyValasz' }
+        '401': { $ref: '#/components/responses/NincsBejelentkezve' }
+        '403': { $ref: '#/components/responses/NincsJogosultsag' }
+        '404': { $ref: '#/components/responses/NemTalalhato' }
+        '409': { $ref: '#/components/responses/AllapotUtkozes' }
+
+  /api/rendezvenyek/{rendezvenyId}/visszakuldes:
+    parameters: [ { $ref: '#/components/parameters/RendezvenyId' } ]
+    post:
+      tags: [rendezvények]
+      operationId: visszakuldes
+      summary: Visszaküldés kötelező indoklással (REQ-024, REQ-025)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Indoklas' }
+      responses:
+        '200': { $ref: '#/components/responses/RendezvenyValasz' }
+        '401': { $ref: '#/components/responses/NincsBejelentkezve' }
+        '403': { $ref: '#/components/responses/NincsJogosultsag' }
+        '404': { $ref: '#/components/responses/NemTalalhato' }
+        '409': { $ref: '#/components/responses/AllapotUtkozes' }
+        '422': { $ref: '#/components/responses/ErvenytelenAdat' }
+
+  /api/rendezvenyek/{rendezvenyId}/lemondas:
+    parameters: [ { $ref: '#/components/parameters/RendezvenyId' } ]
+    post:
+      tags: [rendezvények]
+      operationId: lemondas
+      summary: Lemondás (REQ-027)
+      responses:
+        '200': { $ref: '#/components/responses/RendezvenyValasz' }
+        '401': { $ref: '#/components/responses/NincsBejelentkezve' }
+        '403': { $ref: '#/components/responses/NincsJogosultsag' }
+        '404': { $ref: '#/components/responses/NemTalalhato' }
+        '409': { $ref: '#/components/responses/AllapotUtkozes' }
+
+  /api/rendezvenyek/{rendezvenyId}/naplo:
+    parameters: [ { $ref: '#/components/parameters/RendezvenyId' } ]
+    get:
+      tags: [rendezvények]
+      operationId: allapotNaplo
+      summary: Az állapotváltozások naplója (NFR-05)
+      responses:
+        '200':
+          description: naplóbejegyzések időrendben
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/NaploBejegyzes' }
+        '401': { $ref: '#/components/responses/NincsBejelentkezve' }
+        '403': { $ref: '#/components/responses/NincsJogosultsag' }
+        '404': { $ref: '#/components/responses/NemTalalhato' }
+
+  /api/rendezvenyek/{rendezvenyId}/igenyek:
+    parameters: [ { $ref: '#/components/parameters/RendezvenyId' } ]
+    post:
+      tags: [igények]
+      operationId: szervezesiIgenyFelvetel
+      summary: Szervezési igény felvétele (REQ-010)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SzervezesiIgenyAdatok' }
+      responses:
+        '201':
+          description: felvéve
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SzervezesiIgeny' }
+        '401': { $ref: '#/components/responses/NincsBejelentkezve' }
+        '403': { $ref: '#/components/responses/NincsJogosultsag' }
+        '404': { $ref: '#/components/responses/NemTalalhato' }
+        '409': { $ref: '#/components/responses/AllapotUtkozes' }
+        '422': { $ref: '#/components/responses/ErvenytelenAdat' }
+
+  /api/rendezvenyek/{rendezvenyId}/mediaigenyek:
+    parameters: [ { $ref: '#/components/parameters/RendezvenyId' } ]
+    post:
+      tags: [igények]
+      operationId: mediaigenyFelvetel
+      summary: Médiaigény felvétele (REQ-011)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MediaigenyAdatok' }
+      responses:
+        '201':
+          description: felvéve
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mediaigeny' }
+        '401': { $ref: '#/components/responses/NincsBejelentkezve' }
+        '403': { $ref: '#/components/responses/NincsJogosultsag' }
+        '404': { $ref: '#/components/responses/NemTalalhato' }
+        '409': { $ref: '#/components/responses/AllapotUtkozes' }
+        '422': { $ref: '#/components/responses/ErvenytelenAdat' }
+
+  /api/mediaigenyek:
+    get:
+      tags: [igények]
+      operationId: mediaigenyekListaja
+      summary: A kommunikációs feladatlista (REQ-030)
+      parameters:
+        - name: allapot
+          in: query
+          schema: { $ref: '#/components/schemas/MediaigenyAllapot' }
+      responses:
+        '200':
+          description: médiaigények
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Mediaigeny' }
+        '401': { $ref: '#/components/responses/NincsBejelentkezve' }
+        '403': { $ref: '#/components/responses/NincsJogosultsag' }
+
+  /api/mediaigenyek/{mediaigenyId}/{muvelet}:
+    parameters:
+      - name: mediaigenyId
+        in: path
+        required: true
+        schema: { type: integer }
+      - name: muvelet
+        in: path
+        required: true
+        schema:
+          type: string
+          enum: [befogadas, elutasitas, lezaras]
+    post:
+      tags: [igények]
+      operationId: mediaigenyMuvelet
+      summary: Médiaigény befogadása, elutasítása (indoklással) vagy lezárása (REQ-031)
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Indoklas' }
+      responses:
+        '200':
+          description: az igény új állapota
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mediaigeny' }
+        '401': { $ref: '#/components/responses/NincsBejelentkezve' }
+        '403': { $ref: '#/components/responses/NincsJogosultsag' }
+        '404': { $ref: '#/components/responses/NemTalalhato' }
+        '409': { $ref: '#/components/responses/AllapotUtkozes' }
+        '422': { $ref: '#/components/responses/ErvenytelenAdat' }
+
+components:
+  securitySchemes:
+    munkamenet:
+      type: apiKey
+      in: cookie
+      name: rn_session
+
+  parameters:
+    RendezvenyId:
+      name: rendezvenyId
+      in: path
+      required: true
+      schema: { type: integer }
+    EgysegId:
+      name: egysegId
+      in: path
+      required: true
+      schema: { type: integer }
+    Tol:
+      name: tol
+      in: query
+      schema: { type: string, format: date-time }
+      description: 'a kezdés legkorábbi időpontja (alapértelmezés: most)'
+    Ig:
+      name: ig
+      in: query
+      schema: { type: string, format: date-time }
+      description: 'a kezdés legkésőbbi időpontja (alapértelmezés: tol + 92 nap)'
+
+  responses:
+    RendezvenyValasz:
+      description: a rendezvény új állapota
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Rendezveny' }
+    NincsBejelentkezve:
+      description: bejelentkezés szükséges
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    NincsJogosultsag:
+      description: a felhasználónak nincs jogosultsága a művelethez (REQ-025, NFR-04)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    NemTalalhato:
+      description: nincs ilyen erőforrás, vagy a felhasználó nem láthatja
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    AllapotUtkozes:
+      description: a művelet a rendezvény jelenlegi állapotában nem megengedett
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    ErvenytelenAdat:
+      description: hiányzó vagy érvénytelen adat; a hibás mezők a `hibak` tömbben (REQ-002, REQ-003)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+
+  schemas:
+    Allapot:
+      type: string
+      enum: [piszkozat, bekuldott, jovahagyott, visszakuldott, lemondott]
+    Lathatosag:
+      type: string
+      enum: [nyilvanos, egyetemi, egysegen_beluli]
+    Szerep:
+      type: string
+      enum: [szervezo, jovahagyo, kommunikacio, egysegazda]
+    IgenyTipus:
+      type: string
+      enum: [helyszin, technika, ellatas, egyeb]
+    MediaTipus:
+      type: string
+      enum: [foto, video, sajtokozlemeny, kozossegi_media]
+    MediaigenyAllapot:
+      type: string
+      enum: [varakozik, befogadva, elutasitva, lezarva]
+
+    Egyseg:
+      type: object
+      required: [id, nev]
+      properties:
+        id: { type: integer }
+        nev: { type: string }
+        kar: { type: [string, 'null'], description: 'az egység kara (REQ-005)' }
+
+    Szerepkor:
+      type: object
+      required: [id, egyseg_id, szerep]
+      properties:
+        id: { type: integer }
+        egyseg_id: { type: integer }
+        szerep: { $ref: '#/components/schemas/Szerep' }
+
+    SzerepkorKiosztas:
+      type: object
+      required: [felhasznalo_email, szerep]
+      properties:
+        felhasznalo_email: { type: string, format: email }
+        szerep: { $ref: '#/components/schemas/Szerep' }
+
+    Felhasznalo:
+      type: object
+      required: [id, nev, email, szerepkorok]
+      properties:
+        id: { type: integer }
+        nev: { type: string }
+        email: { type: string, format: email }
+        szerepkorok:
+          type: array
+          items: { $ref: '#/components/schemas/Szerepkor' }
+
+    Felelos:
+      type: object
+      required: [nev, email]
+      properties:
+        nev: { type: string, minLength: 1 }
+        email: { type: string, format: email }
+
+    RendezvenyAdatok:
+      type: object
+      required: [cim, kezdes, befejezes, helyszin, egyseg_id, lathatosag, felelosok]
+      properties:
+        cim: { type: string, minLength: 1, maxLength: 200 }
+        leiras: { type: string, maxLength: 5000 }
+        kezdes: { type: string, format: date-time }
+        befejezes: { type: string, format: date-time }
+        helyszin: { type: string, minLength: 1, maxLength: 200 }
+        egyseg_id: { type: integer }
+        lathatosag: { $ref: '#/components/schemas/Lathatosag' }
+        kiemelt: { type: boolean, default: false }
+        megjegyzes: { type: string, maxLength: 2000 }
+        felelosok:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Felelos' }
+
+    RendezvenyModositas:
+      type: object
+      description: részleges módosítás; minden mező opcionális
+      properties:
+        cim: { type: string, minLength: 1, maxLength: 200 }
+        leiras: { type: string, maxLength: 5000 }
+        kezdes: { type: string, format: date-time }
+        befejezes: { type: string, format: date-time }
+        helyszin: { type: string, minLength: 1, maxLength: 200 }
+        lathatosag: { $ref: '#/components/schemas/Lathatosag' }
+        kiemelt: { type: boolean }
+        megjegyzes: { type: string, maxLength: 2000 }
+        felelosok:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Felelos' }
+
+    Rendezveny:
+      allOf:
+        - $ref: '#/components/schemas/RendezvenyAdatok'
+        - type: object
+          required: [id, allapot, letrehozva, igenyek, mediaigenyek, figyelmeztetesek]
+          properties:
+            id: { type: integer }
+            allapot: { $ref: '#/components/schemas/Allapot' }
+            letrehozva: { type: string, format: date-time }
+            jovahagyta: { type: [string, 'null'], description: 'a jóváhagyó neve (REQ-023)' }
+            jovahagyva: { type: [string, 'null'], format: date-time }
+            visszakuldes_indoklasa: { type: [string, 'null'] }
+            igenyek:
+              type: array
+              items: { $ref: '#/components/schemas/SzervezesiIgeny' }
+            mediaigenyek:
+              type: array
+              items: { $ref: '#/components/schemas/Mediaigeny' }
+            figyelmeztetesek:
+              type: array
+              description: nem blokkoló figyelmeztetések, pl. ütközés (REQ-005)
+              items: { type: string }
+
+    NyilvanosRendezveny:
+      type: object
+      description: nyilvános nézet személyes adat nélkül (NFR-03)
+      required: [id, cim, kezdes, befejezes, helyszin, egyseg, elmarad]
+      properties:
+        id: { type: integer }
+        cim: { type: string }
+        leiras: { type: [string, 'null'] }
+        kezdes: { type: string, format: date-time }
+        befejezes: { type: string, format: date-time }
+        helyszin: { type: string }
+        egyseg: { $ref: '#/components/schemas/Egyseg' }
+        elmarad: { type: boolean, description: 'lemondott rendezvény (REQ-027)' }
+
+    SzervezesiIgenyAdatok:
+      type: object
+      required: [tipus, leiras, felelos_nev, hatarido]
+      properties:
+        tipus: { $ref: '#/components/schemas/IgenyTipus' }
+        leiras: { type: string, minLength: 1, maxLength: 1000 }
+        felelos_nev: { type: string, minLength: 1 }
+        hatarido: { type: string, format: date }
+
+    SzervezesiIgeny:
+      allOf:
+        - $ref: '#/components/schemas/SzervezesiIgenyAdatok'
+        - type: object
+          required: [id]
+          properties:
+            id: { type: integer }
+
+    MediaigenyAdatok:
+      type: object
+      required: [tipus, hatarido]
+      properties:
+        tipus: { $ref: '#/components/schemas/MediaTipus' }
+        leiras: { type: string, maxLength: 1000 }
+        hatarido: { type: string, format: date }
+
+    Mediaigeny:
+      allOf:
+        - $ref: '#/components/schemas/MediaigenyAdatok'
+        - type: object
+          required: [id, rendezveny_id, allapot]
+          properties:
+            id: { type: integer }
+            rendezveny_id: { type: integer }
+            allapot: { $ref: '#/components/schemas/MediaigenyAllapot' }
+            indoklas: { type: [string, 'null'] }
+
+    Indoklas:
+      type: object
+      required: [indoklas]
+      properties:
+        indoklas: { type: string, minLength: 3, maxLength: 2000 }
+
+    NaploBejegyzes:
+      type: object
+      required: [idopont, felhasznalo, regi_allapot, uj_allapot]
+      properties:
+        idopont: { type: string, format: date-time }
+        felhasznalo: { type: string }
+        regi_allapot: { $ref: '#/components/schemas/Allapot' }
+        uj_allapot: { $ref: '#/components/schemas/Allapot' }
+        megjegyzes: { type: [string, 'null'] }
+
+    Problema:
+      type: object
+      description: RFC 9457 Problem Details
+      required: [title, status]
+      properties:
+        type: { type: string, format: uri-reference, default: about:blank }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        hibak:
+          type: array
+          description: mezőnkénti hibák (érvényesítés)
+          items:
+            type: object
+            required: [mezo, uzenet]
+            properties:
+              mezo: { type: string }
+              uzenet: { type: string }
