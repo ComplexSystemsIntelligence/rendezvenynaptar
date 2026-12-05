@@ -1,4 +1,4 @@
-"""13. lépés: szervezési igények (REQ-010)."""
+"""Szervezési igények (REQ-010); közös karbantartás mellett bárki rögzítheti (ADR-0006)."""
 
 
 def _igeny(**fel):
@@ -39,13 +39,18 @@ def test_req010_hianyzo_felelos_es_hibas_datum(sz, rendezveny):
     assert {h["mezo"] for h in r.json()["hibak"]} == {"felelos_nev", "hatarido"}
 
 
-def test_req010_bekuldott_rendezvenyhez_nem_veheto_fel(sz, rendezveny):
-    rid = rendezveny("bekuldott")
+def test_req010_lemondott_rendezvenyhez_nem_veheto_fel(sz, rendezveny):
+    rid = rendezveny("lemondott")
     assert sz.kliens(sz.szervezo).post(f"/api/rendezvenyek/{rid}/igenyek", json=_igeny()).status_code == 409
 
 
-def test_nfr04_mas_egyseg_szervezoje_nem_vehet_fel(sz, rendezveny):
-    rid = rendezveny("jovahagyott")
+def test_req201_kozzetetthez_mas_egyseg_munkatarsa_is_felveheti(sz, rendezveny):
+    rid = rendezveny("kozzetett")
     assert (
-        sz.kliens(sz.gtk_szervezo).post(f"/api/rendezvenyek/{rid}/igenyek", json=_igeny()).status_code == 403
+        sz.kliens(sz.gtk_szervezo).post(f"/api/rendezvenyek/{rid}/igenyek", json=_igeny()).status_code == 201
     )
+
+
+def test_nem_lathato_rendezvenyhez_404(sz, rendezveny):
+    rid = rendezveny(lathatosag="egysegen_beluli")
+    assert sz.kliens(sz.munkatars).post(f"/api/rendezvenyek/{rid}/igenyek", json=_igeny()).status_code == 404

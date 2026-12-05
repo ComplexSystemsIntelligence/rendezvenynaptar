@@ -38,7 +38,7 @@ def _feloldott(obj: dict) -> dict:
 
 
 def sablon(utvonal: str) -> str:
-    """/api/rendezvenyek/12/bekuldes → /api/rendezvenyek/{rendezvenyId}/bekuldes"""
+    """/api/rendezvenyek/12/kozzetetel → /api/rendezvenyek/{rendezvenyId}/kozzetetel"""
     for minta in szerzodes()["paths"]:
         regex = "^" + re.sub(r"\{[^}]+\}", "[^/]+", minta) + "$"
         if re.match(regex, utvonal):
@@ -58,6 +58,8 @@ def ellenoriz(valasz) -> None:
         assert not valasz.content, f"{minta} {kod}: a szerződés szerint nincs törzs"
         return
     [(tipus, tartalom)] = leiras["content"].items()
+    if tipus == "*/*":  # a letöltött dokumentum típusa a fájltól függ (REQ-207)
+        return
     assert valasz.headers["content-type"].startswith(tipus), (
         f"{minta} {kod}: {tipus} helyett {valasz.headers['content-type']}"
     )

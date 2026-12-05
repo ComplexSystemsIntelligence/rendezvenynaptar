@@ -1,6 +1,6 @@
 # SPEC 001: Rendezvények rögzítése, jóváhagyása és közzététele
 
-Állapot: **mintamegoldás – tervezet (J1-re vár)** · Módosítva: 2026-12-05 (K-03 döntés, REQ-006, REQ-043 típusszűrés) · Jóváhagyta: –
+Állapot: **mintamegoldás – tervezet (J1-re vár)** · **Részben felváltotta: SPEC 003 (2026-12-05)** · Módosítva: 2026-12-05 (K-03 döntés, REQ-006, REQ-043 típusszűrés) · Jóváhagyta: –
 Kockázati osztály: **R2** (szerepkörök és jogosultságok, személyes adat) · Kapcsolódó jegy: –
 
 > Ez a fájl a tankönyv 6. gyakorlatának mintamegoldása. A számok és határidők egy része
@@ -64,7 +64,7 @@ bármely állapotból → lemondott.
 - REQ-002 [M] Ha a szervező kötelező adat nélkül próbálja menteni a rendezvényt, akkor a rendszer nem menti, és megnevezi a hiányzó mezőket.
 - REQ-003 [M] Ha a befejezés időpontja nem későbbi a kezdésnél, akkor a rendszer nem menti a rendezvényt, és jelzi a hibát.
 - REQ-004 [M] A rendszer az időpontokat egyértelmű időzónával tárolja, és Europe/Budapest zónában jeleníti meg.
-- REQ-006 [M] A rendszer minden rendezvényhez rögzíti a rendezvény típusát egy karbantartott típuslistából. (A lista: K-10)
+- REQ-006 [X] ~~A rendszer minden rendezvényhez rögzíti a rendezvény típusát egy karbantartott típuslistából. (A lista: K-10)~~ (Felváltotta: SPEC 003, ADR-0006)
 - REQ-005 [S] Amikor a szervező menti a rendezvényt, és ugyanazon a napon ugyanannak a karnak van másik jóváhagyott, „kiemelt” jelölésű rendezvénye, a rendszer figyelmeztet, de a mentést nem akadályozza meg.
 
 ### Igények
@@ -72,18 +72,18 @@ bármely állapotból → lemondott.
 - REQ-011 [M] A rendszer rendezvényenként médiaigényt rögzít a fotós, videós, sajtóközlemény és közösségi média típusok közül, leírással és kívánt határidővel.
 
 ### Munkafolyamat
-- REQ-020 [M] Amikor a szervező beküldi a piszkozatot, a rendszer „beküldött” állapotba teszi.
-- REQ-021 [M] Amikor egy rendezvény „beküldött” állapotba kerül, a rendszer e-mail-értesítést küld a szervező egység minden jóváhagyójának.
-- REQ-022 [M] Amíg a rendezvény „beküldött” állapotú, a rendszer a szervezőnek csak a megjegyzés módosítását és a beküldés visszavonását engedi.
-- REQ-023 [M] Amikor a jóváhagyó jóváhagyja a rendezvényt, a rendszer „jóváhagyott” állapotba teszi, és rögzíti a jóváhagyó azonosítóját és az időpontot.
-- REQ-024 [M] Ha a jóváhagyó visszaküldi a rendezvényt, akkor a rendszer kötelezően bekéri az indoklást, „visszaküldött” állapotba teszi a rendezvényt, és értesíti a szervezőt.
-- REQ-025 [M] A rendszer csak a rendezvény szervező egységéhez rendelt jóváhagyónak engedi a jóváhagyást és a visszaküldést.
-- REQ-026 [S] Ha egy beküldött rendezvényről 3 munkanapon belül nem születik döntés, akkor a rendszer emlékeztetőt küld a jóváhagyóknak és az egységgazdának. (K-03 eldöntve: 3 munkanap)
+- REQ-020 [X] ~~Amikor a szervező beküldi a piszkozatot, a rendszer „beküldött” állapotba teszi.~~ (Felváltotta: SPEC 003, ADR-0006)
+- REQ-021 [X] ~~Amikor egy rendezvény „beküldött” állapotba kerül, a rendszer e-mail-értesítést küld a szervező egység minden jóváhagyójának.~~ (Felváltotta: SPEC 003, ADR-0006)
+- REQ-022 [X] ~~Amíg a rendezvény „beküldött” állapotú, a rendszer a szervezőnek csak a megjegyzés módosítását és a beküldés visszavonását engedi.~~ (Felváltotta: SPEC 003, ADR-0006)
+- REQ-023 [X] ~~Amikor a jóváhagyó jóváhagyja a rendezvényt, a rendszer „jóváhagyott” állapotba teszi, és rögzíti a jóváhagyó azonosítóját és az időpontot.~~ (Felváltotta: SPEC 003, ADR-0006)
+- REQ-024 [X] ~~Ha a jóváhagyó visszaküldi a rendezvényt, akkor a rendszer kötelezően bekéri az indoklást, „visszaküldött” állapotba teszi a rendezvényt, és értesíti a szervezőt.~~ (Felváltotta: SPEC 003, ADR-0006)
+- REQ-025 [X] ~~A rendszer csak a rendezvény szervező egységéhez rendelt jóváhagyónak engedi a jóváhagyást és a visszaküldést.~~ (Felváltotta: SPEC 003, ADR-0006)
+- REQ-026 [X] ~~Ha egy beküldött rendezvényről 3 munkanapon belül nem születik döntés, akkor a rendszer emlékeztetőt küld a jóváhagyóknak és az egységgazdának. (K-03 eldöntve: 3 munkanap)~~ (Felváltotta: SPEC 003, ADR-0006)
 - REQ-027 [M] Amikor a szervező vagy a jóváhagyó lemond egy rendezvényt, a rendszer „lemondott” állapotba teszi, megjelöli a nyilvános felületen, és értesíti a médiaigények kezelőit.
-- REQ-028 [S] Amikor egy jóváhagyott rendezvény időpontja vagy helyszíne megváltozik, a rendszer a változást a K-05 döntés szerint kezeli. (K-05)
+- REQ-028 [X] ~~Amikor egy jóváhagyott rendezvény időpontja vagy helyszíne megváltozik, a rendszer a változást a K-05 döntés szerint kezeli. (K-05)~~ (Felváltotta: SPEC 003, ADR-0006)
 
 ### Média
-- REQ-030 [M] Amikor egy médiaigényt tartalmazó rendezvény „jóváhagyott” állapotba kerül, a rendszer felveszi a médiaigényeket a kommunikációs munkatársak feladatai közé.
+- REQ-030 [X] ~~Amikor egy médiaigényt tartalmazó rendezvény „jóváhagyott” állapotba kerül, a rendszer felveszi a médiaigényeket a kommunikációs munkatársak feladatai közé.~~ (Módosította: SPEC 003 REQ-208)
 - REQ-031 [M] A rendszer a kommunikációs munkatársnak lehetővé teszi a médiaigény befogadását, elutasítását indoklással és lezárását.
 
 ### Közzététel

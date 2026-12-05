@@ -9,3 +9,6 @@ dist/
 .coverage
 .claude/settings.local.json
 .claude/worktrees/
+
+# Háttérdokumentumok helyi tára (REQ-207)
+api/tar/

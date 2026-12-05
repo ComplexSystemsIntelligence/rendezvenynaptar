@@ -1,13 +1,13 @@
-"""14. lépés: médiaigények és a kommunikációs feladatlista (REQ-011, REQ-027, REQ-030, REQ-031)."""
+"""Médiaigények és a kommunikációs feladatlista (REQ-011, REQ-027, REQ-031, REQ-208)."""
 
 import pytest
 
 
 @pytest.fixture
 def mediaigenyes(sz, rendezveny):
-    def gyar(allapot="jovahagyott", *tipusok):
-        rid = rendezveny()
-        k = sz.kliens(sz.szervezo)
+    def gyar(allapot="kozzetett", *tipusok):
+        rid = rendezveny(allapot)
+        k = sz.kliens(sz.munkatars)
         for t in tipusok or ("foto",):
             assert (
                 k.post(
@@ -16,10 +16,6 @@ def mediaigenyes(sz, rendezveny):
                 ).status_code
                 == 201
             )
-        if allapot in ("bekuldott", "jovahagyott"):
-            k.post(f"/api/rendezvenyek/{rid}/bekuldes")
-        if allapot == "jovahagyott":
-            sz.kliens(sz.jovahagyo).post(f"/api/rendezvenyek/{rid}/jovahagyas")
         return rid
 
     return gyar
@@ -32,7 +28,7 @@ def _lista(sz, **params):
 def test_ac011a_foto_es_sajtokozlemeny_elmentodik(sz, mediaigenyes):
     """AC-011a (REQ-011)."""
     rid = mediaigenyes("piszkozat", "foto", "sajtokozlemeny")
-    m = sz.kliens(sz.szervezo).get(f"/api/rendezvenyek/{rid}").json()["mediaigenyek"]
+    m = sz.kliens(sz.munkatars).get(f"/api/rendezvenyek/{rid}").json()["mediaigenyek"]
     assert [(x["tipus"], x["hatarido"], x["allapot"]) for x in m] == [
         ("foto", "2027-05-08", "varakozik"),
         ("sajtokozlemeny", "2027-05-08", "varakozik"),
@@ -47,12 +43,16 @@ def test_req011_ismeretlen_mediatipus(sz, rendezveny):
     assert r.status_code == 422 and r.json()["hibak"][0]["mezo"] == "tipus"
 
 
-def test_ac030a_jovahagyas_utan_a_feladatlistan(sz, mediaigenyes):
-    """AC-030a (REQ-030): beküldött állapotban még nincs a listán, jóváhagyás után igen."""
-    rid = mediaigenyes("bekuldott")
-    assert _lista(sz) == []
-    sz.kliens(sz.jovahagyo).post(f"/api/rendezvenyek/{rid}/jovahagyas")
+def test_ac208a_piszkozat_igenye_azonnal_a_feladatlistan(sz, mediaigenyes):
+    """AC-208a (REQ-208): a médiaigény az állapottól függetlenül azonnal a feladatlistára kerül."""
+    rid = mediaigenyes("piszkozat")
     assert [(m["rendezveny_id"], m["tipus"]) for m in _lista(sz)] == [(rid, "foto")]
+
+
+def test_req208_lemondott_rendezveny_igenye_lekerul(sz, mediaigenyes):
+    rid = mediaigenyes()
+    sz.kliens(sz.munkatars).post(f"/api/rendezvenyek/{rid}/lemondas")
+    assert _lista(sz) == []
 
 
 def test_req030_feladatlista_csak_kommunikacios_munkatarsnak(sz, mediaigenyes):
@@ -94,6 +94,6 @@ def test_ac027a_lemondaskor_a_kommunikacio_ertesul(sz, mediaigenyes, ertesito):
 
 
 def test_req027_mediaigeny_nelkul_nincs_kommunikacios_ertesites(sz, rendezveny, ertesito):
-    rid = rendezveny("jovahagyott")
+    rid = rendezveny("kozzetett")
     sz.kliens(sz.szervezo).post(f"/api/rendezvenyek/{rid}/lemondas")
     assert not [e for e in ertesito.kuldott if e[1].startswith("Elmarad")]

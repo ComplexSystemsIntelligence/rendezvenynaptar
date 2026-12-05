@@ -1,22 +1,17 @@
-"""8. lépés: az állapotgép táblázata és a napló (REQ-020, REQ-022…024, REQ-027, NFR-05).
+"""Az állapotgép közös karbantartás mellett (REQ-203, REQ-027, NFR-05; ADR-0006).
 
-Egységteszt: minden állapot × minden művelet (5 × 5 = 25 eset), adatbázis nélkül."""
+Egységteszt: minden állapot × minden művelet (3 × 3 = 9 eset), adatbázis nélkül."""
 
 import pytest
 
-from app.modulok.jovahagyas.allapotgep import ATMENETEK, Muvelet, TiltottAtmenet, kovetkezo
+from app.modulok.munkafolyamat.allapotgep import ATMENETEK, Muvelet, TiltottAtmenet, kovetkezo
 from app.modulok.rendezvenyek.models import Allapot as A
 
 ELVART = {
-    (A.piszkozat, Muvelet.bekuldes): A.bekuldott,
-    (A.visszakuldott, Muvelet.bekuldes): A.bekuldott,
-    (A.bekuldott, Muvelet.visszavonas): A.piszkozat,
-    (A.bekuldott, Muvelet.jovahagyas): A.jovahagyott,
-    (A.bekuldott, Muvelet.visszakuldes): A.visszakuldott,
+    (A.piszkozat, Muvelet.kozzetetel): A.kozzetett,
+    (A.kozzetett, Muvelet.visszavonas): A.piszkozat,
     (A.piszkozat, Muvelet.lemondas): A.lemondott,
-    (A.bekuldott, Muvelet.lemondas): A.lemondott,
-    (A.jovahagyott, Muvelet.lemondas): A.lemondott,
-    (A.visszakuldott, Muvelet.lemondas): A.lemondott,
+    (A.kozzetett, Muvelet.lemondas): A.lemondott,
 }
 
 
@@ -34,29 +29,49 @@ def test_a_tablazat_pontosan_az_elvart():
     assert ATMENETEK == ELVART
 
 
+def test_ac203a_kozzetetel_jovahagyas_nelkul_azonnal_nyilvanos(sz, rendezveny):
+    """AC-203a (REQ-203)."""
+    rid = rendezveny(ki=sz.munkatars)
+    latogato = sz.kliens(None)
+    assert latogato.get("/api/public/events", params={"tol": "2027-05-01T00:00:00+02:00"}).json() == []
+    r = sz.kliens(sz.munkatars).post(f"/api/rendezvenyek/{rid}/kozzetetel")
+    assert r.status_code == 200 and r.json()["allapot"] == "kozzetett"
+    assert r.json()["kozzetette"] == "Munkatárs Mária"
+    assert [
+        e["id"]
+        for e in latogato.get("/api/public/events", params={"tol": "2027-05-01T00:00:00+02:00"}).json()
+    ] == [rid]
+
+
+def test_req203_mas_is_visszavonhatja_a_kozzetetelt(sz, rendezveny):
+    rid = rendezveny("kozzetett")
+    r = sz.kliens(sz.gtk_szervezo).post(f"/api/rendezvenyek/{rid}/visszavonas")
+    assert r.status_code == 200 and r.json()["allapot"] == "piszkozat"
+    assert sz.kliens(None).get("/api/public/events", params={"tol": "2027-05-01T00:00:00+02:00"}).json() == []
+
+
 def test_nfr05_minden_atmenet_naplozva(sz, rendezveny):
-    rid = rendezveny("visszakuldott")
-    sz.kliens(sz.szervezo).post(f"/api/rendezvenyek/{rid}/bekuldes")
-    sz.kliens(sz.jovahagyo).post(f"/api/rendezvenyek/{rid}/jovahagyas")
-    naplo = sz.kliens(sz.jovahagyo).get(f"/api/rendezvenyek/{rid}/naplo").json()
+    rid = rendezveny("kozzetett")
+    sz.kliens(sz.munkatars).post(f"/api/rendezvenyek/{rid}/visszavonas")
+    sz.kliens(sz.gtk_szervezo).post(f"/api/rendezvenyek/{rid}/lemondas")
+    naplo = sz.kliens(sz.munkatars).get(f"/api/rendezvenyek/{rid}/naplo").json()
     assert [(n["regi_allapot"], n["uj_allapot"], n["felhasznalo"]) for n in naplo] == [
-        ("piszkozat", "bekuldott", "Szervező Szilvia"),
-        ("bekuldott", "visszakuldott", "Jóváhagyó János"),
-        ("visszakuldott", "bekuldott", "Szervező Szilvia"),
-        ("bekuldott", "jovahagyott", "Jóváhagyó János"),
+        ("piszkozat", "kozzetett", "Szervező Szilvia"),
+        ("kozzetett", "piszkozat", "Munkatárs Mária"),
+        ("piszkozat", "lemondott", "GTK Gábor"),
     ]
-    assert naplo[1]["megjegyzes"] == "Hiányzik a helyszín pontos megnevezése."
     assert naplo[0]["idopont"].endswith(("+01:00", "+02:00"))
-
-
-def test_nfr05_naplot_csak_az_egyseg_jovahagyoja_latja(sz, rendezveny):
-    rid = rendezveny("bekuldott")
-    assert sz.kliens(sz.szervezo).get(f"/api/rendezvenyek/{rid}/naplo").status_code == 403
 
 
 def test_tiltott_atmenet_409_es_nem_valtoztat(sz, rendezveny):
     rid = rendezveny()
-    r = sz.kliens(sz.jovahagyo).post(f"/api/rendezvenyek/{rid}/jovahagyas")
+    r = sz.kliens(sz.szervezo).post(f"/api/rendezvenyek/{rid}/visszavonas")
     assert r.status_code == 409
     assert r.headers["content-type"].startswith("application/problem+json")
     assert sz.kliens(sz.szervezo).get(f"/api/rendezvenyek/{rid}").json()["allapot"] == "piszkozat"
+
+
+def test_regi_jovahagyasi_vegpontok_megszuntek(sz, rendezveny):
+    rid = rendezveny()
+    for regi in ("bekuldes", "jovahagyas", "visszakuldes"):
+        assert sz.kliens(sz.szervezo).post(f"/api/rendezvenyek/{rid}/{regi}").status_code in (404, 405)

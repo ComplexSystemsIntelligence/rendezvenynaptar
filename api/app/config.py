@@ -26,12 +26,15 @@ class Beallitasok:
     smtp_gazda: str | None = None
     smtp_port: int = 25
     smtp_felado: str = "rendezvenynaptar@uni-pannon.hu"
-    # REQ-026: hány munkanap után menjen emlékeztető (K-03 eldöntve: 3); 0 = kikapcsolva
+    # REQ-026: hány munkanap után menjen emlékeztető (K-03: 3). A jóváhagyás megszűnésével (ADR-0006) a
+    # tárgya nyitott (K-11), ezért a munkás addig nem küld emlékeztetőt.
     emlekezteto_munkanap: int | None = 3
     # Nyilvános API sebességkorlátja (NFR-04): kérés / perc / kliens – technikai alapérték (PLAN 002)
     nyilvanos_korlat_perc: int = 120
     # Beágyazás (widget): K-08 szerint bárhonnan (*); vesszővel felsorolt eredetekre szűkíthető
     cors_eredetek: tuple[str, ...] = ("*",)
+    # Háttérdokumentumok fájltára (REQ-207); élesben objektumtár (15. modul)
+    dokumentum_tar: str = "./tar"
     # OpenID Connect (ADR-0003)
     oidc_kiado: str | None = None
     oidc_kliens: str | None = None
@@ -64,6 +67,7 @@ def betolt() -> Beallitasok:
         emlekezteto_munkanap=(int(v) or None) if (v := os.environ.get("EMLEKEZTETO_MUNKANAP", "3")) else None,
         nyilvanos_korlat_perc=int(os.environ.get("NYILVANOS_KORLAT_PERC", "120")),
         cors_eredetek=tuple(e.strip() for e in os.environ.get("CORS_EREDETEK", "*").split(",") if e.strip()),
+        dokumentum_tar=os.environ.get("DOKUMENTUM_TAR", "./tar"),
         oidc_kiado=os.environ.get("OIDC_KIADO") or None,
         oidc_kliens=os.environ.get("OIDC_KLIENS") or None,
         oidc_titok=os.environ.get("OIDC_TITOK") or None,

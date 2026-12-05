@@ -3,11 +3,11 @@ import { useNavigate } from "react-router";
 import { useAzonositas } from "../azonositas";
 
 const TESZTFELHASZNALOK = [
-  ["szervezo@pelda.hu", "Szervező Szilvia – szervező, Informatikai Intézet"],
-  ["jovahagyo@pelda.hu", "Jóváhagyó János – jóváhagyó, Informatikai Intézet"],
-  ["komm@pelda.hu", "Kommunikációs Kata – kommunikáció"],
+  ["szervezo@pelda.hu", "Szervező Szilvia – az Informatikai Intézet tagja"],
+  ["munkatars@pelda.hu", "Munkatárs Márton – szerepkör nélkül"],
+  ["komm@pelda.hu", "Kommunikációs Kata – kommunikáció (médiaigények)"],
   ["gazda@pelda.hu", "Egységgazda Ede – egységgazda"],
-  ["gtk@pelda.hu", "GTK Gábor – szervező és jóváhagyó, GTK"],
+  ["gtk@pelda.hu", "GTK Gábor – a GTK tagja"],
 ];
 
 export function Belepes() {

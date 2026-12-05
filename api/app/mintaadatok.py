@@ -13,15 +13,16 @@ from app import db
 from app.config import beallitasok
 from app.modellek import (
     Allapot,
+    Campus,
     Egyseg,
     Felelos,
     Felhasznalo,
     Lathatosag,
     Mediaigeny,
     Rendezveny,
-    RendezvenyTipus,
     Szerep,
     Szerepkor,
+    Tema,
 )
 from app.sema import BUDAPEST
 
@@ -33,10 +34,11 @@ def betolt(s: Session) -> None:
     inf = Egyseg(nev="Informatikai Intézet", kar="Műszaki Informatikai Kar")
     gtk = Egyseg(nev="Gazdaságtudományi Kar Dékáni Hivatal", kar="Gazdaságtudományi Kar")
     komm = Egyseg(nev="Kommunikációs Iroda", kar=None)
-    # Fejlesztői mintaadat – a végleges típuslistát a K-10 dönti el (kommunikációs iroda)
-    tipusok = [RendezvenyTipus(nev=n) for n in ("Előadás", "Konferencia", "Nyílt nap", "Kulturális program")]
-    s.add_all([inf, gtk, komm, *tipusok])
+    s.add_all([inf, gtk, komm])
     s.flush()
+    # A témák és a campusok a 0006-os migrációval kerülnek az adatbázisba (SPEC 003, a honlap kategóriái)
+    tema = {t.nev: t for t in s.scalars(select(Tema))}
+    campus = {c.nev: c for c in s.scalars(select(Campus))}
 
     def felhasznalo(nev, email, *szerepek):
         f = Felhasznalo(nev=nev, email=email)
@@ -45,19 +47,48 @@ def betolt(s: Session) -> None:
         return f
 
     szervezo = felhasznalo("Szervező Szilvia", "szervezo@pelda.hu", (Szerep.szervezo, inf))
-    jovahagyo = felhasznalo("Jóváhagyó János", "jovahagyo@pelda.hu", (Szerep.jovahagyo, inf))
+    munkatars = felhasznalo("Munkatárs Márton", "munkatars@pelda.hu")  # szerepkör nélkül (ADR-0006)
     felhasznalo("Kommunikációs Kata", "komm@pelda.hu", (Szerep.kommunikacio, komm))
     felhasznalo("Egységgazda Ede", "gazda@pelda.hu", (Szerep.egysegazda, inf), (Szerep.egysegazda, gtk))
-    felhasznalo("GTK Gábor", "gtk@pelda.hu", (Szerep.szervezo, gtk), (Szerep.jovahagyo, gtk))
+    felhasznalo("GTK Gábor", "gtk@pelda.hu", (Szerep.szervezo, gtk))
     s.flush()
 
     ma = datetime.now(BUDAPEST).replace(hour=10, minute=0, second=0, microsecond=0)
-    for i, (cim, egyseg, allapot, lathatosag) in enumerate(
+    for i, (cim, egyseg, allapot, lathatosag, temak, campusok) in enumerate(
         [
-            ("Nyílt labornap", inf, Allapot.jovahagyott, Lathatosag.nyilvanos),
-            ("Doktori műhely", inf, Allapot.bekuldott, Lathatosag.egyetemi),
-            ("Intézeti értekezlet", inf, Allapot.piszkozat, Lathatosag.egysegen_beluli),
-            ("Pénzügyi kerekasztal", gtk, Allapot.jovahagyott, Lathatosag.nyilvanos),
+            (
+                "Nyílt labornap",
+                inf,
+                Allapot.kozzetett,
+                Lathatosag.nyilvanos,
+                ["Tudomány", "Egyetemi élet"],
+                ["Veszprém"],
+            ),
+            ("Doktori műhely", inf, Allapot.piszkozat, Lathatosag.egyetemi, ["Tudomány"], ["Veszprém"]),
+            (
+                "Intézeti értekezlet",
+                inf,
+                Allapot.piszkozat,
+                Lathatosag.egysegen_beluli,
+                ["Egyetemi élet"],
+                ["Veszprém"],
+            ),
+            (
+                "Pénzügyi kerekasztal",
+                gtk,
+                Allapot.kozzetett,
+                Lathatosag.nyilvanos,
+                ["Tudomány"],
+                ["Nagykanizsa"],
+            ),
+            (
+                "Campusfutás",
+                gtk,
+                Allapot.kozzetett,
+                Lathatosag.nyilvanos,
+                ["Sport", "Fenntarthatóság"],
+                ["Zalaegerszeg", "Nagykanizsa"],
+            ),
         ]
     ):
         r = Rendezveny(
@@ -68,17 +99,19 @@ def betolt(s: Session) -> None:
             egyseg_id=egyseg.id,
             lathatosag=lathatosag,
             allapot=allapot,
-            letrehozo_id=szervezo.id,
+            letrehozo_id=(szervezo if i % 2 == 0 else munkatars).id,
         )
-        if allapot == Allapot.jovahagyott:
-            r.jovahagyo_id, r.jovahagyva = jovahagyo.id, ma
+        r.temak = [tema[n] for n in temak]
+        r.campusok = [campus[n] for n in campusok]
+        if allapot == Allapot.kozzetett:
+            r.kozzetevo_id, r.kozzeteve = szervezo.id, ma
         r.felelosok = [Felelos(nev="Szervező Szilvia", email="szervezo@pelda.hu")]
         s.add(r)
         s.flush()
         if i == 0:
             s.add(Mediaigeny(rendezveny_id=r.id, tipus="foto", hatarido=date.today() + timedelta(days=5)))
     s.commit()
-    print("Mintaadatok betöltve: 3 egység, 5 felhasználó, 4 rendezvény.")
+    print("Mintaadatok betöltve: 3 egység, 5 felhasználó, 5 rendezvény.")
 
 
 if __name__ == "__main__":

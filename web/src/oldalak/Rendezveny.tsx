@@ -1,23 +1,26 @@
-/** Rendezvény adatlapja: adatok, igények, és az állapottól és szerepkörtől függő műveletek (REQ-010…027). */
+/** Rendezvény adatlapja: adatok, igények, háttérdokumentumok, napló és műveletek (REQ-010…027, REQ-201…208).
+ * Közös karbantartás (ADR-0006): minden művelet minden bejelentkezett munkatársé, aki a rendezvényt látja;
+ * az átláthatóságot a mindenki számára látható napló adja. */
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useParams } from "react-router";
-import { adat, api, ApiHiba, mezoHibak, type Rendezveny as R, type Sema } from "../api/kliens";
+import { adat, api, ApiHiba, mezoHibak, type Dokumentum, type Rendezveny as R, type Sema } from "../api/kliens";
 import { ALLAPOTNEV, AllapotCimke } from "../komponensek/Allapot";
 import { Mezo } from "../komponensek/Mezo";
-import { useAzonositas } from "../azonositas";
 import { megjelenit, oraPerc } from "../ido";
 
-type Muvelet = "bekuldes" | "visszavonas" | "jovahagyas" | "lemondas";
-const MUVELETNEV: Record<Muvelet, string> = {
-  bekuldes: "Beküldés jóváhagyásra", visszavonas: "Beküldés visszavonása", jovahagyas: "Jóváhagyás", lemondas: "Lemondás",
-};
+type Muvelet = "kozzetetel" | "visszavonas";
+const MUVELETNEV: Record<Muvelet, string> = { kozzetetel: "Közzététel", visszavonas: "Közzététel visszavonása" };
 const IGENYTIPUS = { helyszin: "Helyszín", technika: "Technika", ellatas: "Ellátás", egyeb: "Egyéb" };
 const MEDIATIPUS = { foto: "Fotós", video: "Videós", sajtokozlemeny: "Sajtóközlemény", kozossegi_media: "Közösségi média" };
+const MEZONEV: Record<string, string> = {
+  cim: "cím", leiras: "leírás", kezdes: "kezdés", befejezes: "befejezés", helyszin: "helyszín", egyseg_id: "egység",
+  tema_idk: "témák", campus_idk: "campusok", lathatosag: "láthatóság", kiemelt: "kiemelt", megjegyzes: "megjegyzés",
+  felelosok: "felelősök", dokumentumok: "dokumentumok",
+};
 
 export function Rendezveny() {
   const id = Number(useParams().id);
   const { state } = useLocation() as { state?: { figyelmeztetesek?: string[] } };
-  const { van } = useAzonositas();
   const [r, setR] = useState<R | null>(null);
   const [uzenet, setUzenet] = useState("");
   const [hiba, setHiba] = useState("");
@@ -27,6 +30,7 @@ export function Rendezveny() {
   const betolt = useCallback(async () => {
     try {
       setR(adat(await api.GET("/api/rendezvenyek/{rendezvenyId}", { params: { path: { rendezvenyId: id } } })));
+      setNaplo(null);
     } catch {
       setHiba("Nincs ilyen rendezvény, vagy nem látható.");
     }
@@ -36,22 +40,15 @@ export function Rendezveny() {
   if (hiba && !r) return <p role="alert">{hiba}</p>;
   if (!r) return <p aria-live="polite">Betöltés…</p>;
 
-  const szervezo = van("szervezo", r.egyseg_id);
-  const jovahagyo = van("jovahagyo", r.egyseg_id);
-  const szerkesztheto = szervezo && (r.allapot === "piszkozat" || r.allapot === "visszakuldott");
-  const muveletek: Muvelet[] = [];
-  if (szerkesztheto) muveletek.push("bekuldes");
-  if (szervezo && r.allapot === "bekuldott") muveletek.push("visszavonas");
-  if (jovahagyo && r.allapot === "bekuldott") muveletek.push("jovahagyas");
+  const aktiv = r.allapot !== "lemondott";
+  const muveletek: Muvelet[] = r.allapot === "piszkozat" ? ["kozzetetel"] : r.allapot === "kozzetett" ? ["visszavonas"] : [];
 
-  const vegrehajt = async (m: Muvelet | "visszakuldes", torzs?: { indoklas: string }) => {
+  const vegrehajt = async (m: Muvelet | "lemondas") => {
     setHiba("");
-    const v = m === "visszakuldes"
-      ? await api.POST("/api/rendezvenyek/{rendezvenyId}/visszakuldes", { ...ut, body: torzs! })
-      : await api.POST(`/api/rendezvenyek/{rendezvenyId}/${m}`, ut);
     try {
-      const uj = adat(v);
+      const uj = adat(await api.POST(`/api/rendezvenyek/{rendezvenyId}/${m}`, ut));
       setR(uj);
+      setNaplo(null);
       setUzenet(`Az új állapot: ${ALLAPOTNEV[uj.allapot]}.`);
     } catch (e) {
       if (e instanceof ApiHiba) setHiba(e.problema.detail ?? e.problema.title);
@@ -68,74 +65,114 @@ export function Rendezveny() {
       {(state?.figyelmeztetesek ?? r.figyelmeztetesek).map((f) => (
         <p key={f} className="figyelmeztetes" role="status">{f}</p>
       ))}
-      {r.visszakuldes_indoklasa && <p className="figyelmeztetes"><strong>A jóváhagyó indoklása:</strong> {r.visszakuldes_indoklasa}</p>}
       <dl className="adatlap">
         <dt>Időpont</dt><dd><time dateTime={r.kezdes}>{megjelenit(r.kezdes)}</time> – <time dateTime={r.befejezes}>{oraPerc(r.befejezes)}</time></dd>
-        <dt>Helyszín</dt><dd>{r.helyszin}</dd>
+        <dt>Helyszín</dt><dd>{r.helyszin} ({r.campusok.map((c) => c.nev).join(", ")})</dd>
+        <dt>Témák</dt><dd>{r.temak.map((t) => t.nev).join(", ")}</dd>
         <dt>Láthatóság</dt><dd>{{ nyilvanos: "nyilvános", egyetemi: "egyetemi", egysegen_beluli: "egységen belüli" }[r.lathatosag]}{r.kiemelt && ", kiemelt"}</dd>
         <dt>Felelősök</dt><dd>{r.felelosok.map((f) => `${f.nev} (${f.email})`).join(", ")}</dd>
         {r.leiras && <><dt>Leírás</dt><dd>{r.leiras}</dd></>}
-        {r.megjegyzes && <><dt>Megjegyzés</dt><dd>{r.megjegyzes}</dd></>}
-        {r.jovahagyta && <><dt>Jóváhagyta</dt><dd>{r.jovahagyta}, {megjelenit(r.jovahagyva!)}</dd></>}
+        {r.megjegyzes && <><dt>Belső megjegyzés</dt><dd>{r.megjegyzes}</dd></>}
+        {r.kozzetette && <><dt>Közzétette</dt><dd>{r.kozzetette}{r.kozzeteve && `, ${megjelenit(r.kozzeteve)}`}</dd></>}
+        {r.modositotta && <><dt>Utoljára módosította</dt><dd>{r.modositotta}{r.modositva && `, ${megjelenit(r.modositva)}`}</dd></>}
       </dl>
 
       <div className="muveletek">
-        {szerkesztheto && <Link className="gomb" to={`/rendezvenyek/${r.id}/szerkesztes`}>Szerkesztés</Link>}
+        {aktiv && <Link className="gomb" to={`/rendezvenyek/${r.id}/szerkesztes`}>Szerkesztés</Link>}
         {muveletek.map((m) => (
-          <button key={m} type="button" className={m === "jovahagyas" ? "elsodleges" : ""} onClick={() => vegrehajt(m).catch(() => {})}>
+          <button key={m} type="button" className={m === "kozzetetel" ? "elsodleges" : ""} onClick={() => vegrehajt(m).catch(() => {})}>
             {MUVELETNEV[m]}
           </button>
         ))}
       </div>
-      {jovahagyo && r.allapot === "bekuldott" && <Visszakuldes onKuld={(indoklas) => vegrehajt("visszakuldes", { indoklas })} />}
-      {(szervezo || jovahagyo) && r.allapot !== "lemondott" && <Lemondas onLemond={() => vegrehajt("lemondas")} />}
+      {r.allapot === "piszkozat" && r.lathatosag === "nyilvanos" && (
+        <p className="sugo">A közzététel után a rendezvény azonnal megjelenik a nyilvános naptárban; jóváhagyásra nincs szükség.</p>
+      )}
+      {aktiv && <Lemondas onLemond={() => vegrehajt("lemondas")} />}
 
       <h2>Szervezési igények</h2>
       {r.igenyek.length ? (
         <ul>{r.igenyek.map((i) => <li key={i.id}>{IGENYTIPUS[i.tipus]}: {i.leiras} – felelős: {i.felelos_nev}, határidő: {i.hatarido}</li>)}</ul>
       ) : <p>Nincs szervezési igény.</p>}
-      {szerkesztheto && <IgenyUrlap rendezvenyId={r.id} onKesz={betolt} />}
+      {aktiv && <IgenyUrlap rendezvenyId={r.id} onKesz={betolt} />}
 
       <h2>Médiaigények</h2>
       {r.mediaigenyek.length ? (
         <ul>{r.mediaigenyek.map((m) => <li key={m.id}>{MEDIATIPUS[m.tipus]}{m.leiras ? `: ${m.leiras}` : ""} – határidő: {m.hatarido}</li>)}</ul>
       ) : <p>Nincs médiaigény.</p>}
-      {szerkesztheto && <MediaigenyUrlap rendezvenyId={r.id} onKesz={betolt} />}
+      {aktiv && <MediaigenyUrlap rendezvenyId={r.id} onKesz={betolt} />}
 
-      {jovahagyo && (
-        <>
-          <h2>Állapotnapló</h2>
-          {naplo === null ? (
-            <button type="button" onClick={async () => setNaplo(adat(await api.GET("/api/rendezvenyek/{rendezvenyId}/naplo", ut)))}>Napló megjelenítése</button>
-          ) : (
-            <ol>{naplo.map((n, i) => <li key={i}>{megjelenit(n.idopont)}: {n.felhasznalo} – {ALLAPOTNEV[n.regi_allapot]} → {ALLAPOTNEV[n.uj_allapot]}{n.megjegyzes ? ` („${n.megjegyzes}”)` : ""}</li>)}</ol>
-          )}
-        </>
+      <h2>Háttérdokumentumok</h2>
+      <p className="sugo">Csak a bejelentkezett munkatársak látják; a nyilvános naptárban nem jelennek meg.</p>
+      <Dokumentumok lista={r.dokumentumok} rendezvenyId={r.id} aktiv={aktiv} onKesz={betolt} />
+
+      <h2>Napló</h2>
+      {naplo === null ? (
+        <button type="button" onClick={async () => setNaplo(adat(await api.GET("/api/rendezvenyek/{rendezvenyId}/naplo", ut)))}>Napló megjelenítése</button>
+      ) : naplo.length === 0 ? <p>Még nincs bejegyzés.</p> : (
+        <ol>{naplo.map((n, i) => <li key={i}>{megjelenit(n.idopont)}: {n.felhasznalo} – {naploSzoveg(n)}</li>)}</ol>
       )}
     </article>
   );
 }
 
-/** REQ-024: indoklás nélkül nem küldhető vissza – a felület is jelzi, a szerver is ellenőrzi. */
-export function Visszakuldes({ onKuld }: { onKuld: (indoklas: string) => Promise<void> }) {
-  const [nyitva, setNyitva] = useState(false);
-  const [indoklas, setIndoklas] = useState("");
+/** Állapotváltás („Piszkozat → Közzétéve”) vagy módosítás („módosította: helyszín, témák”). */
+function naploSzoveg(n: Sema<"NaploBejegyzes">): string {
+  const megj = n.megjegyzes ? ` („${n.megjegyzes}”)` : "";
+  if (n.regi_allapot !== n.uj_allapot) return `${ALLAPOTNEV[n.regi_allapot]} → ${ALLAPOTNEV[n.uj_allapot]}${megj}`;
+  return `módosította: ${(n.mezok ?? []).map((m) => MEZONEV[m] ?? m).join(", ")}${megj}`;
+}
+
+const MERET = (b: number) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} kB` : `${(b / 1024 / 1024).toFixed(1).replace(".", ",")} MB`);
+
+/** REQ-207: feltöltés, letöltés (mellékletként), törlés. A szerver ellenőrzi a típust és a méretet. */
+function Dokumentumok({ lista, rendezvenyId, aktiv, onKesz }: {
+  lista: Dokumentum[]; rendezvenyId: number; aktiv: boolean; onKesz: () => Promise<void>;
+}) {
+  const [fajl, setFajl] = useState<File | null>(null);
   const [hiba, setHiba] = useState("");
-  if (!nyitva) return <button type="button" onClick={() => setNyitva(true)}>Visszaküldés…</button>;
-  const kuld = async (e: FormEvent) => {
+  const [kuld, setKuld] = useState(false);
+  const feltolt = async (e: FormEvent) => {
     e.preventDefault();
-    if (indoklas.trim().length < 3) return setHiba("A visszaküldéshez indoklás kell (legalább 3 karakter).");
-    try { await onKuld(indoklas.trim()); setNyitva(false); } catch (h) {
-      if (h instanceof ApiHiba) setHiba(mezoHibak(h.problema).indoklas ?? h.problema.title);
-    }
+    if (!fajl) return setHiba("Válassz ki egy fájlt.");
+    setKuld(true);
+    try {
+      adat(await api.POST("/api/rendezvenyek/{rendezvenyId}/dokumentumok", {
+        params: { path: { rendezvenyId } },
+        body: { fajl: fajl as unknown as string },
+        bodySerializer: () => { const fd = new FormData(); fd.append("fajl", fajl, fajl.name); return fd; },
+      }));
+      setFajl(null); setHiba(""); (e.target as HTMLFormElement).reset(); await onKesz();
+    } catch (h) {
+      if (h instanceof ApiHiba) setHiba(mezoHibak(h.problema).fajl ?? h.problema.detail ?? h.problema.title);
+    } finally { setKuld(false); }
+  };
+  const torol = async (d: Dokumentum) => {
+    adat(await api.DELETE("/api/dokumentumok/{dokumentumId}", { params: { path: { dokumentumId: d.id } } }));
+    await onKesz();
   };
   return (
-    <form onSubmit={kuld} noValidate className="panel">
-      <Mezo cimke="A visszaküldés indoklása" tobbsoros required value={indoklas} hiba={hiba}
-        sugo="A szervező ezt látja és ebből javít." onChange={(e) => setIndoklas(e.target.value)} />
-      <button type="submit">Visszaküldés a szervezőnek</button>{" "}
-      <button type="button" onClick={() => setNyitva(false)}>Mégse</button>
-    </form>
+    <>
+      {lista.length ? (
+        <ul className="dokumentumok">
+          {lista.map((d) => (
+            <li key={d.id}>
+              <a href={`/api/dokumentumok/${d.id}`} download={d.fajlnev}>{d.fajlnev}</a>{" "}
+              <span className="sugo">({MERET(d.meret)}; feltöltötte {d.feltoltotte}, {megjelenit(d.feltoltve)})</span>{" "}
+              <button type="button" className="kicsi" aria-label={`${d.fajlnev} törlése`} onClick={() => torol(d).catch(() => {})}>Törlés</button>
+            </li>
+          ))}
+        </ul>
+      ) : <p>Nincs háttérdokumentum.</p>}
+      {aktiv && (
+        <form onSubmit={feltolt} noValidate className="panel" aria-label="Háttérdokumentum feltöltése">
+          <Mezo cimke="Fájl" type="file" hiba={hiba} accept=".pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg"
+            sugo="PDF, Word, Excel, PowerPoint, PNG vagy JPEG, legfeljebb 20 MB"
+            onChange={(e) => setFajl((e.target as HTMLInputElement).files?.[0] ?? null)} />
+          <button type="submit" disabled={kuld}>{kuld ? "Feltöltés…" : "Feltöltés"}</button>
+        </form>
+      )}
+    </>
   );
 }
 

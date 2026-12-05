@@ -17,7 +17,6 @@ function Keret() {
         <nav aria-label="Fő menü">
           <NavLink to="/" end>Naptár</NavLink>
           {felhasznalo && <NavLink to="/rendezvenyek" end>Rendezvények</NavLink>}
-          {van("jovahagyo") && <NavLink to="/jovahagyas">Jóváhagyás</NavLink>}
           {van("kommunikacio") && <NavLink to="/media">Médiaigények</NavLink>}
           {felhasznalo ? <span className="felhasznalo">{felhasznalo.nev}</span> : <NavLink to="/belepes">Bejelentkezés</NavLink>}
         </nav>
@@ -39,7 +38,6 @@ export const utvonalak: RouteObject[] = [
       { path: "/rendezvenyek/uj", element: <RendezvenyUrlap /> },
       { path: "/rendezvenyek/:id", element: <Rendezveny /> },
       { path: "/rendezvenyek/:id/szerkesztes", element: <RendezvenyUrlap /> },
-      { path: "/jovahagyas", element: <Rendezvenyeim jovahagyoi /> },
       { path: "/media", element: <Mediaigenyek /> },
       { path: "*", element: <p>Nincs ilyen oldal. <Link to="/">Vissza a naptárhoz</Link></p> },
     ],

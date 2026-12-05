@@ -10,8 +10,10 @@ from app.db import Alap, letrehozva_oszlop
 
 
 class Szerep(enum.StrEnum):
+    """A jóváhagyó szerepkör az ADR-0006-tal megszűnt; a szervező szerepkör az egységtagságot jelöli,
+    a szerkesztésnek nem feltétele (REQ-201, REQ-202)."""
+
     szervezo = "szervezo"
-    jovahagyo = "jovahagyo"
     kommunikacio = "kommunikacio"
     egysegazda = "egysegazda"
 

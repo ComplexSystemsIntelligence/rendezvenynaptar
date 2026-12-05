@@ -7,7 +7,7 @@ from app.db import DB
 from app.modulok.igenyek import service
 from app.modulok.igenyek.models import MediaigenyAllapot
 from app.modulok.igenyek.schemas import Mediaigeny, MediaigenyAdatok, SzervezesiIgeny, SzervezesiIgenyAdatok
-from app.modulok.jovahagyas.schemas import Indoklas
+from app.modulok.munkafolyamat.schemas import Indoklas
 
 router = APIRouter(prefix="/api", tags=["igények"])
 

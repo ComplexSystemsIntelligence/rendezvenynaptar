@@ -1,19 +1,31 @@
-"""16. lépés: szerepkörök kiosztása és visszavonása (REQ-051)."""
+"""Szerepkörök kiosztása és visszavonása (REQ-051).
+
+Közös karbantartás mellett (ADR-0006) a szerepkör az egységtagságot jelöli: az egység tagja látja
+az egységen belüli rendezvényeket, a kommunikációs szerepkör pedig a médiaigények feladatlistáját."""
 
 
-def test_ac051a_kiosztott_jovahagyo_jovahagyhat(sz, rendezveny):
-    """AC-051a (REQ-051)."""
+def test_ac051a_kiosztott_tag_latja_az_egysegen_beluli_rendezvenyt(sz, rendezveny):
+    """AC-051a (REQ-051), az ADR-0006 szerint átfogalmazva."""
+    rid = rendezveny(lathatosag="egysegen_beluli")
+    assert sz.kliens(sz.munkatars).get(f"/api/rendezvenyek/{rid}").status_code == 404
+    r = sz.kliens(sz.egysegazda).post(
+        f"/api/egysegek/{sz.ttk.id}/szerepkorok",
+        json={"felhasznalo_email": "munkatars@teszt.hu", "szerep": "szervezo"},
+    )
+    assert r.status_code == 201 and r.json()["szerep"] == "szervezo"
+    assert sz.kliens(sz.munkatars).get(f"/api/rendezvenyek/{rid}").status_code == 200
+
+
+def test_jovahagyo_szerepkor_megszunt(sz):
     r = sz.kliens(sz.egysegazda).post(
         f"/api/egysegek/{sz.ttk.id}/szerepkorok",
         json={"felhasznalo_email": "munkatars@teszt.hu", "szerep": "jovahagyo"},
     )
-    assert r.status_code == 201 and r.json()["szerep"] == "jovahagyo"
-    rid = rendezveny("bekuldott")
-    assert sz.kliens(sz.munkatars).post(f"/api/rendezvenyek/{rid}/jovahagyas").status_code == 200
+    assert r.status_code == 422
 
 
 def test_req051_csak_a_sajat_egyseg_gazdaja(sz):
-    for ki, egyseg in ((sz.egysegazda, sz.gtk), (sz.jovahagyo, sz.ttk)):
+    for ki, egyseg in ((sz.egysegazda, sz.gtk), (sz.szervezo, sz.ttk)):
         r = sz.kliens(ki).post(
             f"/api/egysegek/{egyseg.id}/szerepkorok",
             json={"felhasznalo_email": "munkatars@teszt.hu", "szerep": "szervezo"},
@@ -42,11 +54,11 @@ def test_req051_visszavonas(sz, rendezveny):
     k = sz.kliens(sz.egysegazda)
     szid = k.post(
         f"/api/egysegek/{sz.ttk.id}/szerepkorok",
-        json={"felhasznalo_email": "munkatars@teszt.hu", "szerep": "jovahagyo"},
+        json={"felhasznalo_email": "munkatars@teszt.hu", "szerep": "szervezo"},
     ).json()["id"]
     assert k.delete(f"/api/egysegek/{sz.ttk.id}/szerepkorok/{szid}").status_code == 204
-    rid = rendezveny("bekuldott")
-    assert sz.kliens(sz.munkatars).post(f"/api/rendezvenyek/{rid}/jovahagyas").status_code == 404
+    rid = rendezveny(lathatosag="egysegen_beluli")
+    assert sz.kliens(sz.munkatars).get(f"/api/rendezvenyek/{rid}").status_code == 404
 
 
 def test_req051_mas_egyseg_szerepkore_nem_vonhato_vissza(sz):

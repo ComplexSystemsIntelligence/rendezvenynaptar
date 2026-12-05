@@ -1,7 +1,8 @@
-/** Nyilvános naptár: lista- és havi nézet, szűrés szervezeti egységre és típusra (REQ-040…043, REQ-027). */
+/** Nyilvános naptár: lista- és havi nézet, szűrés szervezeti egységre, témára és campusra
+ * (REQ-040…043, REQ-027, REQ-206). */
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { adat, api, type NyilvanosRendezveny } from "../api/kliens";
+import { adat, api, type Cimke, type NyilvanosRendezveny } from "../api/kliens";
 import { budapestiIso, megjelenit, napKulcs, oraPerc } from "../ido";
 
 const HONAPOK = ["január", "február", "március", "április", "május", "június", "július", "augusztus",
@@ -17,7 +18,10 @@ export function Naptar({ ma = new Date() }: { ma?: Date }) {
   const [param, setParam] = useSearchParams();
   const nezet = param.get("nezet") === "havi" ? "havi" : "lista";
   const egyseg = param.get("egyseg") ?? "";
-  const tipus = param.get("tipus") ?? "";
+  const tema = param.get("tema") ?? "";
+  const campus = param.get("campus") ?? "";
+  const [temak, setTemak] = useState<Cimke[]>([]);
+  const [campusok, setCampusok] = useState<Cimke[]>([]);
   const [ev, setEv] = useState(ma.getFullYear());
   const [ho, setHo] = useState(ma.getMonth());
   const [esemenyek, setEsemenyek] = useState<NyilvanosRendezveny[] | null>(null);
@@ -30,19 +34,19 @@ export function Naptar({ ma = new Date() }: { ma?: Date }) {
       .then((v) => setEsemenyek(adat(v)))
       .catch(() => setHiba("A naptár most nem tölthető be. Próbáld újra később."));
   }, [ev, ho, nezet]);
+  useEffect(() => {
+    api.GET("/api/public/temak").then((v) => setTemak(adat(v))).catch(() => undefined);
+    api.GET("/api/public/campusok").then((v) => setCampusok(adat(v))).catch(() => undefined);
+  }, []);
 
   const egysegek = useMemo(() => {
     const m = new Map<number, string>();
     esemenyek?.forEach((e) => m.set(e.egyseg.id, e.egyseg.nev));
     return [...m].sort((a, b) => a[1].localeCompare(b[1], "hu"));
   }, [esemenyek]);
-  const tipusok = useMemo(() => {
-    const m = new Map<number, string>();
-    esemenyek?.forEach((e) => e.tipus && m.set(e.tipus.id, e.tipus.nev));
-    return [...m].sort((a, b) => a[1].localeCompare(b[1], "hu"));
-  }, [esemenyek]);
+  const van = (lista: Cimke[], id: string) => !id || lista.some((c) => String(c.id) === id);
   const lathato = (esemenyek ?? []).filter(
-    (e) => (!egyseg || String(e.egyseg.id) === egyseg) && (!tipus || String(e.tipus?.id) === tipus),
+    (e) => (!egyseg || String(e.egyseg.id) === egyseg) && van(e.temak, tema) && van(e.campusok, campus),
   );
 
   const beallit = (kulcs: string, ertek: string) => {
@@ -72,10 +76,17 @@ export function Naptar({ ma = new Date() }: { ma?: Date }) {
           </select>
         </label>
         <label>
-          Rendezvénytípus{" "}
-          <select value={tipus} onChange={(e) => beallit("tipus", e.target.value)}>
+          Téma{" "}
+          <select value={tema} onChange={(e) => beallit("tema", e.target.value)}>
             <option value="">mind</option>
-            {tipusok.map(([id, nev]) => <option key={id} value={id}>{nev}</option>)}
+            {temak.map((t) => <option key={t.id} value={t.id}>{t.nev}</option>)}
+          </select>
+        </label>
+        <label>
+          Campus{" "}
+          <select value={campus} onChange={(e) => beallit("campus", e.target.value)}>
+            <option value="">mind</option>
+            {campusok.map((c) => <option key={c.id} value={c.id}>{c.nev}</option>)}
           </select>
         </label>
       </div>
@@ -113,7 +124,8 @@ function Lista({ esemenyek }: { esemenyek: NyilvanosRendezveny[] }) {
           <article aria-labelledby={`e-${e.id}`}>
             <h3 id={`e-${e.id}`}><EsemenyCim e={e} /></h3>
             <p><time dateTime={e.kezdes}>{megjelenit(e.kezdes)}</time> – <time dateTime={e.befejezes}>{oraPerc(e.befejezes)}</time></p>
-            <p>{e.helyszin} · {e.egyseg.nev}{e.tipus ? ` · ${e.tipus.nev}` : ""}</p>
+            <p>{e.helyszin} ({e.campusok.map((c) => c.nev).join(", ")}) · {e.egyseg.nev}</p>
+            <p className="cimkek">{e.temak.map((t) => t.nev).join(" · ")}</p>
             {e.leiras && <p>{e.leiras}</p>}
           </article>
         </li>

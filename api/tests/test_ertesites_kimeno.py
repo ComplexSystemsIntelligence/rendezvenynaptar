@@ -9,9 +9,19 @@ from sqlalchemy.orm import Session
 from app import db
 from app.ertesites import KimenoSorErtesito
 from app.modellek import KimenoErtesites
-from app.modulok.jovahagyas import service
-from app.modulok.jovahagyas.allapotgep import Muvelet
+from app.modulok.munkafolyamat import service
+from app.modulok.munkafolyamat.allapotgep import Muvelet
 from app.munkas import kovetkezo_kiseres, kuld_fuggoket
+
+
+def _lemondhato(sz, rendezveny) -> int:
+    """Közzétett rendezvény fotósigénnyel: a lemondása értesíti a kommunikációt (REQ-027)."""
+    rid = rendezveny("kozzetett")
+    r = sz.kliens(sz.szervezo).post(
+        f"/api/rendezvenyek/{rid}/mediaigenyek", json={"tipus": "foto", "hatarido": "2027-05-08"}
+    )
+    assert r.status_code == 201
+    return rid
 
 
 def _sorok(s):
@@ -19,19 +29,19 @@ def _sorok(s):
     return s.scalars(select(KimenoErtesites).order_by(KimenoErtesites.id)).all()
 
 
-def test_req090_bekuldes_a_kimeno_sorba_kerul(sz, rendezveny):
-    rid = rendezveny()
-    sz.kliens(sz.szervezo).post(f"/api/rendezvenyek/{rid}/bekuldes")
+def test_req090_lemondas_ertesitese_a_kimeno_sorba_kerul(sz, rendezveny):
+    rid = _lemondhato(sz, rendezveny)
+    sz.kliens(sz.szervezo).post(f"/api/rendezvenyek/{rid}/lemondas")
     [sor] = _sorok(sz.s)
-    assert sor.cimzettek == ["jovahagyo@teszt.hu"] and sor.targy == "Jóváhagyásra vár: Nyílt nap"
+    assert sor.cimzettek == ["komm@teszt.hu"] and sor.targy == "Elmarad: Nyílt nap"
     assert sor.elkuldve is None
 
 
 def test_ac090a_visszagorgetett_tranzakcio_utan_nincs_ertesites(sz, rendezveny):
-    rid = rendezveny()
+    rid = _lemondhato(sz, rendezveny)
     with Session(db.motor()) as s:
         f = s.get(type(sz.szervezo), sz.szervezo.id)
-        service.vegrehajt(s, f, rid, Muvelet.bekuldes, KimenoSorErtesito(s))
+        service.vegrehajt(s, f, rid, Muvelet.lemondas, KimenoSorErtesito(s))
         s.rollback()  # például egy későbbi hiba miatt
     assert sz.s.scalar(select(func.count()).select_from(KimenoErtesites)) == 0
 
@@ -48,8 +58,8 @@ class Kuldo:
 
 
 def test_ac090b_ujraprobalkozas_es_nincs_kettozes(sz, rendezveny, caplog):
-    rid = rendezveny()
-    sz.kliens(sz.szervezo).post(f"/api/rendezvenyek/{rid}/bekuldes")
+    rid = _lemondhato(sz, rendezveny)
+    sz.kliens(sz.szervezo).post(f"/api/rendezvenyek/{rid}/lemondas")
     most = datetime.now(UTC)
     kuldo = Kuldo(hibak=1)
     with Session(db.motor()) as s:
@@ -58,7 +68,7 @@ def test_ac090b_ujraprobalkozas_es_nincs_kettozes(sz, rendezveny, caplog):
         s.commit()
     [sor] = _sorok(sz.s)
     assert sor.probalkozas == 1 and sor.hiba == "ConnectionError"
-    assert "jovahagyo@teszt.hu" not in caplog.text, "REQ-091: címzett nem kerülhet a naplóba"
+    assert "komm@teszt.hu" not in caplog.text, "REQ-091: címzett nem kerülhet a naplóba"
     with Session(db.motor()) as s:
         assert kuld_fuggoket(s, kuldo, most) == 0, "a várakozási idő előtt nem próbálkozik"
         assert kuld_fuggoket(s, kuldo, most + timedelta(minutes=2)) == 1
@@ -69,8 +79,8 @@ def test_ac090b_ujraprobalkozas_es_nincs_kettozes(sz, rendezveny, caplog):
 
 
 def test_req090_hat_probalkozas_utan_feladja(sz, rendezveny):
-    rid = rendezveny()
-    sz.kliens(sz.szervezo).post(f"/api/rendezvenyek/{rid}/bekuldes")
+    rid = _lemondhato(sz, rendezveny)
+    sz.kliens(sz.szervezo).post(f"/api/rendezvenyek/{rid}/lemondas")
     kuldo = Kuldo(hibak=100)
     ido = datetime.now(UTC)
     for _ in range(10):
