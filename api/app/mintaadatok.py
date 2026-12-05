@@ -19,6 +19,7 @@ from app.modellek import (
     Lathatosag,
     Mediaigeny,
     Rendezveny,
+    RendezvenyTipus,
     Szerep,
     Szerepkor,
 )
