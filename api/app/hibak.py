@@ -13,6 +13,7 @@ CIMEK = {
     404: "Nem található",
     409: "A művelet ebben az állapotban nem megengedett",
     422: "Érvénytelen adat",
+    429: "Túl sok kérés",
 }
 
 # A Pydantic hibatípusai magyarul – a felület ezt mutatja a mező mellett (REQ-002)

@@ -38,6 +38,15 @@ tests/             130 teszt valódi PostgreSQL-en; szerzodes.py: válaszok mér
 scripts/lefedettseg.py   követelmény–teszt táblázat
 ```
 
+## Integrációk (10. modul)
+
+- **Háttérfolyamat:** `make munkas` – a kimenő értesítések küldése (ADR-0005) és a REQ-026 emlékeztető
+  (`EMLEKEZTETO_MUNKANAP`, a K-03 döntéséig kikapcsolva). Helyben a levelek a Mailpitben: http://localhost:8025.
+- **iCal:** `GET /api/public/events.ics?egyseg=…` (RFC 5545).
+- **Sebességkorlát:** a nyilvános API kliensenként percenként `NYILVANOS_KORLAT_PERC` kérést enged (429 + Retry-After).
+- **Egyetemi bejelentkezés:** `AUTH_MODE=oidc` és `OIDC_KIADO`, `OIDC_KLIENS`, `OIDC_TITOK`; útvonalak: `/api/auth/…`.
+- **MCP-szerver:** `app/mcp_szerver.py` – két csak olvasó eszköz; a Claude Code a tároló `.mcp.json` fájljából indítja.
+
 ## Ellenőrzés
 
 `make ellenorzes` (ruff + pytest) · `make lefedettseg` (a PR leírásába)

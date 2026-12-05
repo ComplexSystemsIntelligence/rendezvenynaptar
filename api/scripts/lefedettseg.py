@@ -1,7 +1,7 @@
 """Követelmény–teszt lefedettség: mely REQ-azonosítókra hivatkozik legalább egy teszt (TASKS 18).
 
 Használat:  uv run python scripts/lefedettseg.py [--markdown]
-A tesztek nevében (test_req010_…) vagy docstringjében (REQ-010, AC-010a, REQ-020…022) keres.
+Az api/tests és a web/src tesztjeinek nevében (test_req010_…) vagy szövegében (REQ-010, AC-010a, REQ-020…022) keres.
 Kilépési kód 1, ha egy [M] követelménynek nincs tesztje és nincs indokolt kivétele."""
 
 import re
@@ -10,29 +10,31 @@ from collections import defaultdict
 from pathlib import Path
 
 API = Path(__file__).parents[1]
-SPEC = API.parent / "specs" / "001-rendezvenyek" / "SPEC.md"
+SPECEK = sorted((API.parent / "specs").glob("*/SPEC.md"))
 
 # Tudatos, indokolt kivételek – a PR-ban is ezek szerepelnek
 KIVETELEK = {
-    "REQ-026": "emlékeztető háttérfeladattal – 10. modul",
 }
 RESZLEGES = {
     "REQ-028": "a K-05 döntésére vár; addig a jóváhagyott rendezvény csak megjegyzésben módosítható",
-    "REQ-050": "fejlesztői azonosítás tesztelve; az OpenID Connect-folyamat a 10. modulban",
-    "REQ-043": "az egységszűrés API-része tesztelve; a lista- és havi nézet a 9. modulban",
-    "REQ-021": "értesítés interfészen át tesztelve; valódi e-mail-küldés a 10. modulban",
-}
+    "REQ-050": "OIDC-folyamat helyettesített szolgáltatóval tesztelve; valódi SSO-val: kézi ellenőrzés",
+        "REQ-021": "kimenő sorig tesztelve; az SMTP-küldés kézzel, a Compose Mailpit-szolgáltatásával",
+    }
+
+
+def _spec_szoveg() -> str:
+    return "\n".join(p.read_text(encoding="utf-8") for p in SPECEK)
 
 
 def kovetelmenyek() -> dict[str, str]:
-    """REQ-azonosító → MoSCoW-jel a SPEC-ből."""
-    return dict(re.findall(r"^- (REQ-\d{3}) \[([MSCW])\]", SPEC.read_text(encoding="utf-8"), re.M))
+    """REQ-azonosító → MoSCoW-jel minden SPEC-ből (specs/*/SPEC.md)."""
+    return dict(re.findall(r"^- (REQ-\d{3}) \[([MSCW])\]", _spec_szoveg(), re.M))
 
 
 def ac_lekepezes() -> dict[str, set[str]]:
     """AC-001a → {REQ-001, REQ-002} a SPEC elfogadási kritériumaiból."""
     terkep = {}
-    for ac, reqs in re.findall(r"^- (AC-\d{3}[a-z]) \(([^)]*)\)", SPEC.read_text(encoding="utf-8"), re.M):
+    for ac, reqs in re.findall(r"^- (AC-\d{3}[a-z]) \(([^)]*)\)", _spec_szoveg(), re.M):
         terkep[ac] = set(re.findall(r"REQ-\d{3}", reqs))
     return terkep
 
@@ -49,7 +51,8 @@ def hivatkozasok() -> dict[str, set[str]]:
     """REQ → a rá hivatkozó tesztfájlok."""
     ac = ac_lekepezes()
     eredmeny = defaultdict(set)
-    for f in sorted((API / "tests").glob("test_*.py")):
+    fajlok = sorted((API / "tests").glob("test_*.py")) + sorted((API.parent / "web" / "src").rglob("*.test.ts*"))
+    for f in fajlok:
         if f.name == "test_lefedettseg.py":  # a saját példaszövegei nem számítanak
             continue
         szoveg = f.read_text(encoding="utf-8")
