@@ -1,12 +1,15 @@
 openapi: 3.1.0
 info:
   title: Rendezvénynaptár API
-  version: 0.1.0
+  version: 0.2.0
   description: |
     A rendezvénynaptár szerződése (ADR-0004: szerződés előbb). A végpontok a SPEC 001 követelményeit
     valósítják meg; a REQ-azonosítók a műveletek leírásában szerepelnek.
     Hibák: RFC 9457 Problem Details (application/problem+json).
     Hitelesítés: munkamenet-süti (`rn_session`) az OpenID Connect-bejelentkezés után (ADR-0003).
+
+    Változások: 0.2.0 (8. modul) – szerepkör visszavonása (REQ-051, DELETE …/szerepkorok/{szerepkorId});
+    a kiosztásnál 404 (ismeretlen egység) és 422 (érvénytelen adat).
   license:
     name: MIT
 servers:
@@ -92,6 +95,27 @@ paths:
               schema: { $ref: '#/components/schemas/Szerepkor' }
         '401': { $ref: '#/components/responses/NincsBejelentkezve' }
         '403': { $ref: '#/components/responses/NincsJogosultsag' }
+        '404': { $ref: '#/components/responses/NemTalalhato' }
+        '422': { $ref: '#/components/responses/ErvenytelenAdat' }
+
+  /api/egysegek/{egysegId}/szerepkorok/{szerepkorId}:
+    parameters:
+      - $ref: '#/components/parameters/EgysegId'
+      - name: szerepkorId
+        in: path
+        required: true
+        schema: { type: integer }
+    delete:
+      tags: [jogosultság]
+      operationId: szerepkorVisszavonas
+      summary: Szerepkör visszavonása az egységben (REQ-051)
+      responses:
+        '204':
+          description: visszavonva
+        '401': { $ref: '#/components/responses/NincsBejelentkezve' }
+        '403': { $ref: '#/components/responses/NincsJogosultsag' }
+        '404': { $ref: '#/components/responses/NemTalalhato' }
+        '409': { $ref: '#/components/responses/AllapotUtkozes' }
 
   /api/rendezvenyek:
     get:
