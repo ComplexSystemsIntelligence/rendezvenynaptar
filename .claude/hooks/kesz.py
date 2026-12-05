@@ -30,8 +30,13 @@ LEPESEK = {
 
 
 def valtozott_mappak() -> set[str]:
-    ki = subprocess.run(  # noqa: S603 – rögzített parancslista, felhasználói bemenet nélkül
-        ["git", "status", "--porcelain"],  # noqa: S607 cwd=GYOKER, capture_output=True, text=True, check=False
+    # a ruff S603/S607 itt téves: rögzített parancslista, felhasználói bemenet nélkül
+    ki = subprocess.run(  # noqa: S603
+        ["git", "status", "--porcelain"],  # noqa: S607
+        cwd=GYOKER,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     return {m for sor in ki.stdout.splitlines() for m in LEPESEK if sor[3:].startswith(m)}
 
