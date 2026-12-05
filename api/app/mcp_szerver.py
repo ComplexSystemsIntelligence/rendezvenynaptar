@@ -1,0 +1,65 @@
+"""MCP-szerver a nyilvános rendezvényekhez (SPEC 002, REQ-120…122).
+
+Egy MI-ágens (például Claude Code vagy a Claude asztali alkalmazás) ezen keresztül kérdezheti le a
+naptárat: „Milyen nyilvános rendezvények lesznek jövő héten a Gazdaságtudományi Karon?” Csak olvas,
+és csak azt látja, amit a nyilvános API is mutat – személyes adatot nem (NFR-03).
+
+Indítás (stdio): `uv run python -m app.mcp_szerver`;
+Claude Code-ban a tároló .mcp.json fájlja regisztrálja."""
+
+from datetime import UTC, datetime, timedelta
+
+from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
+from sqlalchemy.orm import Session
+
+from app import db
+from app.modulok.kozzetetel import service
+
+szerver = MCPServer(
+    "rendezvenynaptar",
+    instructions=(
+        "A Pannon Egyetem nyilvános rendezvénynaptára. Csak olvas; időpontok Europe/Budapest zónában."
+    ),
+)
+CSAK_OLVAS = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
+
+
+def _lista(
+    tol: datetime | None, ig: datetime | None, egyseg: int | None, kereses: str | None, legfeljebb: int
+) -> list[dict]:
+    with Session(db.motor()) as s:
+        esemenyek = service.nyilvanos(s, tol, ig, egyseg)
+    if kereses:
+        k = kereses.casefold()
+        esemenyek = [
+            e
+            for e in esemenyek
+            if k in e.cim.casefold() or k in (e.leiras or "").casefold() or k in e.egyseg.nev.casefold()
+        ]
+    return [e.model_dump(mode="json") for e in esemenyek[: max(1, min(legfeljebb, 100))]]
+
+
+@szerver.tool(annotations=CSAK_OLVAS)
+def rendezvenyek_keresese(
+    napok: int = 30, kereses: str | None = None, egyseg_id: int | None = None, legfeljebb: int = 20
+) -> list[dict]:
+    """Nyilvános rendezvények a következő `napok` napban (legfeljebb 366), kezdés szerint rendezve.
+    A `kereses` a címben, a leírásban és a szervező egység nevében keres (kis- és nagybetű mindegy).
+    A lemondott rendezvényeknél `elmarad` igaz."""
+    most = datetime.now(UTC)
+    return _lista(most, most + timedelta(days=max(1, min(napok, 366))), egyseg_id, kereses, legfeljebb)
+
+
+@szerver.tool(annotations=CSAK_OLVAS)
+def rendezveny_reszletei(rendezveny_id: int) -> dict | None:
+    """Egy nyilvános rendezvény adatai azonosító alapján (a következő egy évből); None, ha nincs ilyen."""
+    most = datetime.now(UTC)
+    with Session(db.motor()) as s:
+        esemenyek = service.nyilvanos(s, most - timedelta(days=30), most + timedelta(days=366), None)
+    talalat = [e for e in esemenyek if e.id == rendezveny_id]
+    return talalat[0].model_dump(mode="json") if talalat else None
+
+
+if __name__ == "__main__":
+    szerver.run()

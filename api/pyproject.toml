@@ -11,6 +11,9 @@ dependencies = [
     "alembic>=1.14",
     "pydantic[email]>=2.9",
     "itsdangerous>=2.2",
+    "authlib>=1.9.11",
+    "httpx>=0.29.0",
+    "mcp>=1.0",
 ]
 
 [dependency-groups]

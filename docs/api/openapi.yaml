@@ -1,14 +1,15 @@
 openapi: 3.1.0
 info:
   title: Rendezvénynaptár API
-  version: 0.2.0
+  version: 0.3.0
   description: |
     A rendezvénynaptár szerződése (ADR-0004: szerződés előbb). A végpontok a SPEC 001 követelményeit
     valósítják meg; a REQ-azonosítók a műveletek leírásában szerepelnek.
     Hibák: RFC 9457 Problem Details (application/problem+json).
     Hitelesítés: munkamenet-süti (`rn_session`) az OpenID Connect-bejelentkezés után (ADR-0003).
 
-    Változások: 0.2.0 (8. modul) – szerepkör visszavonása (REQ-051, DELETE …/szerepkorok/{szerepkorId});
+    Változások: 0.3.0 (10. modul, SPEC 002) – iCal-előfizetés, egyetemi bejelentkezés (OIDC),
+    429 a nyilvános API sebességkorlátjánál. 0.2.0 (8. modul) – szerepkör visszavonása (REQ-051, DELETE …/szerepkorok/{szerepkorId});
     a kiosztásnál 404 (ismeretlen egység) és 422 (érvénytelen adat).
   license:
     name: MIT
@@ -46,6 +47,57 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/NyilvanosRendezveny' }
+        '429': { $ref: '#/components/responses/TulSokKeres' }
+
+  /api/public/events.ics:
+    get:
+      tags: [nyilvános]
+      operationId: nyilvanosNaptarIcal
+      summary: Előfizethető naptár iCalendar-formátumban (SPEC 002, REQ-101…103)
+      security: []
+      parameters:
+        - name: egyseg
+          in: query
+          schema: { type: integer }
+      responses:
+        '200':
+          description: iCalendar (RFC 5545), a nyilvános lista adataival
+          content:
+            text/calendar:
+              schema: { type: string }
+        '429': { $ref: '#/components/responses/TulSokKeres' }
+
+  /api/auth/bejelentkezes:
+    get:
+      tags: [jogosultság]
+      operationId: bejelentkezes
+      summary: Átirányítás az egyetemi bejelentkezésre (REQ-050, OIDC + PKCE)
+      security: []
+      parameters:
+        - name: vissza
+          in: query
+          schema: { type: string, default: /rendezvenyek }
+          description: helyi útvonal, ahová a bejelentkezés után visszatér
+      responses:
+        '302': { description: átirányítás az azonosítási szolgáltatóhoz }
+
+  /api/auth/visszahivas:
+    get:
+      tags: [jogosultság]
+      operationId: visszahivas
+      summary: Az azonosítási szolgáltató visszahívása; munkamenetet ad (REQ-050)
+      security: []
+      responses:
+        '302': { description: 'sikeres bejelentkezés; rn_session süti, átirányítás' }
+        '401': { $ref: '#/components/responses/NincsBejelentkezve' }
+
+  /api/auth/kijelentkezes:
+    post:
+      tags: [jogosultság]
+      operationId: kijelentkezes
+      summary: A munkamenet törlése
+      responses:
+        '204': { description: kijelentkezve }
 
   /api/me:
     get:
@@ -433,6 +485,14 @@ components:
           schema: { $ref: '#/components/schemas/Problema' }
     AllapotUtkozes:
       description: a művelet a rendezvény jelenlegi állapotában nem megengedett
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    TulSokKeres:
+      description: a nyilvános API sebességkorlátja (NFR-04); a Retry-After fejléc mondja meg, mikor lehet újra
+      headers:
+        Retry-After:
+          schema: { type: integer }
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }

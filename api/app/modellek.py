@@ -1,6 +1,7 @@
 """Minden modell egy helyen – az Alembic és a tesztek innen látják a teljes sémát."""
 
 from app.db import Alap
+from app.modulok.ertesites.models import Emlekezteto, KimenoErtesites
 from app.modulok.igenyek.models import Mediaigeny, MediaigenyAllapot, SzervezesiIgeny
 from app.modulok.jogosultsag.models import Egyseg, Felhasznalo, Szerep, Szerepkor
 from app.modulok.jovahagyas.models import NaploBejegyzes
@@ -10,6 +11,8 @@ __all__ = [
     "Alap",
     "Allapot",
     "Egyseg",
+    "Emlekezteto",
+    "KimenoErtesites",
     "Felelos",
     "Felhasznalo",
     "Lathatosag",

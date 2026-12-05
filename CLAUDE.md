@@ -10,6 +10,7 @@ Projektleírás: @docs/mintaprojekt.md · Alapelvek: @docs/alapelvek.md
 ## Parancsok (Makefile)
 - `make db` · `make migracio` · `make api` (http://localhost:8000/docs)
 - `make test-api` – pytest a rendezveny_teszt adatbázison; `make lint-api` – ruff
+- `make munkas` – értesítések és emlékeztetők; levelek: http://localhost:8025 (Mailpit)
 - `make web` (http://localhost:5173) · `make test-web` · `make lint-web`
 - PR előtt: `make ellenorzes` (lint + teszt, backend és felület)
 
@@ -37,3 +38,9 @@ Projektleírás: @docs/mintaprojekt.md · Alapelvek: @docs/alapelvek.md
 - Időpont csak Europe/Budapest zónában (src/ido.ts); a böngésző időzónájára építeni tilos
 - Akadálymentesség (NFR-02): címkézett mezők, szöveges hiba, fókusz a hibaösszegzőn, állapot nem csak színnel; új nézethez axe-teszt
 - A felületen elrejtett gomb nem jogosultság: a backend mindig ellenőriz
+
+## Integrációk (10. modul, SPEC 002)
+- Értesítés csak az `Ertesito` interfészen át, a kérés tranzakciójában (kimenő sor, ADR-0005); közvetlen SMTP-hívás a kérésben tilos
+- A naplóba címzett és levéltartalom nem kerül (REQ-091)
+- Az MCP-szerver (app/mcp_szerver.py) csak a nyilvános adatokat éri el; írási eszközt nem kap
+- A widget (web/src/widget) csak a nyilvános API-t olvassa; a tartalmat szövegként szúrja be

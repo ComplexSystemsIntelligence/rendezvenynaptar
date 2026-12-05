@@ -1,8 +1,14 @@
 # Gyakori parancsok. A backend parancsai az api/ mappában futnak (uv).
-.PHONY: db api-telepites api migracio mintaadatok test-api lint-api lefedettseg web-telepites web test-web lint-web ellenorzes
+.PHONY: munkas mcp db api-telepites api migracio mintaadatok test-api lint-api lefedettseg web-telepites web test-web lint-web ellenorzes
 
-db:            ## helyi PostgreSQL (Docker Compose)
-	docker compose up -d db
+db:            ## helyi PostgreSQL és levélfogó (Docker Compose)
+	docker compose up -d db mail
+
+munkas:        ## háttérfolyamat: értesítések, emlékeztetők (ADR-0005)
+	cd api && uv run --env-file ../.env python -m app.munkas
+
+mcp:           ## a csak olvasó MCP-szerver kézi indítása (Claude Code a .mcp.json-ból indítja)
+	cd api && uv run python -m app.mcp_szerver
 
 api-telepites: ## függőségek a zárolt változatokkal
 	cd api && uv sync

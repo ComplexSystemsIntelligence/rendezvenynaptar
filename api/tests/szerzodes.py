@@ -61,6 +61,8 @@ def ellenoriz(valasz) -> None:
     assert valasz.headers["content-type"].startswith(tipus), (
         f"{minta} {kod}: {tipus} helyett {valasz.headers['content-type']}"
     )
+    if not tipus.endswith("json"):  # például text/calendar: a tartalmát külön teszt ellenőrzi
+        return
     sema = _abszolut(tartalom["schema"])
     Draft202012Validator(sema, registry=_registry()).validate(valasz.json())
 

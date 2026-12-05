@@ -48,16 +48,16 @@ def test_elesben_sajat_titkos_kulcs_kell():
         b.ellenoriz()
 
 
-def test_oidc_modban_nincs_fejlesztoi_vegpont(monkeypatch):
+def test_oidc_modban_nincs_fejlesztoi_vegpont(uj_app):
     from fastapi.testclient import TestClient
 
-    from app import config, main
+    from tests.conftest import OIDC_ENV
 
-    monkeypatch.setenv("AUTH_MODE", "oidc")
-    config.beallitasok.cache_clear()
-    try:
-        k = TestClient(main.letrehoz())
-        assert k.get("/api/fejlesztoi/bejelentkezes", params={"email": "a@b.hu"}).status_code == 404
-    finally:
-        monkeypatch.setenv("AUTH_MODE", "fejlesztoi")
-        config.beallitasok.cache_clear()
+    k = TestClient(uj_app(**OIDC_ENV))
+    assert k.get("/api/fejlesztoi/bejelentkezes", params={"email": "a@b.hu"}).status_code == 404
+
+
+def test_oidc_mod_beallitasok_nelkul_nem_indul():
+    b = Beallitasok(env="teszt", auth_mode="oidc", database_url="x", secret_key="k")
+    with pytest.raises(KonfiguraciosHiba, match="OIDC"):
+        b.ellenoriz()

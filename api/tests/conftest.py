@@ -152,3 +152,27 @@ def rendezveny(sz):
         return rid
 
     return gyar
+
+
+@pytest.fixture
+def uj_app(monkeypatch):
+    """Új alkalmazáspéldány tetszőleges környezeti beállításokkal (a beállítás-gyorsítótár ürítésével)."""
+    from app import config, main
+
+    def gyar(**env):
+        for k, v in env.items():
+            monkeypatch.setenv(k, v)
+        config.beallitasok.cache_clear()
+        return main.letrehoz()
+
+    yield gyar
+    monkeypatch.undo()
+    config.beallitasok.cache_clear()
+
+
+OIDC_ENV = {
+    "AUTH_MODE": "oidc",
+    "OIDC_KIADO": "https://sso.pelda.hu/realms/egyetem",
+    "OIDC_KLIENS": "rendezvenynaptar",
+    "OIDC_TITOK": "teszt-titok",
+}

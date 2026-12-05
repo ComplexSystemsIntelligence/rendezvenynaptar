@@ -15,15 +15,23 @@ def _muveletek(paths: dict) -> set[tuple[str, str]]:
     return {(p, m) for p, v in paths.items() for m in v if m in METODUSOK}
 
 
-def test_utvonalak_es_metodusok_egyeznek(app):
-    generalt = _muveletek(app.openapi()["paths"])
+@pytest.fixture
+def teljes_app(uj_app):
+    """Az OIDC-végpontok csak oidc módban regisztrálódnak, ezért a szerződést ebben a módban vetjük össze."""
+    from tests.conftest import OIDC_ENV
+
+    return uj_app(**OIDC_ENV)
+
+
+def test_utvonalak_es_metodusok_egyeznek(teljes_app):
+    generalt = _muveletek(teljes_app.openapi()["paths"])
     szerzodott = _muveletek(szerzodes()["paths"])
     assert generalt - szerzodott == set(), "a kód olyat is kínál, ami nincs a szerződésben"
     assert szerzodott - generalt == set(), "a szerződés olyat ígér, ami nincs megvalósítva"
 
 
-def test_operation_id_es_sikeres_kod_egyezik(app):
-    generalt = app.openapi()["paths"]
+def test_operation_id_es_sikeres_kod_egyezik(teljes_app):
+    generalt = teljes_app.openapi()["paths"]
     for p, m in _muveletek(szerzodes()["paths"]):
         sz, g = szerzodes()["paths"][p][m], generalt[p][m]
         assert g["operationId"] == sz["operationId"], (p, m)
@@ -81,6 +89,7 @@ def test_teljes_munkafolyamat_a_szerzodes_szerint(sz, ellenorzo):
     jovahagyo.get("/api/rendezvenyek", params={"allapot": "jovahagyott"})
     jovahagyo.get(f"/api/rendezvenyek/{rid}")
     latogato.get("/api/public/events", params={"tol": "2027-01-01T00:00:00+01:00"})
+    latogato.get("/api/public/events.ics")
     [m] = komm.get("/api/mediaigenyek").json()
     komm.post(f"/api/mediaigenyek/{m['id']}/befogadas")
     komm.post(f"/api/mediaigenyek/{m['id']}/lezaras")

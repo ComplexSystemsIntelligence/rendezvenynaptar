@@ -22,6 +22,20 @@ class Beallitasok:
     database_url: str
     secret_key: str
     munkamenet_perc: int = 480
+    # Értesítések (10. modul). SMTP nélkül a munkás csak naplóz.
+    smtp_gazda: str | None = None
+    smtp_port: int = 25
+    smtp_felado: str = "rendezvenynaptar@uni-pannon.hu"
+    # REQ-026: hány munkanap után menjen emlékeztető – a K-03 döntéséig nincs alapérték, a funkció kikapcsolt
+    emlekezteto_munkanap: int | None = None
+    # Nyilvános API sebességkorlátja (NFR-04): kérés / perc / kliens – technikai alapérték (PLAN 002)
+    nyilvanos_korlat_perc: int = 120
+    # Beágyazás (widget) engedélyezett eredetei, vesszővel; üres: nincs CORS
+    cors_eredetek: tuple[str, ...] = ()
+    # OpenID Connect (ADR-0003)
+    oidc_kiado: str | None = None
+    oidc_kliens: str | None = None
+    oidc_titok: str | None = None
 
     def ellenoriz(self) -> None:
         if self.env not in KORNYEZETEK:
@@ -32,6 +46,8 @@ class Beallitasok:
             raise KonfiguraciosHiba("AUTH_MODE=fejlesztoi élesben tilos (ADR-0003)")
         if self.env == "eles" and self.secret_key.startswith("fejlesztoi"):
             raise KonfiguraciosHiba("élesben saját SECRET_KEY kell")
+        if self.auth_mode == "oidc" and not (self.oidc_kiado and self.oidc_kliens and self.oidc_titok):
+            raise KonfiguraciosHiba("AUTH_MODE=oidc mellett OIDC_KIADO, OIDC_KLIENS és OIDC_TITOK kötelező")
 
 
 def betolt() -> Beallitasok:
@@ -42,6 +58,15 @@ def betolt() -> Beallitasok:
             "DATABASE_URL", "postgresql+psycopg://rendezveny:fejlesztoi-jelszo@localhost:5432/rendezveny"
         ),
         secret_key=os.environ.get("SECRET_KEY", "fejlesztoi-titok-csak-helyben"),
+        smtp_gazda=os.environ.get("SMTP_GAZDA") or None,
+        smtp_port=int(os.environ.get("SMTP_PORT", "25")),
+        smtp_felado=os.environ.get("SMTP_FELADO", "rendezvenynaptar@uni-pannon.hu"),
+        emlekezteto_munkanap=int(v) if (v := os.environ.get("EMLEKEZTETO_MUNKANAP")) else None,
+        nyilvanos_korlat_perc=int(os.environ.get("NYILVANOS_KORLAT_PERC", "120")),
+        cors_eredetek=tuple(e.strip() for e in os.environ.get("CORS_EREDETEK", "").split(",") if e.strip()),
+        oidc_kiado=os.environ.get("OIDC_KIADO") or None,
+        oidc_kliens=os.environ.get("OIDC_KLIENS") or None,
+        oidc_titok=os.environ.get("OIDC_TITOK") or None,
     )
     b.ellenoriz()
     return b
