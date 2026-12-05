@@ -11,7 +11,7 @@ A tankönyv modulcímkéi (`m12-kesz` stb.) ettől függetlenek: oktatási álla
    ember nézi át, különösen a „nem visszafelé kompatibilis” részt és a migrációkat.
 3. GitHub Release létrehozása új címkével (`vX.Y.Z`) – ezt ember teszi. A `Kiadás` munkafolyamat a képeket a címkével
    feltölti, és a kiadáshoz csatolja a követelmény–teszt táblát.
-4. Telepítés: migráció (`alembic upgrade head`) a régi kód futása mellett, utána az új képek (15. modul).
+4. Telepítés: migráció (`alembic upgrade head`) a régi kód futása mellett, utána az új változat – lépésenként a docs/uzemeltetes.md szerint.
 
 ## Visszaállítás
 - **Kód:** az előző címkéjű képek újratelepítése (`…-api:vX.Y.(Z-1)`).

@@ -1,0 +1,28 @@
+# Ütemezett, csak olvasó ellenőrzés az éles környezeten (15. modul, docs/uzemeltetes.md).
+# Az ELES_URL a tároló változója (Settings → Variables); amíg nincs beállítva, a feladat kimarad.
+# Titkot nem használ, a tárolóba nem ír: a hibás futásról a GitHub értesíti a feliratkozottakat.
+name: Éles ellenőrzés
+
+on:
+  schedule:
+    - cron: "17 5 * * *"   # naponta 05:17 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ellenorzes:
+    if: vars.ELES_URL != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      CIM: ${{ vars.ELES_URL }}
+    steps:
+      - name: Kész-e a szolgáltatás (adatbázis és séma)
+        run: curl -fsS --max-time 10 "$CIM/api/ready"
+      - name: A nyilvános rendezvénylista válaszol, kérésazonosítóval
+        run: |
+          curl -fsS --max-time 10 -D fejlec.txt -o /dev/null "$CIM/api/public/events"
+          grep -qi '^x-request-id:' fejlec.txt
+      - name: A felület betöltődik
+        run: curl -fsS --max-time 10 "$CIM/" | grep -q '<div id="root">'

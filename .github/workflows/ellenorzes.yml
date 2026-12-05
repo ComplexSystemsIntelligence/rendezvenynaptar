@@ -52,6 +52,26 @@ jobs:
       - name: Követelmény–teszt tábla az összefoglalóba
         if: always()
         run: uv run python scripts/lefedettseg.py --markdown >> "$GITHUB_STEP_SUMMARY"
+      - name: Mentés–visszaállítás próba (REQ-305)
+        # A futtató gép pg_dump-ja régebbi lehet a kiszolgálónál, ezért a szolgáltatáskonténer eszközeit használjuk
+        env:
+          PG_ESZKOZ: docker exec -i ${{ job.services.db.id }}
+        run: uv run python scripts/visszaallitas_proba.py
+
+  uzemeltetes:
+    name: Üzemeltetési leírások (Blueprint, riasztások)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.2
+      - name: render.yaml a platform sémája szerint
+        run: uvx check-jsonschema --schemafile https://render.com/schema/render.yaml.json render.yaml
+      - name: Prometheus-konfiguráció és riasztási szabályok (promtool)
+        run: |
+          mkdir -p /tmp/prom && cp uzemeltetes/*.yml /tmp/prom/ && echo proba > /tmp/prom/metrika_token
+          docker run --rm -v /tmp/prom:/etc/prometheus --entrypoint promtool prom/prometheus:v3.13.5 \
+            check config /etc/prometheus/prometheus.yml
 
   frontend:
     name: Felület (TypeScript, oxlint, Vitest, build)
@@ -151,7 +171,16 @@ jobs:
         with:
           context: ${{ matrix.resz }}
           push: ${{ github.ref == 'refs/heads/main' }}
+          load: ${{ matrix.resz == 'web' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.resz }}
           cache-to: type=gha,mode=max,scope=${{ matrix.resz }}
+      - name: A felület képe elindul, és az API címét a környezetből veszi (15. modul)
+        if: matrix.resz == 'web'
+        run: |
+          kep=$(echo "${{ steps.meta.outputs.tags }}" | head -n1)
+          docker run -d --name web -p 8080:8080 -e API_CIM=127.0.0.1:8000 "$kep"
+          sleep 2
+          curl -fsS http://localhost:8080/ | grep -q '<div id="root">'
+          docker exec web grep -q "proxy_pass http://127.0.0.1:8000;" /etc/nginx/conf.d/default.conf

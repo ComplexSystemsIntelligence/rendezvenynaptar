@@ -1,6 +1,7 @@
 # Helyi fejlesztés: docker compose up -d (adatbázis és levélfogó).
 # A teljes rendszer konténerben (14. modul): docker compose --profile teljes up -d --build
 #   majd egyszer: docker compose run --rm api alembic upgrade head  ·  felület: http://localhost:8080
+# Megfigyelés (15. modul): --profile megfigyeles hozzáadásával Prometheus a riasztási szabályokkal
 services:
   db:
     image: postgres:17
@@ -34,6 +35,10 @@ services:
       DATABASE_URL: postgresql+psycopg://rendezveny:fejlesztoi-jelszo@db:5432/rendezveny
       SMTP_GAZDA: mail
       SMTP_PORT: "1025"
+      NAPLO_FORMATUM: json          # mint élesben (15. modul): docker compose logs api
+      METRIKA_TOKEN: helyi-metrika-token-csak-fejleszteshez   # a megfigyeles profil Prometheusa olvassa
+    ports:
+      - "8000:8000"
     volumes:
       - dokumentumok:/adat/dokumentumok
     depends_on:
@@ -47,6 +52,7 @@ services:
       SMTP_GAZDA: mail
       SMTP_PORT: "1025"
       SECRET_KEY: helyi-kontener-titok
+      NAPLO_FORMATUM: json
     depends_on:
       api: { condition: service_started }
   web:
@@ -57,6 +63,17 @@ services:
       - "8080:8080"
     depends_on:
       - api
+  prometheus:
+    # Riasztások helyi kipróbálása (15. modul): docker compose --profile teljes --profile megfigyeles up -d
+    # Felület: http://localhost:9090/alerts · a szabályok: uzemeltetes/riasztasok.yml
+    profiles: [megfigyeles]
+    image: prom/prometheus:v3.13.5
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./uzemeltetes/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./uzemeltetes/riasztasok.yml:/etc/prometheus/riasztasok.yml:ro
+      - ./docker/prometheus/metrika_token:/etc/prometheus/metrika_token:ro
 volumes:
   pgdata:
   dokumentumok:

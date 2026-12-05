@@ -1,0 +1,46 @@
+# Riasztási szabályok (15. modul, SPEC 004, REQ-304). Prometheus-formátum; ellenőrzés:
+#   docker run --rm -v "$PWD/uzemeltetes:/u" --entrypoint promtool prom/prometheus:v3.13.5 check rules /u/riasztasok.yml
+# A küszöbök technikai javaslatok: a vállalt szolgáltatási szintet a termékgazda dönti el (K-16).
+# Minden szabály „teendo” címkéje a docs/uzemeltetes.md egy szakaszára mutat.
+groups:
+  - name: rendezvenynaptar
+    rules:
+      - alert: RnApiNemElerheto
+        expr: up{job="rendezvenynaptar-api"} == 0
+        for: 5m
+        labels: {sulyossag: kritikus}
+        annotations:
+          summary: "Az API öt perce nem válaszol a metrikakérésre."
+          teendo: "R1 – Az API nem érhető el"
+      - alert: RnHibaAranyMagas
+        expr: |
+          sum(rate(rn_keresek_total{osztaly="5xx"}[5m]))
+            / sum(rate(rn_keresek_total[5m])) > 0.05
+        for: 10m
+        labels: {sulyossag: kritikus}
+        annotations:
+          summary: "A kérések több mint 5%-a kiszolgálói hibával végződik (10 perce)."
+          teendo: "R2 – Megugrott a hibaarány"
+      - alert: RnNyilvanosNezetLassu
+        # NFR-01: a nyilvános nézet 95. percentilise 500 ms alatt
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(rn_keres_ido_masodperc_bucket{utvonal="/api/public/events"}[10m]))) > 0.5
+        for: 15m
+        labels: {sulyossag: figyelmeztetes}
+        annotations:
+          summary: "A nyilvános rendezvénylista 95. percentilise 500 ms fölött van (NFR-01)."
+          teendo: "R3 – Lassú a nyilvános nézet"
+      - alert: RnKimenoSorAkadozik
+        expr: rn_kimeno_legregebbi_masodperc > 1800
+        for: 5m
+        labels: {sulyossag: figyelmeztetes}
+        annotations:
+          summary: "A legrégebbi függő értesítés 30 percnél régebben vár."
+          teendo: "R4 – Akadozik az értesítések küldése"
+      - alert: RnErtesitesVeglegSikertelen
+        expr: rn_kimeno_vegleg_sikertelen > 0
+        labels: {sulyossag: figyelmeztetes}
+        annotations:
+          summary: "Van értesítés, amelyet hat próbálkozás után sem sikerült elküldeni."
+          teendo: "R4 – Akadozik az értesítések küldése"
