@@ -1,5 +1,5 @@
 # Gyakori parancsok. A backend parancsai az api/ mappában futnak (uv).
-.PHONY: e2e kodlefedettseg mutacio gyors munkas mcp db api-telepites api migracio mintaadatok test-api lint-api lefedettseg web-telepites web test-web lint-web ellenorzes
+.PHONY: visszaallitas-proba megfigyeles e2e kodlefedettseg mutacio gyors munkas mcp db api-telepites api migracio mintaadatok test-api lint-api lefedettseg web-telepites web test-web lint-web ellenorzes
 
 db:            ## helyi PostgreSQL és levélfogó (Docker Compose)
 	docker compose up -d db mail
@@ -39,6 +39,12 @@ gyors:         ## adatbázis nélküli tesztek és lint – ezt futtatja a Stop-
 
 e2e:           ## végponttól végpontig (Playwright): API + felület + rendezveny_e2e adatbázis
 	cd web && pnpm e2e
+
+visszaallitas-proba: ## mentés, visszaállítás ideiglenes adatbázisba, összevetés (REQ-305, docs/uzemeltetes.md)
+	cd api && uv run --env-file ../.env python scripts/visszaallitas_proba.py
+
+megfigyeles:   ## a teljes rendszer konténerben, Prometheusszal és a riasztási szabályokkal (http://localhost:9090)
+	docker compose --profile teljes --profile megfigyeles up -d --build
 
 lefedettseg:   ## követelmény–teszt táblázat (a PR leírásába)
 	cd api && uv run python scripts/lefedettseg.py --markdown
