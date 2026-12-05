@@ -39,7 +39,10 @@ témák és helyszínek (campusok) tetszőleges kombinációban.
 - AC-208a (REQ-208) Adott egy piszkozat; amikor fotósigényt rögzítenek; akkor az igény megjelenik a kommunikációs feladatlistán.
 - AC-209a (REQ-209) 2026. december 23. (szerda) után az első munkanap december 28. (hétfő), mert december 24–26. munkaszüneti nap.
 
-## 5. Nyitott kérdések
+## 5. Lezárt feltételezések
+- Veszprém külön campus, bár a honlap kategóriái között nem szerepelt — a termékgazda megerősítette (2026-12-05).
+
+## 6. Nyitott kérdések
 - K-11 Mi legyen az emlékeztető (REQ-026) új tárgya, ha nincs jóváhagyás – például a 3 munkanapja befogadatlan médiaigény a kommunikációs munkatársaknak? — felelős: termékgazda
 - K-12 A 2027. évi munkarend-rendelet megjelenésekor az áthelyezett napokat fel kell venni (`api/app/munkanap.py`). — felelős: üzemeltetés
 - K-13 Szerkesztheti-e bárki az *egységen belüli* rendezvényeket, vagy csak az egység tagjai? (A mintamegoldás: csak akik látják, azaz az egység tagjai.) — felelős: termékgazda
