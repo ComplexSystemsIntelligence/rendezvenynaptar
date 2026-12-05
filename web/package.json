@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "tipusok": "tsc -b",
-    "api-tipusok": "pnpm dlx --package openapi-typescript@7.13.0 --package typescript@6.0.3 openapi-typescript ../docs/api/openapi.yaml -o src/api/schema.d.ts"
+    "api-tipusok": "pnpm dlx --package openapi-typescript@7.13.0 --package typescript@6.0.3 openapi-typescript ../docs/api/openapi.yaml -o src/api/schema.d.ts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "openapi-fetch": "^0.17.0",

@@ -24,11 +24,16 @@ dev = [
     "pyyaml>=6.0",
     "jsonschema>=4.23",
     "referencing>=0.35",
+    "pytest-cov>=7.1.0",
+    "hypothesis>=6.170.29",
+    "mutmut>=3.10.0",
+    "python-dateutil>=4.0.0",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+markers = ["db_nelkul: adatbázis nélkül futó egységteszt (pytest -m db_nelkul)"]
 
 [tool.ruff]
 line-length = 110
@@ -43,5 +48,22 @@ known-first-party = ["app", "tests"]
 known-third-party = ["alembic"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S105", "S106", "E402"]
+"tests/*" = ["S105", "S106", "E402", "S603", "S607"]
 "alembic/versions/*" = ["E501"]
+
+[tool.coverage.run]
+branch = true
+source = ["app"]
+
+[tool.coverage.report]
+# A 12. modulban mért érték (98,7%) alatti küszöb: csökkenés jelez, kis ingadozás nem (docs/tesztstrategia.md)
+fail_under = 95
+skip_covered = true
+show_missing = true
+exclude_also = ['if __name__ == "__main__":']
+
+[tool.mutmut]
+# Mutációs tesztelés a két legsűrűbb szabályhalmazra (12. modul); csak az adatbázis nélküli tesztekkel
+source_paths = ["app/modulok/munkafolyamat/allapotgep.py", "app/munkanap.py", "app/modulok/kozzetetel/ical.py"]
+also_copy = ["app/", "alembic/", "alembic.ini"]
+pytest_add_cli_args_test_selection = ["-m", "db_nelkul", "tests/test_allapotgep.py", "tests/test_munkanap.py", "tests/test_tulajdonsagok.py", "tests/test_ical.py"]

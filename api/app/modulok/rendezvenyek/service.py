@@ -5,17 +5,15 @@ ADR-0006 (közös karbantartás): bármely bejelentkezett munkatárs létrehozha
 
 from datetime import UTC, datetime, time, timedelta
 
-from sqlalchemy import Select, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.hibak import Problema
 from app.modulok.jogosultsag.models import Egyseg, Felhasznalo
 from app.modulok.munkafolyamat.models import NaploBejegyzes
-from app.modulok.rendezvenyek.models import Allapot, Campus, Felelos, Lathatosag, Rendezveny, Tema
+from app.modulok.rendezvenyek.models import Allapot, Campus, Felelos, Rendezveny, Tema
 from app.modulok.rendezvenyek.schemas import RendezvenyAdatok, RendezvenyModositas
 from app.sema import BUDAPEST
-
-NYILVANOSAN_LATHATO = (Allapot.kozzetett, Allapot.lemondott)
 
 
 def _egyseg(s: Session, egyseg_id: int) -> Egyseg:
@@ -49,34 +47,17 @@ def letrehoz(s: Session, f: Felhasznalo, adatok: RendezvenyAdatok) -> Rendezveny
     return r
 
 
-def lathato(f: Felhasznalo | None, r: Rendezveny) -> bool:
-    """REQ-042 közös karbantartás mellett (ADR-0006, K-13 döntése 2026-12-05: mindenki mindent szerkeszthet):
-
-    - bejelentkezett munkatárs minden rendezvényt lát (és szerkeszthet), az egységen belülieket is;
-      a láthatóság csak azt dönti el, mi jut ki a nyilvánosság felé;
-    - látogató: a nyilvános, közzétett (vagy közzététel után lemondott) rendezvényeket."""
-    if f is not None:
-        return True
-    return (
-        r.lathatosag == Lathatosag.nyilvanos and r.allapot in NYILVANOSAN_LATHATO and r.kozzeteve is not None
-    )
-
-
-def lekerdez(s: Session, f: Felhasznalo | None, rendezveny_id: int) -> Rendezveny:
-    """404 akkor is, ha létezik, de a felhasználó nem láthatja – így a létezése sem szivárog ki."""
+def lekerdez(s: Session, f: Felhasznalo, rendezveny_id: int) -> Rendezveny:
+    """REQ-042, REQ-210 (K-13): bejelentkezve minden rendezvény látható; a látogató a nyilvános
+    felületen (kozzetetel modul) éri el a közzétetteket. A `f` paraméter a hívási felület része marad."""
     r = s.get(Rendezveny, rendezveny_id)
-    if r is None or not lathato(f, r):
-        raise Problema(404, "Nincs ilyen rendezvény, vagy nem látható.")
+    if r is None:
+        raise Problema(404, "Nincs ilyen rendezvény.")
     return r
 
 
-def lathato_lekerdezes(f: Felhasznalo) -> Select:
-    """A lathato() szabálya SQL-ben (NFR-01): bejelentkezve minden rendezvény (K-13)."""
-    return select(Rendezveny)
-
-
 def lista(s: Session, f: Felhasznalo, allapot: Allapot | None, egyseg: int | None) -> list[Rendezveny]:
-    q = lathato_lekerdezes(f)
+    q = select(Rendezveny)
     if allapot:
         q = q.where(Rendezveny.allapot == allapot)
     if egyseg:

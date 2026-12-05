@@ -68,6 +68,7 @@ def test_ac090b_ujraprobalkozas_es_nincs_kettozes(sz, rendezveny, caplog):
         s.commit()
     [sor] = _sorok(sz.s)
     assert sor.probalkozas == 1 and sor.hiba == "ConnectionError"
+    assert "küldés sikertelen" in caplog.text, "a napló valóban rögzít – különben az alábbi ellenőrzés üres"
     assert "komm@teszt.hu" not in caplog.text, "REQ-091: címzett nem kerülhet a naplóba"
     with Session(db.motor()) as s:
         assert kuld_fuggoket(s, kuldo, most) == 0, "a várakozási idő előtt nem próbálkozik"

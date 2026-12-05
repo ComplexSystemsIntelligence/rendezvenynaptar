@@ -10,15 +10,16 @@ Projektleírás: @docs/mintaprojekt.md · Alapelvek: @docs/alapelvek.md
 ## Parancsok (Makefile)
 - `make db` · `make migracio` · `make api` (http://localhost:8000/docs)
 - `make test-api` – pytest a rendezveny_teszt adatbázison; `make lint-api` – ruff
-- `make munkas` – értesítések és emlékeztetők; levelek: http://localhost:8025 (Mailpit)
+- `make munkas` – értesítések (az emlékeztető a K-11 döntéséig szünetel); levelek: http://localhost:8025 (Mailpit)
 - `make web` (http://localhost:5173) · `make test-web` · `make lint-web`
-- PR előtt: `make ellenorzes` (lint + teszt, backend és felület)
+- Gyors kör: `make gyors` (ruff + adatbázis nélküli tesztek) · PR előtt: `make ellenorzes` és `make e2e`
+- Mélyebb: `make kodlefedettseg` (küszöb a pyproject.toml-ban) · `make mutacio` (mutmut)
 
 ## Backend-szabályok (api/)
 - Moduláris monolit: app/modulok/<modul>/{models,schemas,service,routes}.py; az útvonalban nincs üzleti logika
 - A szerződés a docs/api/openapi.yaml (ADR-0004): eltérni csak a szerződés módosításával és J2-jóváhagyással szabad
 - Hibák RFC 9457 formában (app/hibak.py: Problema); 409 a tiltott állapotátmenetre
-- Jogosultság a szolgáltatásrétegben, szerepkör × egység szerint (NFR-04); minden új végponthoz 401/403-teszt
+- Közös karbantartás (ADR-0006, K-13): bármely bejelentkezett munkatárs mindent lát és szerkeszthet; a szerepkör csak a kommunikációs feladatlistát és a szerepkörkiosztást dönti el. Minden új végponthoz 401-teszt; minden módosítás naplózva (REQ-202)
 - Sémaváltozás csak Alembic-migrációval; a downgrade is működjön (test_migracio.py)
 - Minden teszt neve vagy docstringje hivatkozik a REQ-azonosítóra
 
@@ -44,3 +45,11 @@ Projektleírás: @docs/mintaprojekt.md · Alapelvek: @docs/alapelvek.md
 - A naplóba címzett és levéltartalom nem kerül (REQ-091)
 - Az MCP-szerver (app/mcp_szerver.py) csak a nyilvános adatokat éri el; írási eszközt nem kap
 - A widget (web/src/widget) csak a nyilvános API-t olvassa; a tartalmat szövegként szúrja be
+
+## Tesztelés (12. modul, docs/tesztstrategia.md)
+- Bukó tesztnél előbb dönts: hibás a kód vagy a teszt? A tesztet nem igazítjuk a hibás kódhoz; ha a teszt hibás, állj meg és jelezd
+- Tesztet gyengíteni (assert/expect törlése, skip, xfail, .only) csak emberi jóváhagyással – a tesztvédelmi hook rákérdez
+- Hardkódolt elvárt érték és a tesztesetre szabott különág tilos; általános megoldást írj
+- Adatbázis nélküli egységteszt: `@pytest.mark.db_nelkul`; tulajdonságalapú teszt: Hypothesis
+- Végponttól végpontig: web/e2e (Playwright), szerep, címke és szöveg szerinti kereséssel; CSS-osztályra nem építünk
+- „Kész” csak zöld ellenőrzéssel: a Stop-hook (.claude/hooks/kesz.py) futtatja a gyors kört; bizonyítékot mutass, ne állíts

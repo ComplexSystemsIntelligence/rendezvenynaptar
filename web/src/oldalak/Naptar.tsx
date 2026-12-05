@@ -68,27 +68,27 @@ export function Naptar({ ma = new Date() }: { ma?: Date }) {
           <button type="button" aria-pressed={nezet === "lista"} onClick={() => beallit("nezet", "")}>Lista</button>
           <button type="button" aria-pressed={nezet === "havi"} onClick={() => beallit("nezet", "havi")}>Havi nézet</button>
         </div>
-        <label>
-          Szervezeti egység{" "}
-          <select value={egyseg} onChange={(e) => beallit("egyseg", e.target.value)}>
+        <span className="szuro">
+          <label htmlFor="szuro-egyseg">Szervezeti egység</label>{" "}
+          <select id="szuro-egyseg" value={egyseg} onChange={(e) => beallit("egyseg", e.target.value)}>
             <option value="">mind</option>
             {egysegek.map(([id, nev]) => <option key={id} value={id}>{nev}</option>)}
           </select>
-        </label>
-        <label>
-          Téma{" "}
-          <select value={tema} onChange={(e) => beallit("tema", e.target.value)}>
+        </span>
+        <span className="szuro">
+          <label htmlFor="szuro-tema">Téma</label>{" "}
+          <select id="szuro-tema" value={tema} onChange={(e) => beallit("tema", e.target.value)}>
             <option value="">mind</option>
             {temak.map((t) => <option key={t.id} value={t.id}>{t.nev}</option>)}
           </select>
-        </label>
-        <label>
-          Campus{" "}
-          <select value={campus} onChange={(e) => beallit("campus", e.target.value)}>
+        </span>
+        <span className="szuro">
+          <label htmlFor="szuro-campus">Campus</label>{" "}
+          <select id="szuro-campus" value={campus} onChange={(e) => beallit("campus", e.target.value)}>
             <option value="">mind</option>
             {campusok.map((c) => <option key={c.id} value={c.id}>{c.nev}</option>)}
           </select>
-        </label>
+        </span>
       </div>
       {hiba && <p role="alert" className="hiba">{hiba}</p>}
       {esemenyek === null && !hiba && <p aria-live="polite">Betöltés…</p>}

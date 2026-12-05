@@ -9,7 +9,9 @@ from app.config import beallitasok
 from app.modellek import Alap
 
 if context.config.config_file_name:
-    fileConfig(context.config.config_file_name)
+    fileConfig(
+        context.config.config_file_name, disable_existing_loggers=False
+    )  # különben a tesztek naplója néma
 
 
 def futtat() -> None:
