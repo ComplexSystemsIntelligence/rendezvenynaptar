@@ -1,4 +1,6 @@
-# Helyi fejlesztői adatbázis. Indítás: docker compose up -d   ·   Leállítás: docker compose down
+# Helyi fejlesztés: docker compose up -d (adatbázis és levélfogó).
+# A teljes rendszer konténerben (14. modul): docker compose --profile teljes up -d --build
+#   majd egyszer: docker compose run --rm api alembic upgrade head  ·  felület: http://localhost:8080
 services:
   db:
     image: postgres:17
@@ -21,5 +23,40 @@ services:
     ports:
       - "1025:1025"
       - "8025:8025"
+  api:
+    profiles: [teljes]
+    build: ./api
+    image: ghcr.io/complexsystemsintelligence/rendezvenynaptar-api:helyi
+    environment:
+      ENV: fejlesztes            # helyi kipróbálás; élesben ENV=eles, AUTH_MODE=oidc (15. modul)
+      AUTH_MODE: fejlesztoi
+      SECRET_KEY: helyi-kontener-titok
+      DATABASE_URL: postgresql+psycopg://rendezveny:fejlesztoi-jelszo@db:5432/rendezveny
+      SMTP_GAZDA: mail
+      SMTP_PORT: "1025"
+    volumes:
+      - dokumentumok:/adat/dokumentumok
+    depends_on:
+      db: { condition: service_healthy }
+  munkas:
+    profiles: [teljes]
+    image: ghcr.io/complexsystemsintelligence/rendezvenynaptar-api:helyi
+    command: ["python", "-m", "app.munkas"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://rendezveny:fejlesztoi-jelszo@db:5432/rendezveny
+      SMTP_GAZDA: mail
+      SMTP_PORT: "1025"
+      SECRET_KEY: helyi-kontener-titok
+    depends_on:
+      api: { condition: service_started }
+  web:
+    profiles: [teljes]
+    build: ./web
+    image: ghcr.io/complexsystemsintelligence/rendezvenynaptar-web:helyi
+    ports:
+      - "8080:8080"
+    depends_on:
+      - api
 volumes:
   pgdata:
+  dokumentumok:

@@ -1,0 +1,47 @@
+# Tájékoztató átnézés Claude-dal (14. modul, ADR-0007). A megjegyzés tanács, nem kapu:
+# a jóváhagyás és az összefésülés emberi döntés. Az ágens nem ír a tárolóba, nem futtat telepítést.
+# Előfeltétel: ANTHROPIC_API_KEY titok a tároló beállításaiban; ha nincs, a feladat kimarad.
+name: Claude-átnézés
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+  id-token: write
+
+concurrency:
+  group: claude-atnezes-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  atnezes:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - id: kulcs
+        run: echo "van=${{ secrets.ANTHROPIC_API_KEY != '' }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        if: steps.kulcs.outputs.van == 'true'
+        with:
+          fetch-depth: 0
+      - uses: anthropics/claude-code-action@v1
+        if: steps.kulcs.outputs.van == 'true'
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Nézd át a ${{ github.repository }} tároló ${{ github.event.pull_request.number }}. pull requestjét.
+            Szempontok, ebben a sorrendben:
+            1. Megfelel-e a hivatkozott SPEC-nek (specs/): minden érintett REQ-hez van-e teszt, és a teszt
+               a követelményt méri-e? Gyengít-e meglévő tesztet (törölt assert, skip, átírt elvárt érték)?
+            2. Biztonság: jogosultság a szolgáltatásrétegben, személyes adat a nyilvános felületen,
+               fájlfeltöltés, titkok a kódban.
+            3. A CLAUDE.md szabályai (migráció, szerződés, időzóna, naplózás).
+            Stílust ne kifogásolj, azt a linter végzi. Csak a helyességet érintő hiányt jelezd, fájllal és
+            sorral; ha bizonytalan vagy, mondd ki. Magyarul írj, egyetlen összefoglaló megjegyzésben.
+          claude_args: |
+            --max-turns 12
+            --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*)"

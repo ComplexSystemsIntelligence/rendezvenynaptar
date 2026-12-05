@@ -1,0 +1,23 @@
+# Függőségfrissítések hetente, csoportosítva (14. modul). A frissítés pull requestként érkezik,
+# és ugyanazon a CI-kapun megy át, mint bármely más változás.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /api
+    schedule: { interval: weekly }
+    groups:
+      python: { patterns: ["*"] }
+  - package-ecosystem: npm
+    directory: /web
+    schedule: { interval: weekly }
+    groups:
+      javascript: { patterns: ["*"] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: docker
+    directory: /api
+    schedule: { interval: monthly }
+  - package-ecosystem: docker
+    directory: /web
+    schedule: { interval: monthly }
