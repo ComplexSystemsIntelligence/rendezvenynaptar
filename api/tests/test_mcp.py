@@ -49,3 +49,35 @@ def test_reszletek_es_ismeretlen_azonosito(sz, rendezveny):
     assert adat["result"]["id"] == rid
     adat, _ = _hiv("rendezveny_reszletei", rendezveny_id=9999)
     assert adat["result"] is None
+
+
+def test_req120_valodi_stdio_kapcsolat(sz, rendezveny):
+    """Az MCP-szerver külön folyamatként, stdio-n – ahogy a Claude Code indítja (.mcp.json).
+    Ez a teszt fogta meg, hogy önálló indításkor nem töltődött be minden modell."""
+    import os
+    from pathlib import Path
+
+    from mcp.client.session import ClientSession
+    from mcp.client.stdio import StdioServerParameters, stdio_client
+
+    rendezveny(
+        "jovahagyott",
+        cim="Stdio-próba",
+        kezdes="2027-01-10T10:00:00+01:00",
+        befejezes="2027-01-10T12:00:00+01:00",
+    )
+    api = Path(__file__).parents[1]
+
+    async def kerdez():
+        p = StdioServerParameters(
+            command="uv",
+            args=["run", "--directory", str(api), "python", "-m", "app.mcp_szerver"],
+            env={**os.environ},
+        )
+        async with stdio_client(p) as (r, w), ClientSession(r, w) as kapcsolat:
+            await kapcsolat.initialize()
+            return await kapcsolat.call_tool("rendezvenyek_keresese", {"napok": 366, "kereses": "stdio"})
+
+    v = asyncio.run(kerdez())
+    assert not v.is_error
+    assert v.structured_content["result"][0]["cim"] == "Stdio-próba"

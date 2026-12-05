@@ -1,7 +1,8 @@
 """Követelmény–teszt lefedettség: mely REQ-azonosítókra hivatkozik legalább egy teszt (TASKS 18).
 
 Használat:  uv run python scripts/lefedettseg.py [--markdown]
-Az api/tests és a web/src tesztjeinek nevében (test_req010_…) vagy szövegében (REQ-010, AC-010a, REQ-020…022) keres.
+Az api/tests és a web/src tesztjeiben keres:
+a nevekben (test_req010_…) és a szövegben (REQ-010, AC-010a, REQ-020…022) keres.
 Kilépési kód 1, ha egy [M] követelménynek nincs tesztje és nincs indokolt kivétele."""
 
 import re
@@ -51,7 +52,8 @@ def hivatkozasok() -> dict[str, set[str]]:
     """REQ → a rá hivatkozó tesztfájlok."""
     ac = ac_lekepezes()
     eredmeny = defaultdict(set)
-    fajlok = sorted((API / "tests").glob("test_*.py")) + sorted((API.parent / "web" / "src").rglob("*.test.ts*"))
+    fajlok = sorted((API / "tests").glob("test_*.py"))
+    fajlok += sorted((API.parent / "web" / "src").rglob("*.test.ts*"))
     for f in fajlok:
         if f.name == "test_lefedettseg.py":  # a saját példaszövegei nem számítanak
             continue

@@ -14,7 +14,7 @@ from typing import Protocol
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app import db
+from app import db, modellek  # noqa: F401 – minden modell betöltése
 from app.config import beallitasok
 from app.ertesites import KimenoSorErtesito
 from app.modulok.ertesites.models import Emlekezteto, KimenoErtesites

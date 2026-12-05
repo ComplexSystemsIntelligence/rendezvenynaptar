@@ -13,7 +13,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 from sqlalchemy.orm import Session
 
-from app import db
+from app import db, modellek  # noqa: F401 – minden modell betöltése (a kapcsolatok feloldásához)
 from app.modulok.kozzetetel import service
 
 szerver = MCPServer(
