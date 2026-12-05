@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.3.2
       - name: Követelmény–teszt tábla a kiadáshoz
         working-directory: api
         run: uv run --frozen python scripts/lefedettseg.py --markdown > ../kovetelmeny-teszt.md
