@@ -103,5 +103,7 @@ def fut(egyszer: bool = False, varakozas: float = 10.0) -> None:
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
+    from app import naplo
+
+    naplo.beallit(beallitasok().naplo_formatum, beallitasok().naplo_szint)
     fut()
