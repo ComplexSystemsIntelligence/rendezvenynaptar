@@ -10,6 +10,8 @@ COPY . .
 RUN pnpm build
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS futtatas
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Sablon: induláskor az nginx a környezeti változókat behelyettesíti (API_CIM: az API belső címe)
+COPY nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=epites /web/dist /usr/share/nginx/html
+ENV API_CIM=api:8000
 EXPOSE 8080

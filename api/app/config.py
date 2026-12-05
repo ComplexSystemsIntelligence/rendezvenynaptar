@@ -9,6 +9,7 @@ from functools import lru_cache
 
 KORNYEZETEK = {"fejlesztes", "teszt", "eles"}
 AUTH_MODOK = {"fejlesztoi", "oidc"}
+NAPLO_FORMATUMOK = {"json", "szoveg"}
 
 
 class KonfiguraciosHiba(RuntimeError):
@@ -39,6 +40,10 @@ class Beallitasok:
     oidc_kiado: str | None = None
     oidc_kliens: str | None = None
     oidc_titok: str | None = None
+    # Üzemeltetés (15. modul, SPEC 004): naplóformátum (json élesben) és a metrikavégpont tokenje
+    naplo_formatum: str = "szoveg"
+    naplo_szint: str = "INFO"
+    metrika_token: str | None = None
 
     def ellenoriz(self) -> None:
         if self.env not in KORNYEZETEK:
@@ -51,14 +56,30 @@ class Beallitasok:
             raise KonfiguraciosHiba("élesben saját SECRET_KEY kell")
         if self.auth_mode == "oidc" and not (self.oidc_kiado and self.oidc_kliens and self.oidc_titok):
             raise KonfiguraciosHiba("AUTH_MODE=oidc mellett OIDC_KIADO, OIDC_KLIENS és OIDC_TITOK kötelező")
+        if self.naplo_formatum not in NAPLO_FORMATUMOK:
+            raise KonfiguraciosHiba(f"ismeretlen NAPLO_FORMATUM: {self.naplo_formatum!r}")
+        if self.metrika_token is not None and len(self.metrika_token) < 32:
+            raise KonfiguraciosHiba("a METRIKA_TOKEN legalább 32 karakter legyen")
+
+
+def sqlalchemy_cim(cim: str) -> str:
+    """A felügyelt adatbázisok `postgres://` vagy `postgresql://` címet adnak; az SQLAlchemy ebből a
+    psycopg2 meghajtót keresné, amely nincs telepítve. A meghajtót ezért kifejezetten megadjuk."""
+    for elotag in ("postgres://", "postgresql://"):
+        if cim.startswith(elotag):
+            return "postgresql+psycopg://" + cim.removeprefix(elotag)
+    return cim
 
 
 def betolt() -> Beallitasok:
+    env = os.environ.get("ENV", "fejlesztes")
     b = Beallitasok(
-        env=os.environ.get("ENV", "fejlesztes"),
+        env=env,
         auth_mode=os.environ.get("AUTH_MODE", "fejlesztoi"),
-        database_url=os.environ.get(
-            "DATABASE_URL", "postgresql+psycopg://rendezveny:fejlesztoi-jelszo@localhost:5432/rendezveny"
+        database_url=sqlalchemy_cim(
+            os.environ.get(
+                "DATABASE_URL", "postgresql+psycopg://rendezveny:fejlesztoi-jelszo@localhost:5432/rendezveny"
+            )
         ),
         secret_key=os.environ.get("SECRET_KEY", "fejlesztoi-titok-csak-helyben"),
         smtp_gazda=os.environ.get("SMTP_GAZDA") or None,
@@ -71,6 +92,10 @@ def betolt() -> Beallitasok:
         oidc_kiado=os.environ.get("OIDC_KIADO") or None,
         oidc_kliens=os.environ.get("OIDC_KLIENS") or None,
         oidc_titok=os.environ.get("OIDC_TITOK") or None,
+        # élesben alapértelmezésben JSON: a platform naplógyűjtője soronként egy eseményt vár
+        naplo_formatum=os.environ.get("NAPLO_FORMATUM", "json" if env == "eles" else "szoveg"),
+        naplo_szint=os.environ.get("NAPLO_SZINT", "INFO"),
+        metrika_token=os.environ.get("METRIKA_TOKEN") or None,
     )
     b.ellenoriz()
     return b

@@ -59,3 +59,10 @@ Projektleírás: @docs/mintaprojekt.md · Alapelvek: @docs/alapelvek.md
 - CI-t nem kapcsolunk ki és küszöböt nem csökkentünk a zöld kedvéért; bukó CI-nél a hibát javítjuk
 - Munkafolyamatban titok csak `secrets.*`-ből; a jogosultság (`permissions`) feladatonként a legszűkebb
 - Kiadást ember hoz létre (docs/kiadas.md); az ágens kiadási jegyzetet javasolhat, de nem címkéz és nem telepít
+
+## Üzemeltetés (15. modul, SPEC 004, ADR-0008, docs/uzemeltetes.md)
+- Élő: `/api/health` (adatbázis nélkül) · kész: `/api/ready` (adatbázis és séma) · metrikák: `/api/metrics` (csak METRIKA_TOKEN-nel)
+- Naplózás csak a `logging` modullal, `extra=` mezőkkel; élesben JSON, kérésazonosítóval. Útvonal mintát, nem konkrét értéket naplózz; személyes adatot soha (NFR-03)
+- Új riasztási szabályhoz teendő kell a docs/uzemeltetes.md-ben (a test_uzemeltetes.py ellenőrzi)
+- Nagyobb migráció előtt: `make visszaallitas-proba`
+- Az ágensnek nincs éles hozzáférése: éles adatbázison, titokkal, telepítéssel ember dolgozik. Naplót csak kiexportálva, átnézés után kapsz

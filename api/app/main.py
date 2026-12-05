@@ -6,10 +6,11 @@ from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
-from app import hibak
+from app import hibak, metrika, naplo
 from app.azonositas import fejlesztoi_router
 from app.config import beallitasok
 from app.korlat import NyilvanosKorlat
+from app.modulok import allapot
 from app.modulok.dokumentumok.routes import router as dokumentumok
 from app.modulok.igenyek.routes import router as igenyek
 from app.modulok.jogosultsag.routes import router as jogosultsag
@@ -21,6 +22,7 @@ from app.modulok.rendezvenyek.routes import router as rendezvenyek
 
 def letrehoz() -> FastAPI:
     b = beallitasok()  # érvénytelen vagy veszélyes beállításnál itt leáll (ADR-0003)
+    naplo.beallit(b.naplo_formatum, b.naplo_szint)
     from mcp.server.transport_security import TransportSecuritySettings
 
     from app.mcp_szerver import szerver as mcp
@@ -46,9 +48,14 @@ def letrehoz() -> FastAPI:
     )  # POST /mcp – nem része az OpenAPI-szerződésnek, az MCP a saját protokollja
     hibak.bekot(app)
 
+    # Élő-e a folyamat (liveness): adatbázis nélkül, hogy egy adatbázis-hiba ne indítsa újra a példányt
     @app.get("/api/health", include_in_schema=False)
     def health():
         return {"allapot": "rendben", "env": b.env}
+
+    # Kiszolgálhat-e (readiness): elérhető az adatbázis, és a séma a kód migrációs fején áll (SPEC 004)
+    app.include_router(allapot.router)
+    app.include_router(metrika.router(b.metrika_token))
 
     app.include_router(kozzetetel)
     app.include_router(jogosultsag)
@@ -81,6 +88,8 @@ def letrehoz() -> FastAPI:
             allow_credentials=False,
         )
     app.add_middleware(NyilvanosKorlat, perc=b.nyilvanos_korlat_perc)
+    # Legkívül: kérésazonosító, hozzáférési napló és kérésmetrikák – a korlát elutasítása (429) is látsszon
+    app.add_middleware(naplo.KeresNaplo)
     return app
 
 
