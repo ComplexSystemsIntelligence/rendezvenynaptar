@@ -79,7 +79,7 @@ def test_req003_hibas_idopont_modositaskor(sz, rendezveny):
 
 
 def test_k13_mindenki_mindent_szerkeszthet(sz, rendezveny):
-    """K-13 döntése (2026-12-05): az egységen belüli rendezvényt is bármely munkatárs szerkesztheti."""
+    """AC-210a (REQ-210), a K-13 döntése: az egységen belülit is bármely munkatárs szerkesztheti."""
     rid = rendezveny(lathatosag="egysegen_beluli")
     assert sz.kliens(sz.munkatars).patch(f"/api/rendezvenyek/{rid}", json={"cim": "X"}).status_code == 200
     assert sz.kliens(sz.gtk_szervezo).post(f"/api/rendezvenyek/{rid}/kozzetetel").status_code == 200
