@@ -31,3 +31,10 @@ egy része már „beküldött” vagy „visszaküldött” állapotban áll.
 
 ## MI-közreműködés
 A tervezetet Claude Code készítette a termékgazda válaszai alapján; jóváhagyta: dr. Abonyi János.
+
+## Kiegészítés (2026-12-05, K-13)
+
+A termékgazda döntése: „mindenki mindent szerkeszthet”. Bejelentkezve minden rendezvény látható és szerkeszthető,
+az egységen belüli is (REQ-210); a láthatóság csak a nyilvános felületekre (nyilvános API, iCal, widget, MCP) vonatkozik.
+Az egységtagság (szervező szerepkör) így a rendezvényekre nincs hatással; a kommunikációs és az egységgazdai
+szerepkör marad. Nyitott: K-14 (az „egyetemi” és az „egységen belüli” láthatóság megkülönböztetése).

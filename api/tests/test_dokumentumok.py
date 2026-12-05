@@ -107,11 +107,12 @@ def test_utvonal_manipulacio_a_fajlnevben_artalmatlan(sz, rendezveny, tar):
     assert fajl.parent == tar.gyoker and fajl.name.isalnum()
 
 
-def test_egysegen_belulihez_kivulrol_nem_fer_hozza(sz, rendezveny, tar):
+def test_k13_egysegen_belulihez_is_barki_hozzafer(sz, rendezveny, tar):
     rid = rendezveny(lathatosag="egysegen_beluli")
     did = _feltolt(sz.kliens(sz.egysegazda), rid).json()["id"]
-    assert sz.kliens(sz.munkatars).get(f"/api/dokumentumok/{did}").status_code == 404
-    assert _feltolt(sz.kliens(sz.munkatars), rid).status_code == 404
+    assert sz.kliens(sz.munkatars).get(f"/api/dokumentumok/{did}").status_code == 200
+    assert _feltolt(sz.kliens(sz.munkatars), rid).status_code == 201
+    assert sz.kliens(None).get(f"/api/dokumentumok/{did}").status_code == 401
 
 
 def test_lemondotthoz_nem_toltheto_fel(sz, rendezveny, tar):

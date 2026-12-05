@@ -26,6 +26,7 @@ témák és helyszínek (campusok) tetszőleges kombinációban.
 - REQ-206 [M] A nyilvános naptár, a nyilvános API, az iCal, a beágyazott naptár és az MCP-szerver szűrhető szervezeti egységre, témára és campusra; több érték esetén bármelyik egyezése elég.
 - REQ-207 [M] A rendszer bármely bejelentkezett munkatársnak lehetővé teszi háttérdokumentum feltöltését és törlését (PDF, Word, Excel, PowerPoint, kép; legfeljebb 20 MB); a dokumentumokat csak bejelentkezett munkatársak látják, a nyilvános felületen nem jelennek meg.
 - REQ-208 [M] Amikor egy munkatárs médiaigényt (fotó, videó, sajtóközlemény, közösségi média) rögzít, az azonnal a kommunikációs feladatlistára kerül, a rendezvény állapotától függetlenül (lemondott kivételével).
+- REQ-210 [M] A rendszer minden bejelentkezett munkatársnak megjeleníti és szerkeszthetővé teszi az összes rendezvényt, láthatóságtól függetlenül; a láthatóság csak a nyilvános felületekre vonatkozik (K-13 döntése).
 - REQ-209 [M] A rendszer a munkanapokat a Munka Törvénykönyve 102. § szerinti munkaszüneti napok és az évenkénti munkarend-rendelet áthelyezései szerint számolja (K-03b).
 
 ## 4. Elfogadási kritériumok
@@ -37,12 +38,14 @@ témák és helyszínek (campusok) tetszőleges kombinációban.
 - AC-207a (REQ-207) Adott egy feltöltött háttérdokumentum; amikor a nyilvános API-t vagy bejelentkezés nélkül a letöltési címet kérik; akkor a dokumentum nem érhető el.
 - AC-207b (REQ-207) Adott egy 20 MB-nál nagyobb vagy nem engedélyezett típusú fájl; amikor feltöltik; akkor a rendszer elutasítja és megnevezi az okot.
 - AC-208a (REQ-208) Adott egy piszkozat; amikor fotósigényt rögzítenek; akkor az igény megjelenik a kommunikációs feladatlistán.
+- AC-210a (REQ-210) Adott egy egységen belüli rendezvény; amikor egy másik egység szerepkör nélküli munkatársa módosítja és közzéteszi; akkor mindkettő sikerül, a nyilvános API-ban mégsem jelenik meg.
 - AC-209a (REQ-209) 2026. december 23. (szerda) után az első munkanap december 28. (hétfő), mert december 24–26. munkaszüneti nap.
 
 ## 5. Lezárt feltételezések
 - Veszprém külön campus, bár a honlap kategóriái között nem szerepelt — a termékgazda megerősítette (2026-12-05).
+- K-13 lezárva (2026-12-05, termékgazda): „Mindenki mindent szerkeszthet” — az egységen belüli rendezvényt is (REQ-210).
 
 ## 6. Nyitott kérdések
 - K-11 Mi legyen az emlékeztető (REQ-026) új tárgya, ha nincs jóváhagyás – például a 3 munkanapja befogadatlan médiaigény a kommunikációs munkatársaknak? — felelős: termékgazda
 - K-12 A 2027. évi munkarend-rendelet megjelenésekor az áthelyezett napokat fel kell venni (`api/app/munkanap.py`). — felelős: üzemeltetés
-- K-13 Szerkesztheti-e bárki az *egységen belüli* rendezvényeket, vagy csak az egység tagjai? (A mintamegoldás: csak akik látják, azaz az egység tagjai.) — felelős: termékgazda
+- K-14 A K-13 döntése után az „egyetemi” és az „egységen belüli” láthatóság ugyanúgy viselkedik (bejelentkezve látható, nyilvánosan nem). Megmaradjon-e a két érték, és ha igen, mi különböztesse meg őket (például egy későbbi egyetemi hírlevél)? — felelős: termékgazda
