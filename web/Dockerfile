@@ -1,7 +1,7 @@
 # A webes felület konténerképe (14. modul): a Vite-tel épített statikus fájlok egy nem root nginx-ben.
 # Az /api/ kéréseket az nginx továbbítja az API-nak, így a böngésző egyetlen eredetet lát (ADR-0003).
 
-FROM node:22-bookworm-slim AS epites
+FROM node:26-bookworm-slim AS epites
 RUN corepack enable
 WORKDIR /web
 COPY package.json pnpm-lock.yaml ./
