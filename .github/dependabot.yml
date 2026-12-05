@@ -1,5 +1,7 @@
 # Függőségfrissítések hetente, csoportosítva (14. modul). A frissítés pull requestként érkezik,
 # és ugyanazon a CI-kapun megy át, mint bármely más változás.
+# A futtatókörnyezetek (Python, Node.js) fő verzióját kézzel, egy helyen váltjuk (.python-version,
+# package.json, Dockerfile-ok építő és futtató lépcsője együtt) – ezeket a Dependabot nem javasolja.
 version: 2
 updates:
   - package-ecosystem: uv
@@ -18,6 +20,12 @@ updates:
   - package-ecosystem: docker
     directory: /api
     schedule: { interval: monthly }
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: docker
     directory: /web
     schedule: { interval: monthly }
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
