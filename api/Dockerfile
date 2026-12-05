@@ -12,7 +12,7 @@ COPY app ./app
 COPY alembic ./alembic
 COPY alembic.ini ./
 
-FROM python:3.12-slim-bookworm AS futtatas
+FROM python:3.15-slim-bookworm AS futtatas
 RUN useradd --create-home --uid 10001 naptar
 WORKDIR /app
 COPY --from=epites --chown=naptar:naptar /app /app
