@@ -14,7 +14,7 @@ def _szoveg(s: str) -> str:
     """RFC 5545 3.3.11: a \\, ; , és az újsor kiírása."""
     return (
         s.replace("\\", "\\\\")
-        .replace(";", "\;")
+        .replace(";", "\\;")
         .replace(",", "\\,")
         .replace("\r\n", "\\n")
         .replace("\n", "\\n")
