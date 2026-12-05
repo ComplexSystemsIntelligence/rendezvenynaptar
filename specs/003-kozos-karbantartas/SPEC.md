@@ -44,8 +44,9 @@ témák és helyszínek (campusok) tetszőleges kombinációban.
 ## 5. Lezárt feltételezések
 - Veszprém külön campus, bár a honlap kategóriái között nem szerepelt — a termékgazda megerősítette (2026-12-05).
 - K-13 lezárva (2026-12-05, termékgazda): „Mindenki mindent szerkeszthet” — az egységen belüli rendezvényt is (REQ-210).
+- K-14 lezárva (2026-12-05, termékgazda): az „egyetemi” és az „egységen belüli” láthatóság is marad.
 
 ## 6. Nyitott kérdések
 - K-11 Mi legyen az emlékeztető (REQ-026) új tárgya, ha nincs jóváhagyás – például a 3 munkanapja befogadatlan médiaigény a kommunikációs munkatársaknak? — felelős: termékgazda
 - K-12 A 2027. évi munkarend-rendelet megjelenésekor az áthelyezett napokat fel kell venni (`api/app/munkanap.py`). — felelős: üzemeltetés
-- K-14 A K-13 döntése után az „egyetemi” és az „egységen belüli” láthatóság ugyanúgy viselkedik (bejelentkezve látható, nyilvánosan nem). Megmaradjon-e a két érték, és ha igen, mi különböztesse meg őket (például egy későbbi egyetemi hírlevél)? — felelős: termékgazda
+- ~~K-14~~ lezárva (2026-12-05, termékgazda): mindkét láthatóság marad. Viselkedésük ma azonos (bejelentkezve látható, nyilvánosan nem); a különbség a szándékot jelöli, és egy későbbi funkció (például egyetemi hírlevél) építhet rá.
