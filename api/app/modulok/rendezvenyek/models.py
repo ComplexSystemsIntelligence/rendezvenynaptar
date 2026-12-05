@@ -52,6 +52,16 @@ class Rendezveny(Alap):
     felelosok: Mapped[list["Felelos"]] = relationship(
         cascade="all, delete-orphan", order_by="Felelos.id", lazy="selectin"
     )
+    igenyek = relationship(
+        "SzervezesiIgeny", cascade="all, delete-orphan", order_by="SzervezesiIgeny.id", lazy="selectin"
+    )
+    mediaigenyek = relationship(
+        "Mediaigeny",
+        back_populates="rendezveny",
+        cascade="all, delete-orphan",
+        order_by="Mediaigeny.id",
+        lazy="selectin",
+    )
     jovahagyo = relationship("Felhasznalo", foreign_keys=[jovahagyo_id], lazy="joined")
     letrehozo = relationship("Felhasznalo", foreign_keys=[letrehozo_id], lazy="joined")
 

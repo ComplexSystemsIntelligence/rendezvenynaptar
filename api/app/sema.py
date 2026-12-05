@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Annotated
 from zoneinfo import ZoneInfo
 
-from pydantic import AwareDatetime, ConfigDict, PlainSerializer
+from pydantic import AwareDatetime, ConfigDict, Field, PlainSerializer
 from pydantic import BaseModel as _Base
 
 BUDAPEST = ZoneInfo("Europe/Budapest")
@@ -21,3 +21,9 @@ KimenoIdopont = Annotated[datetime, PlainSerializer(budapesti, return_type=str, 
 
 class Sema(_Base):
     model_config = ConfigDict(from_attributes=True, extra="forbid")
+
+
+# Opcionális szöveg, amely üres értéknél kimarad a válaszból: a szerződés (openapi.yaml) ezeknél
+# a mezőknél `string` típust ír elő, nem `null`-t – ezt a szerződésteszt találta meg (17. lépés).
+def elhagyhato():
+    return Field(default=None, exclude_if=lambda v: v is None)

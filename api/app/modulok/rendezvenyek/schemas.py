@@ -5,8 +5,9 @@ from typing import Annotated, Self
 
 from pydantic import EmailStr, Field, model_validator
 
+from app.modulok.igenyek.schemas import Mediaigeny, SzervezesiIgeny
 from app.modulok.rendezvenyek.models import Allapot, Lathatosag
-from app.sema import Idopont, KimenoIdopont, Sema
+from app.sema import Idopont, KimenoIdopont, Sema, elhagyhato
 
 Cim = Annotated[str, Field(min_length=1, max_length=200)]
 
@@ -54,20 +55,20 @@ class RendezvenyModositas(_IdopontEllenorzes, Sema):
 class Rendezveny(Sema):
     id: int
     cim: str
-    leiras: str | None
+    leiras: str | None = elhagyhato()
     kezdes: KimenoIdopont
     befejezes: KimenoIdopont
     helyszin: str
     egyseg_id: int
     lathatosag: Lathatosag
     kiemelt: bool
-    megjegyzes: str | None
+    megjegyzes: str | None = elhagyhato()
     felelosok: list[FelelosSema]
     allapot: Allapot
     letrehozva: KimenoIdopont
     jovahagyta: str | None
     jovahagyva: KimenoIdopont | None
     visszakuldes_indoklasa: str | None
-    igenyek: list[dict]
-    mediaigenyek: list[dict]
+    igenyek: list[SzervezesiIgeny]
+    mediaigenyek: list[Mediaigeny]
     figyelmeztetesek: list[str]

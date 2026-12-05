@@ -19,13 +19,16 @@
 - [x] 12. Lemondás (REQ-027) — teszt: tests/test_lemondas.py
 
 ## Igények és közzététel
-- [ ] 13. Szervezési igények (REQ-010) — teszt: tests/test_igenyek.py
-- [ ] 14. Médiaigények és kommunikációs feladatlista (REQ-011, REQ-030, REQ-031) — teszt: tests/test_mediaigenyek.py
-- [ ] 15. Nyilvános lista személyes adat nélkül, szűrés egységre (REQ-040, REQ-041, REQ-043, NFR-03) — teszt: tests/test_nyilvanos.py
-- [ ] 16. Szerepkör-kiosztás (REQ-051) — teszt: tests/test_szerepkorok.py
+- [x] 13. Szervezési igények (REQ-010) — teszt: tests/test_igenyek.py
+- [x] 14. Médiaigények és kommunikációs feladatlista (REQ-011, REQ-030, REQ-031) — teszt: tests/test_mediaigenyek.py
+- [x] 15. Nyilvános lista személyes adat nélkül, szűrés egységre (REQ-040, REQ-041, REQ-043, NFR-03) — teszt: tests/test_nyilvanos.py
+- [x] 16. Szerepkör-kiosztás (REQ-051) — teszt: tests/test_szerepkorok.py
 
 ## Ellenőrzés
-- [ ] 17. Szerződésteszt az openapi.yaml ellen (ADR-0004) — teszt: tests/test_szerzodes.py
-- [ ] 18. Követelmény–teszt lefedettségi jelentés (szkript: REQ-azonosítók a tesztekben vs. SPEC) — teszt: tests/test_lefedettseg.py
+- [x] 17. Szerződésteszt az openapi.yaml ellen (ADR-0004) — teszt: tests/test_szerzodes.py
+- [x] 18. Követelmény–teszt lefedettségi jelentés (szkript: REQ-azonosítók a tesztekben vs. SPEC) — teszt: tests/test_lefedettseg.py
+
+Megjegyzés a 16. lépéshez: a szerződésből hiányzott a szerepkör visszavonása (REQ-051) – a szerződés 0.2.0
+változata pótolja (DELETE /api/egysegek/{egysegId}/szerepkorok/{szerepkorId}).
 
 (Az emlékeztető, REQ-026, a 10. modul háttérfeladataival készül; a REQ-028 a K-05 döntésére vár.)

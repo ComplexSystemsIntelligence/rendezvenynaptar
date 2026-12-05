@@ -62,8 +62,7 @@ def _ertesit(s: Session, r: Rendezveny, muvelet: Muvelet, regi: Allapot, ertesit
 
 
 def _van_mediaigeny(s: Session, r: Rendezveny) -> bool:
-    """A médiaigények a 14. lépésben készülnek; addig nincs kit értesíteni."""
-    return False
+    return bool(r.mediaigenyek)
 
 
 def naplo(s: Session, f: Felhasznalo, rendezveny_id: int) -> list[NaploBejegyzes]:

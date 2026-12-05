@@ -25,7 +25,7 @@ def rendezveny_ki(s: Session, r: Rendezveny) -> RendezvenyKi:
         jovahagyta=r.jovahagyo.nev if r.jovahagyo else None,
         jovahagyva=r.jovahagyva,
         visszakuldes_indoklasa=r.visszakuldes_indoklasa,
-        igenyek=[],
-        mediaigenyek=[],
+        igenyek=r.igenyek,
+        mediaigenyek=r.mediaigenyek,
         figyelmeztetesek=service.figyelmeztetesek(s, r),
     )
