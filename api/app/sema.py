@@ -1,0 +1,23 @@
+"""Közös sématípusok: időpontok Europe/Budapest zónában (REQ-004)."""
+
+from datetime import datetime
+from typing import Annotated
+from zoneinfo import ZoneInfo
+
+from pydantic import AwareDatetime, ConfigDict, PlainSerializer
+from pydantic import BaseModel as _Base
+
+BUDAPEST = ZoneInfo("Europe/Budapest")
+
+
+def budapesti(dt: datetime) -> str:
+    return dt.astimezone(BUDAPEST).isoformat()
+
+
+# Bemenet: csak időzónás időpont fogadható el; kimenet: Europe/Budapest eltolással.
+Idopont = Annotated[AwareDatetime, PlainSerializer(budapesti, return_type=str)]
+KimenoIdopont = Annotated[datetime, PlainSerializer(budapesti, return_type=str)]
+
+
+class Sema(_Base):
+    model_config = ConfigDict(from_attributes=True, extra="forbid")
