@@ -141,7 +141,7 @@ def fut(egyszer: bool = False, varakozas: float = 10.0) -> None:
     db.motor()
     while True:
         with Session(db.motor()) as s:
-            if b.emlekezteto_munkanap is not None:  # K-03 eldöntéséig kikapcsolva
+            if b.emlekezteto_munkanap:  # K-03: 3 munkanap; 0 kikapcsolja
                 emlekeztet(s, KimenoSorErtesito(s), b.emlekezteto_munkanap)
             kuld_fuggoket(s, kuldo)
             s.commit()

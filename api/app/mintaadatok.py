@@ -32,7 +32,9 @@ def betolt(s: Session) -> None:
     inf = Egyseg(nev="Informatikai Intézet", kar="Műszaki Informatikai Kar")
     gtk = Egyseg(nev="Gazdaságtudományi Kar Dékáni Hivatal", kar="Gazdaságtudományi Kar")
     komm = Egyseg(nev="Kommunikációs Iroda", kar=None)
-    s.add_all([inf, gtk, komm])
+    # Fejlesztői mintaadat – a végleges típuslistát a K-10 dönti el (kommunikációs iroda)
+    tipusok = [RendezvenyTipus(nev=n) for n in ("Előadás", "Konferencia", "Nyílt nap", "Kulturális program")]
+    s.add_all([inf, gtk, komm, *tipusok])
     s.flush()
 
     def felhasznalo(nev, email, *szerepek):

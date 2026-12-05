@@ -24,6 +24,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/events.ics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Előfizethető naptár iCalendar-formátumban (SPEC 002, REQ-101…103) */
+        get: operations["nyilvanosNaptarIcal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/tipusok": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A rendezvénytípusok listája (REQ-006; a lista tartalma K-10) */
+        get: operations["rendezvenyTipusok"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/bejelentkezes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Átirányítás az egyetemi bejelentkezésre (REQ-050, OIDC + PKCE) */
+        get: operations["bejelentkezes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/visszahivas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Az azonosítási szolgáltató visszahívása; munkamenetet ad (REQ-050) */
+        get: operations["visszahivas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/kijelentkezes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A munkamenet törlése */
+        post: operations["kijelentkezes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me": {
         parameters: {
             query?: never;
@@ -346,6 +431,10 @@ export interface components {
             /** @description az egység kara (REQ-005) */
             kar?: string | null;
         };
+        RendezvenyTipus: {
+            id: number;
+            nev: string;
+        };
         Szerepkor: {
             id: number;
             egyseg_id: number;
@@ -377,6 +466,8 @@ export interface components {
             befejezes: string;
             helyszin: string;
             egyseg_id: number;
+            /** @description rendezvénytípus (REQ-006) */
+            tipus_id: number;
             lathatosag: components["schemas"]["Lathatosag"];
             /** @default false */
             kiemelt: boolean;
@@ -392,6 +483,7 @@ export interface components {
             /** Format: date-time */
             befejezes?: string;
             helyszin?: string;
+            tipus_id?: number;
             lathatosag?: components["schemas"]["Lathatosag"];
             kiemelt?: boolean;
             megjegyzes?: string;
@@ -423,6 +515,7 @@ export interface components {
             befejezes: string;
             helyszin: string;
             egyseg: components["schemas"]["Egyseg"];
+            tipus: components["schemas"]["RendezvenyTipus"] | null;
             /** @description lemondott rendezvény (REQ-027) */
             elmarad: boolean;
         };
@@ -522,6 +615,16 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problema"];
             };
         };
+        /** @description a nyilvános API sebességkorlátja (NFR-04); a Retry-After fejléc mondja meg, mikor lehet újra */
+        TulSokKeres: {
+            headers: {
+                "Retry-After"?: number;
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problema"];
+            };
+        };
         /** @description hiányzó vagy érvénytelen adat; a hibás mezők a `hibak` tömbben (REQ-002, REQ-003) */
         ErvenytelenAdat: {
             headers: {
@@ -535,6 +638,8 @@ export interface components {
     parameters: {
         RendezvenyId: number;
         EgysegId: number;
+        /** @description rendezvénytípus szerinti szűrés (REQ-043) */
+        Tipus: number;
         /** @description a kezdés legkorábbi időpontja (alapértelmezés: most) */
         Tol: string;
         /** @description a kezdés legkésőbbi időpontja (alapértelmezés: tol + 92 nap) */
@@ -555,6 +660,8 @@ export interface operations {
                 ig?: components["parameters"]["Ig"];
                 /** @description szervezeti egység szerinti szűrés (REQ-043) */
                 egyseg?: number;
+                /** @description rendezvénytípus szerinti szűrés (REQ-043) */
+                tipus?: components["parameters"]["Tipus"];
             };
             header?: never;
             path?: never;
@@ -570,6 +677,111 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["NyilvanosRendezveny"][];
                 };
+            };
+            429: components["responses"]["TulSokKeres"];
+        };
+    };
+    nyilvanosNaptarIcal: {
+        parameters: {
+            query?: {
+                egyseg?: number;
+                /** @description rendezvénytípus szerinti szűrés (REQ-043) */
+                tipus?: components["parameters"]["Tipus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description iCalendar (RFC 5545), a nyilvános lista adataival */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar": string;
+                };
+            };
+            429: components["responses"]["TulSokKeres"];
+        };
+    };
+    rendezvenyTipusok: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description típusok név szerint */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RendezvenyTipus"][];
+                };
+            };
+            429: components["responses"]["TulSokKeres"];
+        };
+    };
+    bejelentkezes: {
+        parameters: {
+            query?: {
+                /** @description helyi útvonal, ahová a bejelentkezés után visszatér */
+                vissza?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description átirányítás az azonosítási szolgáltatóhoz */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    visszahivas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description sikeres bejelentkezés; rn_session süti, átirányítás */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["NincsBejelentkezve"];
+        };
+    };
+    kijelentkezes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description kijelentkezve */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

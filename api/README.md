@@ -41,11 +41,14 @@ scripts/lefedettseg.py   követelmény–teszt táblázat
 ## Integrációk (10. modul)
 
 - **Háttérfolyamat:** `make munkas` – a kimenő értesítések küldése (ADR-0005) és a REQ-026 emlékeztető
-  (`EMLEKEZTETO_MUNKANAP`, a K-03 döntéséig kikapcsolva). Helyben a levelek a Mailpitben: http://localhost:8025.
-- **iCal:** `GET /api/public/events.ics?egyseg=…` (RFC 5545).
+  (`EMLEKEZTETO_MUNKANAP`, K-03: 3 munkanap; 0 kikapcsolja). Helyben a levelek a Mailpitben: http://localhost:8025.
+- **iCal:** `GET /api/public/events.ics?egyseg=…&tipus=…` (RFC 5545); típuslista: `GET /api/public/tipusok`.
+- **Beágyazás (K-08):** bárhonnan (`CORS_EREDETEK=*`, csak GET, süti nélkül); `<rn-naptar egyseg="…" tipus="…">`.
 - **Sebességkorlát:** a nyilvános API kliensenként percenként `NYILVANOS_KORLAT_PERC` kérést enged (429 + Retry-After).
 - **Egyetemi bejelentkezés:** `AUTH_MODE=oidc` és `OIDC_KIADO`, `OIDC_KLIENS`, `OIDC_TITOK`; útvonalak: `/api/auth/…`.
-- **MCP-szerver:** `app/mcp_szerver.py` – két csak olvasó eszköz; a Claude Code a tároló `.mcp.json` fájljából indítja.
+- **MCP-szerver:** `app/mcp_szerver.py` – három csak olvasó eszköz (keresés egységre és típusra, részletek, típuslista);
+  helyben a Claude Code a `.mcp.json`-ból indítja, távolról (K-09) a `POST /mcp` végponton érhető el
+  (Streamable HTTP, hitelesítés nélkül, sebességkorláttal): `claude mcp add --transport http rendezvenynaptar https://…/mcp`.
 
 ## Ellenőrzés
 

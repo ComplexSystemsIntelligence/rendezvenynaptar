@@ -26,6 +26,14 @@ describe("nyilvános naptár", () => {
     expect(screen.getByRole("heading", { name: /Pénzügyi kerekasztal/ })).toBeInTheDocument();
   });
 
+  it("REQ-043: szűrés rendezvénytípusra (K-08 döntése)", async () => {
+    megjelenit("/");
+    await screen.findByRole("heading", { name: "Nyílt labornap" });
+    await userEvent.selectOptions(screen.getByLabelText("Rendezvénytípus"), "Előadás");
+    expect(screen.queryByRole("heading", { name: "Nyílt labornap" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Pénzügyi kerekasztal/ })).toBeInTheDocument();
+  });
+
   it("REQ-043: havi nézet táblázatként, a napok celláiban a rendezvényekkel", async () => {
     megjelenit("/?nezet=havi");
     // a teszt a 2027. májusi adatokra lapoz

@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.hibak import Problema
 from app.modulok.jogosultsag.models import Egyseg, Felhasznalo, Szerep
 from app.modulok.jogosultsag.service import megkovetel
-from app.modulok.rendezvenyek.models import Allapot, Felelos, Lathatosag, Rendezveny
+from app.modulok.rendezvenyek.models import Allapot, Felelos, Lathatosag, Rendezveny, RendezvenyTipus
 from app.modulok.rendezvenyek.schemas import RendezvenyAdatok, RendezvenyModositas
 from app.sema import BUDAPEST
 
@@ -27,9 +27,17 @@ def _egyseg(s: Session, egyseg_id: int) -> Egyseg:
     return e
 
 
+def _tipus(s: Session, tipus_id: int) -> None:
+    if s.get(RendezvenyTipus, tipus_id) is None:
+        raise Problema(
+            422, "Ismeretlen rendezvénytípus.", [{"mezo": "tipus_id", "uzenet": "nincs ilyen típus"}]
+        )
+
+
 def letrehoz(s: Session, f: Felhasznalo, adatok: RendezvenyAdatok) -> Rendezveny:
-    """REQ-001…003: piszkozat létrehozása; csak az egység szervezője teheti (NFR-04)."""
+    """REQ-001…003, REQ-006: piszkozat létrehozása; csak az egység szervezője teheti (NFR-04)."""
     _egyseg(s, adatok.egyseg_id)
+    _tipus(s, adatok.tipus_id)
     megkovetel(f, adatok.egyseg_id, Szerep.szervezo)
     mezok = adatok.model_dump(exclude={"felelosok"})
     r = Rendezveny(**mezok, allapot=Allapot.piszkozat, letrehozo_id=f.id)
@@ -103,6 +111,8 @@ def modosit(s: Session, f: Felhasznalo, rendezveny_id: int, adatok: RendezvenyMo
             "Érvénytelen időpontok.",
             [{"mezo": "befejezes", "uzenet": "a befejezésnek később kell lennie a kezdésnél"}],
         )
+    if valtozas.get("tipus_id") is not None:
+        _tipus(s, valtozas["tipus_id"])
     felelosok = valtozas.pop("felelosok", None)
     for mezo, ertek in valtozas.items():
         setattr(r, mezo, ertek)

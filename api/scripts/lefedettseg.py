@@ -14,13 +14,12 @@ API = Path(__file__).parents[1]
 SPECEK = sorted((API.parent / "specs").glob("*/SPEC.md"))
 
 # Tudatos, indokolt kivételek – a PR-ban is ezek szerepelnek
-KIVETELEK = {
-}
+KIVETELEK = {}
 RESZLEGES = {
     "REQ-028": "a K-05 döntésére vár; addig a jóváhagyott rendezvény csak megjegyzésben módosítható",
     "REQ-050": "OIDC-folyamat helyettesített szolgáltatóval tesztelve; valódi SSO-val: kézi ellenőrzés",
-        "REQ-021": "kimenő sorig tesztelve; az SMTP-küldés kézzel, a Compose Mailpit-szolgáltatásával",
-    }
+    "REQ-021": "kimenő sorig tesztelve; az SMTP-küldés kézzel, a Compose Mailpit-szolgáltatásával",
+}
 
 
 def _spec_szoveg() -> str:

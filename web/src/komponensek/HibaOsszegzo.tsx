@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 
 const MEZONEVEK: Record<string, string> = {
-  cim: "Cím", kezdes: "Kezdés", befejezes: "Befejezés", helyszin: "Helyszín", egyseg_id: "Szervező egység",
+  cim: "Cím", kezdes: "Kezdés", befejezes: "Befejezés", helyszin: "Helyszín", egyseg_id: "Szervező egység", tipus_id: "Rendezvénytípus",
   lathatosag: "Láthatóság", felelosok: "Felelősök", leiras: "Leírás", megjegyzes: "Megjegyzés", indoklas: "Indoklás",
 };
 

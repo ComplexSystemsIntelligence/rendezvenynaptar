@@ -16,6 +16,7 @@ def rendezveny_ki(s: Session, r: Rendezveny) -> RendezvenyKi:
         befejezes=r.befejezes,
         helyszin=r.helyszin,
         egyseg_id=r.egyseg_id,
+        tipus_id=r.tipus_id,
         lathatosag=r.lathatosag,
         kiemelt=r.kiemelt,
         megjegyzes=r.megjegyzes,
