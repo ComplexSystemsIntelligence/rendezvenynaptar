@@ -44,9 +44,6 @@ class Felhasznalo(Alap):
             for sz in self.szerepkorok
         )
 
-    def egysegei(self) -> set[int]:
-        return {sz.egyseg_id for sz in self.szerepkorok}
-
 
 class Szerepkor(Alap):
     """Felhasználó × szervezeti egység × szerep (REQ-051)."""

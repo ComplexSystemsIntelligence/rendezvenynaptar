@@ -2,6 +2,8 @@
 
 from datetime import UTC, datetime
 
+import pytest
+
 from app.modulok.kozzetetel.ical import _hajtogat, _szoveg
 
 
@@ -48,6 +50,7 @@ def test_req101_szures_egysegre(sz, rendezveny):
     assert "BEGIN:VEVENT" not in _ics(sz, egyseg=sz.gtk.id)
 
 
+@pytest.mark.db_nelkul
 def test_rfc5545_kiiras_es_sortores():
     assert _szoveg("Kávé, tea; és\\más\nsor") == r"Kávé\, tea\; és\\más\nsor"
     sor = "SUMMARY:" + "Árvíztűrő tükörfúrógép " * 6
@@ -69,3 +72,14 @@ def test_req206_szures_temara_es_campusra(sz, rendezveny, monkeypatch):
     assert "BEGIN:VEVENT" not in _ics(sz, tema=sz.tema["Sport"].id)
     assert "BEGIN:VEVENT" in _ics(sz, tema=[sz.tema["Sport"].id, sz.tema["Tudomány"].id])
     assert "BEGIN:VEVENT" not in _ics(sz, campus=sz.campus["Ajka"].id)
+
+
+@pytest.mark.db_nelkul
+def test_rfc5545_mutacios_teszt_tuleloi():
+    """A mutációs tesztelés túlélőire írt esetek (12. modul)."""
+    assert _szoveg("a\r\nb") == "a\\nb", "a CRLF egyetlen sortörés, nem kettő"
+    assert _szoveg("a\rb") == "a\\nb"
+    sor = "X" * 75
+    assert _hajtogat(sor) == sor, "a pontosan 75 oktettes sort nem hajtogatjuk"
+    assert _hajtogat(sor + "Y") == sor + "\r\n Y"
+    assert _hajtogat(sor + "Z" * 74).count("\r\n") == 1, "a folytatósor is kitöltheti a 75 oktettet"

@@ -18,6 +18,7 @@ def _szoveg(s: str) -> str:
         .replace(",", "\\,")
         .replace("\r\n", "\\n")
         .replace("\n", "\\n")
+        .replace("\r", "\\n")  # magányos CR is sortörés lenne (Hypothesis találta, 12. modul)
     )
 
 

@@ -28,7 +28,7 @@ def alembic_config() -> Config:
     return c
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def sema():
     command.downgrade(alembic_config(), "base")
     command.upgrade(alembic_config(), "head")
@@ -36,7 +36,13 @@ def sema():
 
 
 @pytest.fixture(autouse=True)
-def ures_tablak():
+def ures_tablak(request):
+    """Tesztenként üres táblák. A `db_nelkul` jelölésű tesztek adatbázis nélkül futnak (egységtesztek,
+    tulajdonságalapú tesztek, mutációs tesztelés: `pytest -m db_nelkul`)."""
+    if request.node.get_closest_marker("db_nelkul"):
+        yield
+        return
+    request.getfixturevalue("sema")
     # A témák és campusok törzsadatai a 0006-os migrációból jönnek (REQ-206), ezeket nem ürítjük.
     tablak = ", ".join(t.name for t in Alap.metadata.sorted_tables if t.name not in TORZSADAT)
     with db.motor().begin() as k:

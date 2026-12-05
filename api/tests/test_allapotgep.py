@@ -15,6 +15,7 @@ ELVART = {
 }
 
 
+@pytest.mark.db_nelkul
 @pytest.mark.parametrize("allapot", list(A))
 @pytest.mark.parametrize("muvelet", list(Muvelet))
 def test_minden_allapot_es_muvelet(allapot, muvelet):
@@ -25,6 +26,13 @@ def test_minden_allapot_es_muvelet(allapot, muvelet):
             kovetkezo(allapot, muvelet)
 
 
+@pytest.mark.db_nelkul
+def test_tiltott_atmenet_uzenete_megnevezi_a_muveletet_es_az_allapotot():
+    with pytest.raises(TiltottAtmenet, match="„visszavonas” nem megengedett „piszkozat” állapotban"):
+        kovetkezo(A.piszkozat, Muvelet.visszavonas)
+
+
+@pytest.mark.db_nelkul
 def test_a_tablazat_pontosan_az_elvart():
     assert ATMENETEK == ELVART
 

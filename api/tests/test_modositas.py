@@ -84,3 +84,12 @@ def test_k13_mindenki_mindent_szerkeszthet(sz, rendezveny):
     assert sz.kliens(sz.munkatars).patch(f"/api/rendezvenyek/{rid}", json={"cim": "X"}).status_code == 200
     assert sz.kliens(sz.gtk_szervezo).post(f"/api/rendezvenyek/{rid}/kozzetetel").status_code == 200
     assert sz.kliens(None).get("/api/public/events", params={"tol": "2027-05-01T00:00:00+02:00"}).json() == []
+
+
+def test_req202_tema_valtozasa_naplozott_azonos_tema_nem(sz, rendezveny):
+    """A kódlefedettség mutatta meg, hogy a témaváltozás naplózása teszteletlen volt."""
+    rid = rendezveny()
+    k = sz.kliens(sz.munkatars)
+    k.patch(f"/api/rendezvenyek/{rid}", json={"tema_idk": [4]})
+    k.patch(f"/api/rendezvenyek/{rid}", json={"tema_idk": [sz.tema["Sport"].id, 4]})
+    assert [n["mezok"] for n in k.get(f"/api/rendezvenyek/{rid}/naplo").json()] == [["tema_idk"]]

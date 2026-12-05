@@ -1,5 +1,5 @@
 # Gyakori parancsok. A backend parancsai az api/ mappában futnak (uv).
-.PHONY: munkas mcp db api-telepites api migracio mintaadatok test-api lint-api lefedettseg web-telepites web test-web lint-web ellenorzes
+.PHONY: e2e kodlefedettseg mutacio gyors munkas mcp db api-telepites api migracio mintaadatok test-api lint-api lefedettseg web-telepites web test-web lint-web ellenorzes
 
 db:            ## helyi PostgreSQL és levélfogó (Docker Compose)
 	docker compose up -d db mail
@@ -28,6 +28,18 @@ test-api:      ## tesztek a rendezveny_teszt adatbázison
 lint-api:      ## stílus és statikus ellenőrzés
 	cd api && uv run ruff check . && uv run ruff format --check .
 
+kodlefedettseg: ## ág-lefedettség a teljes backend-tesztkészlettel (küszöb: pyproject.toml)
+	cd api && uv run pytest --cov
+
+mutacio:       ## mutációs tesztelés a szabálysűrű modulokra (mutmut; eredmény: uv run mutmut results)
+	cd api && rm -rf mutants && uv run mutmut run
+
+gyors:         ## adatbázis nélküli tesztek és lint – ezt futtatja a Stop-hook is
+	cd api && uv run ruff check . && uv run pytest -q -m db_nelkul
+
+e2e:           ## végponttól végpontig (Playwright): API + felület + rendezveny_e2e adatbázis
+	cd web && pnpm e2e
+
 lefedettseg:   ## követelmény–teszt táblázat (a PR leírásába)
 	cd api && uv run python scripts/lefedettseg.py --markdown
 
@@ -43,4 +55,4 @@ test-web:      ## felületi tesztek (Vitest, MSW, axe-core)
 lint-web:      ## típusellenőrzés és oxlint
 	cd web && pnpm tipusok && pnpm lint
 
-ellenorzes: lint-api test-api lint-web test-web ## a PR előtt
+ellenorzes: lint-api kodlefedettseg lint-web test-web ## a PR előtt (az e2e és a mutacio külön, lassabb)
