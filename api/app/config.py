@@ -26,12 +26,12 @@ class Beallitasok:
     smtp_gazda: str | None = None
     smtp_port: int = 25
     smtp_felado: str = "rendezvenynaptar@uni-pannon.hu"
-    # REQ-026: hány munkanap után menjen emlékeztető – a K-03 döntéséig nincs alapérték, a funkció kikapcsolt
-    emlekezteto_munkanap: int | None = None
+    # REQ-026: hány munkanap után menjen emlékeztető (K-03 eldöntve: 3); 0 = kikapcsolva
+    emlekezteto_munkanap: int | None = 3
     # Nyilvános API sebességkorlátja (NFR-04): kérés / perc / kliens – technikai alapérték (PLAN 002)
     nyilvanos_korlat_perc: int = 120
-    # Beágyazás (widget) engedélyezett eredetei, vesszővel; üres: nincs CORS
-    cors_eredetek: tuple[str, ...] = ()
+    # Beágyazás (widget): K-08 szerint bárhonnan (*); vesszővel felsorolt eredetekre szűkíthető
+    cors_eredetek: tuple[str, ...] = ("*",)
     # OpenID Connect (ADR-0003)
     oidc_kiado: str | None = None
     oidc_kliens: str | None = None
@@ -61,9 +61,9 @@ def betolt() -> Beallitasok:
         smtp_gazda=os.environ.get("SMTP_GAZDA") or None,
         smtp_port=int(os.environ.get("SMTP_PORT", "25")),
         smtp_felado=os.environ.get("SMTP_FELADO", "rendezvenynaptar@uni-pannon.hu"),
-        emlekezteto_munkanap=int(v) if (v := os.environ.get("EMLEKEZTETO_MUNKANAP")) else None,
+        emlekezteto_munkanap=(int(v) or None) if (v := os.environ.get("EMLEKEZTETO_MUNKANAP", "3")) else None,
         nyilvanos_korlat_perc=int(os.environ.get("NYILVANOS_KORLAT_PERC", "120")),
-        cors_eredetek=tuple(e.strip() for e in os.environ.get("CORS_EREDETEK", "").split(",") if e.strip()),
+        cors_eredetek=tuple(e.strip() for e in os.environ.get("CORS_EREDETEK", "*").split(",") if e.strip()),
         oidc_kiado=os.environ.get("OIDC_KIADO") or None,
         oidc_kliens=os.environ.get("OIDC_KLIENS") or None,
         oidc_titok=os.environ.get("OIDC_TITOK") or None,

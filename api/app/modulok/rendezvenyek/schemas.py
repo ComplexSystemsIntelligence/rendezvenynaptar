@@ -34,6 +34,7 @@ class RendezvenyAdatok(_IdopontEllenorzes, Sema):
     befejezes: Idopont
     helyszin: Cim
     egyseg_id: int
+    tipus_id: int  # REQ-006
     lathatosag: Lathatosag
     kiemelt: bool = False
     megjegyzes: Annotated[str, Field(max_length=2000)] | None = None
@@ -46,6 +47,7 @@ class RendezvenyModositas(_IdopontEllenorzes, Sema):
     kezdes: Idopont | None = None
     befejezes: Idopont | None = None
     helyszin: Cim | None = None
+    tipus_id: int | None = None
     lathatosag: Lathatosag | None = None
     kiemelt: bool | None = None
     megjegyzes: Annotated[str, Field(max_length=2000)] | None = None
@@ -60,6 +62,7 @@ class Rendezveny(Sema):
     befejezes: KimenoIdopont
     helyszin: str
     egyseg_id: int
+    tipus_id: int | None
     lathatosag: Lathatosag
     kiemelt: bool
     megjegyzes: str | None = elhagyhato()

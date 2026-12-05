@@ -1,6 +1,6 @@
 # SPEC 001: Rendezvények rögzítése, jóváhagyása és közzététele
 
-Állapot: **mintamegoldás – tervezet (J1-re vár)** · Jóváhagyta: –
+Állapot: **mintamegoldás – tervezet (J1-re vár)** · Módosítva: 2026-12-05 (K-03 döntés, REQ-006, REQ-043 típusszűrés) · Jóváhagyta: –
 Kockázati osztály: **R2** (szerepkörök és jogosultságok, személyes adat) · Kapcsolódó jegy: –
 
 > Ez a fájl a tankönyv 6. gyakorlatának mintamegoldása. A számok és határidők egy része
@@ -64,6 +64,7 @@ bármely állapotból → lemondott.
 - REQ-002 [M] Ha a szervező kötelező adat nélkül próbálja menteni a rendezvényt, akkor a rendszer nem menti, és megnevezi a hiányzó mezőket.
 - REQ-003 [M] Ha a befejezés időpontja nem későbbi a kezdésnél, akkor a rendszer nem menti a rendezvényt, és jelzi a hibát.
 - REQ-004 [M] A rendszer az időpontokat egyértelmű időzónával tárolja, és Europe/Budapest zónában jeleníti meg.
+- REQ-006 [M] A rendszer minden rendezvényhez rögzíti a rendezvény típusát egy karbantartott típuslistából. (A lista: K-10)
 - REQ-005 [S] Amikor a szervező menti a rendezvényt, és ugyanazon a napon ugyanannak a karnak van másik jóváhagyott, „kiemelt” jelölésű rendezvénye, a rendszer figyelmeztet, de a mentést nem akadályozza meg.
 
 ### Igények
@@ -77,7 +78,7 @@ bármely állapotból → lemondott.
 - REQ-023 [M] Amikor a jóváhagyó jóváhagyja a rendezvényt, a rendszer „jóváhagyott” állapotba teszi, és rögzíti a jóváhagyó azonosítóját és az időpontot.
 - REQ-024 [M] Ha a jóváhagyó visszaküldi a rendezvényt, akkor a rendszer kötelezően bekéri az indoklást, „visszaküldött” állapotba teszi a rendezvényt, és értesíti a szervezőt.
 - REQ-025 [M] A rendszer csak a rendezvény szervező egységéhez rendelt jóváhagyónak engedi a jóváhagyást és a visszaküldést.
-- REQ-026 [S] Ha egy beküldött rendezvényről N munkanapon belül nem születik döntés, akkor a rendszer emlékeztetőt küld a jóváhagyóknak és az egységgazdának. (N: K-03)
+- REQ-026 [S] Ha egy beküldött rendezvényről 3 munkanapon belül nem születik döntés, akkor a rendszer emlékeztetőt küld a jóváhagyóknak és az egységgazdának. (K-03 eldöntve: 3 munkanap)
 - REQ-027 [M] Amikor a szervező vagy a jóváhagyó lemond egy rendezvényt, a rendszer „lemondott” állapotba teszi, megjelöli a nyilvános felületen, és értesíti a médiaigények kezelőit.
 - REQ-028 [S] Amikor egy jóváhagyott rendezvény időpontja vagy helyszíne megváltozik, a rendszer a változást a K-05 döntés szerint kezeli. (K-05)
 
@@ -89,7 +90,7 @@ bármely állapotból → lemondott.
 - REQ-040 [M] Amikor egy nyilvános láthatóságú rendezvény „jóváhagyott” állapotba kerül, a rendszer megjeleníti a nyilvános naptárban.
 - REQ-041 [M] Amikor egy nyilvános láthatóságú rendezvény „jóváhagyott” állapotba kerül, a rendszer elérhetővé teszi a nyilvános API-ban.
 - REQ-042 [M] A rendszer az egyetemi belső rendezvényeket csak bejelentkezett munkatársaknak, az egységen belülieket csak az egység tagjainak jeleníti meg.
-- REQ-043 [M] A rendszer a nyilvános naptárban lista- és havi nézetet kínál, szervezeti egység szerinti szűréssel.
+- REQ-043 [M] A rendszer a nyilvános naptárban lista- és havi nézetet kínál, szervezeti egység és rendezvénytípus szerinti szűréssel.
 
 ### Jogosultság
 - REQ-050 [M] A rendszer a felhasználókat az egyetemi egyszeri bejelentkezéssel (OpenID Connect) azonosítja.
@@ -135,10 +136,11 @@ e-mail-küldés (SMTP vagy szolgáltatás); nyilvános REST API a honlapnak és 
 
 - K-01 Mi a bevezetés mérhető célja, és ki méri? — felelős: termékgazda
 - K-02 Elfogadható-e az NFR-01 küszöbe, és mekkora a várható rendezvényszám? — felelős: termékgazda, üzemeltetés
-- K-03 Hány munkanap után menjen emlékeztető (REQ-026)? — felelős: a jóváhagyók képviselője
+- ~~K-03 Hány munkanap után menjen emlékeztető (REQ-026)?~~ **Eldöntve (2026-12-05, dr. Abonyi János): 3 munkanap.** Nyitva marad: K-03b Számítanak-e az ünnepnapok munkanapnak? — felelős: a jóváhagyók képviselője
 - K-04 Mely rendezvények számítanak „kiemeltnek” (REQ-005), és ki jelöli? — felelős: kommunikációs iroda
 - K-05 Jóváhagyás utáni időpont- vagy helyszínmódosításnál kell-e újra jóváhagyni (REQ-028)? — felelős: kommunikációs iroda
 - K-06 Kell-e a jóváhagyott rendezvényeket hírlevélbe küldeni? Ha igen, külön specifikáció. — felelős: kommunikációs iroda
+- K-10 Mely rendezvénytípusok legyenek a listában (például előadás, konferencia, nyílt nap), és ki tartja karban? — felelős: kommunikációs iroda
 - K-07 Mennyi ideig őrizzük meg a lemondott és a lezajlott rendezvények adatait? — felelős: adatvédelmi tisztviselő
 
 ## 10. Végponttól végpontig ellenőrzés

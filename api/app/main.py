@@ -1,5 +1,7 @@
 """Az alkalmazás összeállítása. Indítás: `uv run uvicorn app.main:app --reload`."""
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
@@ -18,7 +20,29 @@ from app.modulok.rendezvenyek.routes import router as rendezvenyek
 
 def letrehoz() -> FastAPI:
     b = beallitasok()  # érvénytelen vagy veszélyes beállításnál itt leáll (ADR-0003)
-    app = FastAPI(title="Rendezvénynaptár API", version="0.1.0")
+    from mcp.server.transport_security import TransportSecuritySettings
+
+    from app.mcp_szerver import szerver as mcp
+
+    # Távoli MCP-végpont (K-09, REQ-120…122): állapotmentes Streamable HTTP, csak nyilvános adat.
+    # A DNS-rebinding elleni védelem helyi szervereknek szól; ez nyilvános, hitelesítés nélküli olvasás.
+    mcp_app = mcp.streamable_http_app(
+        stateless_http=True,
+        json_response=True,
+        transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
+    )
+
+    kezelo = mcp.session_manager  # ehhez az alkalmazáspéldányhoz tartozó munkamenet-kezelő
+
+    @asynccontextmanager
+    async def eletciklus(_):
+        async with kezelo.run():
+            yield
+
+    app = FastAPI(title="Rendezvénynaptár API", version="0.4.0", lifespan=eletciklus)
+    app.router.routes.extend(
+        mcp_app.routes
+    )  # POST /mcp – nem része az OpenAPI-szerződésnek, az MCP a saját protokollja
     hibak.bekot(app)
 
     @app.get("/api/health", include_in_schema=False)
@@ -47,7 +71,7 @@ def letrehoz() -> FastAPI:
         same_site="lax",
         https_only=b.env == "eles",
     )
-    if b.cors_eredetek:  # a beágyazott naptár (widget) csak olvas: GET a nyilvános API-n
+    if b.cors_eredetek:  # K-08: bárhonnan beágyazható; csak olvasás (GET), süti nélkül
         app.add_middleware(
             CORSMiddleware,
             allow_origins=list(b.cors_eredetek),

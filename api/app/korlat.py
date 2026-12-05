@@ -1,7 +1,9 @@
 """A nyilvános API sebességkorlátja (NFR-04): kliensenkénti tokenvödör, memóriában.
 
 Egy példánynál ez elég; több példány mögött a korlátot a fordított proxy vagy egy közös tár
-(például Redis) adja – ez a 15. modul döntése. Túllépéskor 429, RFC 9457 hibával és Retry-After fejléccel."""
+(például Redis) adja – ez a 15. modul döntése.
+A távoli MCP-végpontra (/mcp, REQ-122) is vonatkozik.
+Túllépéskor 429, RFC 9457 hibával és Retry-After fejléccel."""
 
 import math
 import time
@@ -35,11 +37,11 @@ class Vodor:
 
 
 class NyilvanosKorlat:
-    def __init__(self, app: ASGIApp, perc: int, elotag: str = "/api/public/"):
-        self.app, self.vodor, self.elotag = app, Vodor(perc), elotag
+    def __init__(self, app: ASGIApp, perc: int, elotagok: tuple[str, ...] = ("/api/public/", "/mcp")):
+        self.app, self.vodor, self.elotagok = app, Vodor(perc), elotagok
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] == "http" and scope["path"].startswith(self.elotag):
+        if scope["type"] == "http" and scope["path"].startswith(self.elotagok):
             kliens = (scope.get("client") or ("ismeretlen", 0))[0]
             if (varakozas := self.vodor.enged(kliens)) > 0:
                 v = problema_valasz(429, "Túl sok kérés; próbáld újra később.")

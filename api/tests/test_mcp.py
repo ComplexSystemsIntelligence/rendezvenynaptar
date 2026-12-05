@@ -14,7 +14,7 @@ def _hiv(nev, **arg):
 def test_req120_eszkozok_csak_olvasok():
     eszkozok = asyncio.run(szerver.list_tools())
     nevek = {e.name: e for e in eszkozok}
-    assert set(nevek) == {"rendezvenyek_keresese", "rendezveny_reszletei"}
+    assert set(nevek) == {"rendezvenyek_keresese", "rendezveny_reszletei", "rendezvenytipusok"}
     assert all(e.annotations.read_only_hint for e in eszkozok)
 
 
@@ -81,3 +81,64 @@ def test_req120_valodi_stdio_kapcsolat(sz, rendezveny):
     v = asyncio.run(kerdez())
     assert not v.is_error
     assert v.structured_content["result"][0]["cim"] == "Stdio-próba"
+
+
+def test_req120_kereses_tipusra(sz, rendezveny):
+    rendezveny(
+        "jovahagyott",
+        cim="Előadás",
+        kezdes="2027-01-10T10:00:00+01:00",
+        befejezes="2027-01-10T12:00:00+01:00",
+    )
+    rendezveny(
+        "jovahagyott",
+        cim="Nyílt nap",
+        tipus_id=sz.nyilt_nap.id,
+        kezdes="2027-01-11T10:00:00+01:00",
+        befejezes="2027-01-11T12:00:00+01:00",
+    )
+    adat, _ = _hiv("rendezvenyek_keresese", napok=366, tipus_id=sz.nyilt_nap.id)
+    assert [e["cim"] for e in adat["result"]] == ["Nyílt nap"]
+    tipusok, _ = _hiv("rendezvenytipusok")
+    assert [t["nev"] for t in tipusok["result"]] == ["Előadás", "Nyílt nap"]
+
+
+def test_ac122a_tavoli_http_vegpont(sz, rendezveny, uj_app):
+    """K-09: a távoli (Streamable HTTP) végpont ugyanazt adja, mint a helyi szerver."""
+    from fastapi.testclient import TestClient
+
+    rendezveny(
+        "jovahagyott",
+        cim="Távoli próba",
+        kezdes="2027-01-10T10:00:00+01:00",
+        befejezes="2027-01-10T12:00:00+01:00",
+    )
+    fejlec = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
+    with TestClient(uj_app()) as k:
+        init = k.post(
+            "/mcp",
+            headers=fejlec,
+            json={
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {
+                    "protocolVersion": "2025-11-25",
+                    "capabilities": {},
+                    "clientInfo": {"name": "teszt", "version": "1"},
+                },
+            },
+        )
+        assert init.status_code == 200, init.text
+        hivas = k.post(
+            "/mcp",
+            headers=fejlec,
+            json={
+                "jsonrpc": "2.0",
+                "id": 2,
+                "method": "tools/call",
+                "params": {"name": "rendezvenyek_keresese", "arguments": {"napok": 366, "kereses": "távoli"}},
+            },
+        )
+    assert hivas.status_code == 200, hivas.text
+    assert hivas.json()["result"]["structuredContent"]["result"][0]["cim"] == "Távoli próba"

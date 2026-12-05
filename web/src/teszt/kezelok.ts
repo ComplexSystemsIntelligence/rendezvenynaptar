@@ -11,9 +11,9 @@ export const GTK = { id: 2, nev: "Gazdaságtudományi Kar Dékáni Hivatal", kar
 
 export const nyilvanos: NyilvanosRendezveny[] = [
   { id: 1, cim: "Nyílt labornap", leiras: null, kezdes: "2027-05-10T10:00:00+02:00", befejezes: "2027-05-10T13:00:00+02:00",
-    helyszin: "Egyetem u. 10.", egyseg: INF, elmarad: false },
+    helyszin: "Egyetem u. 10.", egyseg: INF, tipus: { id: 2, nev: "Nyílt nap" }, elmarad: false },
   { id: 2, cim: "Pénzügyi kerekasztal", leiras: "Beszélgetés", kezdes: "2027-05-12T16:00:00+02:00",
-    befejezes: "2027-05-12T18:00:00+02:00", helyszin: "Aula", egyseg: GTK, elmarad: true },
+    befejezes: "2027-05-12T18:00:00+02:00", helyszin: "Aula", egyseg: GTK, tipus: { id: 1, nev: "Előadás" }, elmarad: true },
 ];
 
 export const szervezo: Felhasznalo = { id: 1, nev: "Szervező Szilvia", email: "szervezo@pelda.hu",
@@ -26,7 +26,7 @@ export const masJovahagyo: Felhasznalo = { id: 3, nev: "GTK Gábor", email: "gtk
 export function rendezveny(r: Partial<Rendezveny> = {}): Rendezveny {
   return {
     id: 7, cim: "Nyílt labornap", kezdes: "2027-05-10T10:00:00+02:00", befejezes: "2027-05-10T13:00:00+02:00",
-    helyszin: "Egyetem u. 10.", egyseg_id: 1, lathatosag: "nyilvanos", kiemelt: false,
+    helyszin: "Egyetem u. 10.", egyseg_id: 1, tipus_id: 2, lathatosag: "nyilvanos", kiemelt: false,
     felelosok: [{ nev: "Szervező Szilvia", email: "szervezo@pelda.hu" }], allapot: "piszkozat",
     letrehozva: "2026-12-01T09:00:00+01:00", igenyek: [], mediaigenyek: [], figyelmeztetesek: [], ...r,
   };
@@ -44,4 +44,5 @@ export const szerver = setupServer(
   bejelentkezve(null),
   http.get("*/api/public/events", () => HttpResponse.json(nyilvanos)),
   http.get("*/api/egysegek", () => HttpResponse.json([INF, GTK])),
+  http.get("*/api/public/tipusok", () => HttpResponse.json([{ id: 1, nev: "Előadás" }, { id: 2, nev: "Nyílt nap" }])),
 );

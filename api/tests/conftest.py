@@ -16,7 +16,7 @@ from sqlalchemy import text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
 from app import db  # noqa: E402
-from app.modellek import Alap, Egyseg, Felhasznalo, Szerep, Szerepkor  # noqa: E402
+from app.modellek import Alap, Egyseg, Felhasznalo, RendezvenyTipus, Szerep, Szerepkor  # noqa: E402
 
 API = os.path.dirname(os.path.dirname(__file__))
 
@@ -68,7 +68,8 @@ class Szereplok:
         self.ttk = Egyseg(nev="Informatikai Intézet", kar="Műszaki Informatikai Kar")
         self.mik2 = Egyseg(nev="Villamosmérnöki Intézet", kar="Műszaki Informatikai Kar")
         self.gtk = Egyseg(nev="Gazdaságtudományi Kar Dékáni Hivatal", kar="Gazdaságtudományi Kar")
-        s.add_all([self.ttk, self.mik2, self.gtk])
+        self.eloadas, self.nyilt_nap = RendezvenyTipus(nev="Előadás"), RendezvenyTipus(nev="Nyílt nap")
+        s.add_all([self.ttk, self.mik2, self.gtk, self.eloadas, self.nyilt_nap])
         s.flush()
         self.szervezo = self._f("Szervező Szilvia", "szervezo@teszt.hu", (Szerep.szervezo, self.ttk))
         self.jovahagyo = self._f("Jóváhagyó János", "jovahagyo@teszt.hu", (Szerep.jovahagyo, self.ttk))
@@ -109,6 +110,7 @@ def adatok(egyseg_id: int, **felulir) -> dict:
         "befejezes": "2027-05-10T14:00:00+02:00",
         "helyszin": "Egyetem u. 10., B épület",
         "egyseg_id": egyseg_id,
+        "tipus_id": 1,  # Előadás (a Szereplok első típusa)
         "lathatosag": "nyilvanos",
         "felelosok": [{"nev": "Szervező Szilvia", "email": "szervezo@teszt.hu"}],
     }

@@ -1,14 +1,15 @@
 openapi: 3.1.0
 info:
   title: Rendezvénynaptár API
-  version: 0.3.0
+  version: 0.4.0
   description: |
     A rendezvénynaptár szerződése (ADR-0004: szerződés előbb). A végpontok a SPEC 001 követelményeit
     valósítják meg; a REQ-azonosítók a műveletek leírásában szerepelnek.
     Hibák: RFC 9457 Problem Details (application/problem+json).
     Hitelesítés: munkamenet-süti (`rn_session`) az OpenID Connect-bejelentkezés után (ADR-0003).
 
-    Változások: 0.3.0 (10. modul, SPEC 002) – iCal-előfizetés, egyetemi bejelentkezés (OIDC),
+    Változások: 0.4.0 (K-03, K-08, K-09 döntései) – rendezvénytípus (REQ-006), szűrés típusra (REQ-043,
+    REQ-101, REQ-110), /api/public/tipusok. 0.3.0 (10. modul, SPEC 002) – iCal-előfizetés, egyetemi bejelentkezés (OIDC),
     429 a nyilvános API sebességkorlátjánál. 0.2.0 (8. modul) – szerepkör visszavonása (REQ-051, DELETE …/szerepkorok/{szerepkorId});
     a kiosztásnál 404 (ismeretlen egység) és 422 (érvénytelen adat).
   license:
@@ -39,6 +40,7 @@ paths:
           in: query
           schema: { type: integer }
           description: szervezeti egység szerinti szűrés (REQ-043)
+        - $ref: '#/components/parameters/Tipus'
       responses:
         '200':
           description: a rendezvények kezdési idő szerint
@@ -59,12 +61,29 @@ paths:
         - name: egyseg
           in: query
           schema: { type: integer }
+        - $ref: '#/components/parameters/Tipus'
       responses:
         '200':
           description: iCalendar (RFC 5545), a nyilvános lista adataival
           content:
             text/calendar:
               schema: { type: string }
+        '429': { $ref: '#/components/responses/TulSokKeres' }
+
+  /api/public/tipusok:
+    get:
+      tags: [nyilvános]
+      operationId: rendezvenyTipusok
+      summary: A rendezvénytípusok listája (REQ-006; a lista tartalma K-10)
+      security: []
+      responses:
+        '200':
+          description: típusok név szerint
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/RendezvenyTipus' }
         '429': { $ref: '#/components/responses/TulSokKeres' }
 
   /api/auth/bejelentkezes:
@@ -451,6 +470,11 @@ components:
       in: path
       required: true
       schema: { type: integer }
+    Tipus:
+      name: tipus
+      in: query
+      schema: { type: integer }
+      description: rendezvénytípus szerinti szűrés (REQ-043)
     Tol:
       name: tol
       in: query
@@ -530,6 +554,13 @@ components:
         nev: { type: string }
         kar: { type: [string, 'null'], description: 'az egység kara (REQ-005)' }
 
+    RendezvenyTipus:
+      type: object
+      required: [id, nev]
+      properties:
+        id: { type: integer }
+        nev: { type: string }
+
     Szerepkor:
       type: object
       required: [id, egyseg_id, szerep]
@@ -565,7 +596,7 @@ components:
 
     RendezvenyAdatok:
       type: object
-      required: [cim, kezdes, befejezes, helyszin, egyseg_id, lathatosag, felelosok]
+      required: [cim, kezdes, befejezes, helyszin, egyseg_id, tipus_id, lathatosag, felelosok]
       properties:
         cim: { type: string, minLength: 1, maxLength: 200 }
         leiras: { type: string, maxLength: 5000 }
@@ -573,6 +604,7 @@ components:
         befejezes: { type: string, format: date-time }
         helyszin: { type: string, minLength: 1, maxLength: 200 }
         egyseg_id: { type: integer }
+        tipus_id: { type: integer, description: 'rendezvénytípus (REQ-006)' }
         lathatosag: { $ref: '#/components/schemas/Lathatosag' }
         kiemelt: { type: boolean, default: false }
         megjegyzes: { type: string, maxLength: 2000 }
@@ -590,6 +622,7 @@ components:
         kezdes: { type: string, format: date-time }
         befejezes: { type: string, format: date-time }
         helyszin: { type: string, minLength: 1, maxLength: 200 }
+        tipus_id: { type: integer }
         lathatosag: { $ref: '#/components/schemas/Lathatosag' }
         kiemelt: { type: boolean }
         megjegyzes: { type: string, maxLength: 2000 }
@@ -624,7 +657,7 @@ components:
     NyilvanosRendezveny:
       type: object
       description: nyilvános nézet személyes adat nélkül (NFR-03)
-      required: [id, cim, kezdes, befejezes, helyszin, egyseg, elmarad]
+      required: [id, cim, kezdes, befejezes, helyszin, egyseg, tipus, elmarad]
       properties:
         id: { type: integer }
         cim: { type: string }
@@ -633,6 +666,10 @@ components:
         befejezes: { type: string, format: date-time }
         helyszin: { type: string }
         egyseg: { $ref: '#/components/schemas/Egyseg' }
+        tipus:
+          oneOf:
+            - $ref: '#/components/schemas/RendezvenyTipus'
+            - type: 'null'
         elmarad: { type: boolean, description: 'lemondott rendezvény (REQ-027)' }
 
     SzervezesiIgenyAdatok:

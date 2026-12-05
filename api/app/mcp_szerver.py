@@ -4,8 +4,8 @@ Egy MI-ágens (például Claude Code vagy a Claude asztali alkalmazás) ezen ker
 naptárat: „Milyen nyilvános rendezvények lesznek jövő héten a Gazdaságtudományi Karon?” Csak olvas,
 és csak azt látja, amit a nyilvános API is mutat – személyes adatot nem (NFR-03).
 
-Indítás (stdio): `uv run python -m app.mcp_szerver`;
-Claude Code-ban a tároló .mcp.json fájlja regisztrálja."""
+Helyben (stdio): `uv run python -m app.mcp_szerver`; a Claude Code a tároló .mcp.json fájljából indítja.
+Távolról (K-09): az API `POST /mcp` végpontja (Streamable HTTP), hitelesítés nélkül, sebességkorláttal."""
 
 from datetime import UTC, datetime, timedelta
 
@@ -26,10 +26,15 @@ CSAK_OLVAS = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 
 
 def _lista(
-    tol: datetime | None, ig: datetime | None, egyseg: int | None, kereses: str | None, legfeljebb: int
+    tol: datetime | None,
+    ig: datetime | None,
+    egyseg: int | None,
+    kereses: str | None,
+    legfeljebb: int,
+    tipus: int | None = None,
 ) -> list[dict]:
     with Session(db.motor()) as s:
-        esemenyek = service.nyilvanos(s, tol, ig, egyseg)
+        esemenyek = service.nyilvanos(s, tol, ig, egyseg, tipus)
     if kereses:
         k = kereses.casefold()
         esemenyek = [
@@ -42,13 +47,27 @@ def _lista(
 
 @szerver.tool(annotations=CSAK_OLVAS)
 def rendezvenyek_keresese(
-    napok: int = 30, kereses: str | None = None, egyseg_id: int | None = None, legfeljebb: int = 20
+    napok: int = 30,
+    kereses: str | None = None,
+    egyseg_id: int | None = None,
+    tipus_id: int | None = None,
+    legfeljebb: int = 20,
 ) -> list[dict]:
     """Nyilvános rendezvények a következő `napok` napban (legfeljebb 366), kezdés szerint rendezve.
     A `kereses` a címben, a leírásban és a szervező egység nevében keres (kis- és nagybetű mindegy).
+    A `tipus_id` a rendezvénytípusra szűr (a `rendezvenytipusok` eszköz adja a listát).
     A lemondott rendezvényeknél `elmarad` igaz."""
     most = datetime.now(UTC)
-    return _lista(most, most + timedelta(days=max(1, min(napok, 366))), egyseg_id, kereses, legfeljebb)
+    return _lista(
+        most, most + timedelta(days=max(1, min(napok, 366))), egyseg_id, kereses, legfeljebb, tipus_id
+    )
+
+
+@szerver.tool(annotations=CSAK_OLVAS)
+def rendezvenytipusok() -> list[dict]:
+    """A rendezvénytípusok listája (azonosító és név) a típus szerinti kereséshez."""
+    with Session(db.motor()) as s:
+        return [{"id": t.id, "nev": t.nev} for t in service.tipusok(s)]
 
 
 @szerver.tool(annotations=CSAK_OLVAS)

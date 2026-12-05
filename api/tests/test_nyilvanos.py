@@ -73,6 +73,7 @@ def test_nfr03_nincs_szemelyes_adat(sz, rendezveny):
         "befejezes",
         "helyszin",
         "egyseg",
+        "tipus",
         "elmarad",
     }
 
@@ -100,3 +101,16 @@ def _adatok(egyseg_id):
     from tests.conftest import adatok
 
     return adatok(egyseg_id)
+
+
+def test_req043_szures_rendezvenytipusra(sz, rendezveny):
+    """REQ-043 (K-08 döntése): szűrés típusra is."""
+    rendezveny("jovahagyott", cim="Előadás-típusú")
+    rendezveny("jovahagyott", cim="Nyílt nap-típusú", tipus_id=sz.nyilt_nap.id)
+    assert [e["cim"] for e in _nyilvanos(sz, tipus=sz.nyilt_nap.id)] == ["Nyílt nap-típusú"]
+    assert _nyilvanos(sz, tipus=sz.nyilt_nap.id)[0]["tipus"] == {"id": sz.nyilt_nap.id, "nev": "Nyílt nap"}
+
+
+def test_req006_tipuslista_nyilvanos(sz):
+    r = sz.kliens(None).get("/api/public/tipusok")
+    assert r.status_code == 200 and [t["nev"] for t in r.json()] == ["Előadás", "Nyílt nap"]

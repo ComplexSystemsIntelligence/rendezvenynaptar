@@ -9,18 +9,18 @@ import { budapestiIso, falidoMezo } from "../ido";
 
 type Felelos = Sema<"Felelos">;
 interface Urlap {
-  cim: string; leiras: string; kezdes: string; befejezes: string; helyszin: string; egyseg_id: string;
+  cim: string; leiras: string; kezdes: string; befejezes: string; helyszin: string; egyseg_id: string; tipus_id: string;
   lathatosag: Rendezveny["lathatosag"]; kiemelt: boolean; megjegyzes: string; felelosok: Felelos[];
 }
 const URES: Urlap = {
-  cim: "", leiras: "", kezdes: "", befejezes: "", helyszin: "", egyseg_id: "", lathatosag: "nyilvanos",
+  cim: "", leiras: "", kezdes: "", befejezes: "", helyszin: "", egyseg_id: "", tipus_id: "", lathatosag: "nyilvanos",
   kiemelt: false, megjegyzes: "", felelosok: [{ nev: "", email: "" }],
 };
 
 /** Ugyanaz a szabály, mint a szerveren (REQ-002, REQ-003) – a szerver akkor is ellenőriz, ha ez átcsúszik. */
 export function ellenoriz(u: Urlap): Record<string, string> {
   const h: Record<string, string> = {};
-  for (const m of ["cim", "kezdes", "befejezes", "helyszin", "egyseg_id"] as const) if (!u[m].trim()) h[m] = "kötelező mező";
+  for (const m of ["cim", "kezdes", "befejezes", "helyszin", "egyseg_id", "tipus_id"] as const) if (!u[m].trim()) h[m] = "kötelező mező";
   if (!u.felelosok.some((f) => f.nev.trim() && f.email.trim())) h.felelosok = "legalább egy felelős kell névvel és e-mail-címmel";
   if (u.kezdes && u.befejezes && u.befejezes <= u.kezdes) h.befejezes = "a befejezésnek később kell lennie a kezdésnél";
   return h;
@@ -32,15 +32,18 @@ export function RendezvenyUrlap() {
   const { felhasznalo } = useAzonositas();
   const [u, setU] = useState<Urlap>(URES);
   const [egysegek, setEgysegek] = useState<Sema<"Egyseg">[]>([]);
+  const [tipusok, setTipusok] = useState<Sema<"RendezvenyTipus">[]>([]);
   const [hibak, setHibak] = useState<Record<string, string>>({});
   const [cim, setCim] = useState("");
   const [kuld, setKuld] = useState(false);
 
   useEffect(() => {
     api.GET("/api/egysegek").then((v) => setEgysegek(adat(v)));
+    api.GET("/api/public/tipusok").then((v) => setTipusok(adat(v)));
     if (id) api.GET("/api/rendezvenyek/{rendezvenyId}", { params: { path: { rendezvenyId: +id } } }).then((v) => {
       const r = adat(v);
       setU({ ...URES, ...r, leiras: r.leiras ?? "", megjegyzes: r.megjegyzes ?? "", egyseg_id: String(r.egyseg_id),
+        tipus_id: r.tipus_id ? String(r.tipus_id) : "",
         kezdes: falidoMezo(r.kezdes), befejezes: falidoMezo(r.befejezes), felelosok: r.felelosok });
     });
   }, [id]);
@@ -56,7 +59,7 @@ export function RendezvenyUrlap() {
     setCim(Object.keys(helyi).length ? "A rendezvény nem menthető, mert hiányos vagy hibás." : "");
     if (Object.keys(helyi).length) return;
     const torzs = {
-      cim: u.cim, helyszin: u.helyszin, lathatosag: u.lathatosag, kiemelt: u.kiemelt,
+      cim: u.cim, helyszin: u.helyszin, lathatosag: u.lathatosag, kiemelt: u.kiemelt, tipus_id: +u.tipus_id,
       kezdes: budapestiIso(u.kezdes), befejezes: budapestiIso(u.befejezes),
       felelosok: u.felelosok.filter((f) => f.nev.trim() || f.email.trim()),
       ...(u.leiras ? { leiras: u.leiras } : {}), ...(u.megjegyzes ? { megjegyzes: u.megjegyzes } : {}),
@@ -97,6 +100,10 @@ export function RendezvenyUrlap() {
             {sajat.map((e) => <option key={e.id} value={e.id}>{e.nev}</option>)}
           </Mezo>
         )}
+        <Mezo cimke="Rendezvénytípus" required value={u.tipus_id} hiba={hibak.tipus_id} onChange={(e) => allit("tipus_id", e.target.value)}>
+          <option value="">válassz…</option>
+          {tipusok.map((t) => <option key={t.id} value={t.id}>{t.nev}</option>)}
+        </Mezo>
         <Mezo cimke="Láthatóság" required value={u.lathatosag} hiba={hibak.lathatosag}
           onChange={(e) => allit("lathatosag", e.target.value as Urlap["lathatosag"])}>
           <option value="nyilvanos">Nyilvános</option>

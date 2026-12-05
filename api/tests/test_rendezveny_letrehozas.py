@@ -23,7 +23,7 @@ def test_ac001a_felelos_nelkul_nem_menti_es_megnevezi(sz):
 def test_req002_minden_hianyzo_kotelezo_mezot_megnevez(sz):
     r = sz.kliens(sz.szervezo).post("/api/rendezvenyek", json={"cim": "Csak cím"})
     hianyzo = {h["mezo"] for h in r.json()["hibak"] if h["uzenet"] == "kötelező mező"}
-    assert hianyzo == {"kezdes", "befejezes", "helyszin", "egyseg_id", "lathatosag", "felelosok"}
+    assert hianyzo == {"kezdes", "befejezes", "helyszin", "egyseg_id", "tipus_id", "lathatosag", "felelosok"}
 
 
 def test_req002_ures_cim_hibas(sz):
@@ -52,3 +52,17 @@ def test_ismeretlen_egyseg_422(sz):
 def test_ismeretlen_mezo_elutasitva(sz):
     r = sz.kliens(sz.szervezo).post("/api/rendezvenyek", json=adatok(sz.ttk.id, allapot="jovahagyott"))
     assert r.status_code == 422, "a kliens nem állíthatja be az állapotot"
+
+
+def test_req006_ismeretlen_tipus_422(sz):
+    r = sz.kliens(sz.szervezo).post("/api/rendezvenyek", json=adatok(sz.ttk.id, tipus_id=999))
+    assert r.status_code == 422 and r.json()["hibak"][0]["mezo"] == "tipus_id"
+
+
+def test_req006_tipus_modosithato_piszkozatban(sz):
+    k = sz.kliens(sz.szervezo)
+    rid = k.post("/api/rendezvenyek", json=adatok(sz.ttk.id)).json()["id"]
+    assert (
+        k.patch(f"/api/rendezvenyek/{rid}", json={"tipus_id": sz.nyilt_nap.id}).json()["tipus_id"]
+        == sz.nyilt_nap.id
+    )

@@ -62,6 +62,7 @@ def naptar(esemenyek: list[NyilvanosRendezveny], domain: str, most: datetime | N
             f"LOCATION:{_szoveg(e.helyszin)}",
             f"ORGANIZER;CN={_szoveg(e.egyseg.nev)}:mailto:rendezvenynaptar@{domain}",
             *([f"DESCRIPTION:{_szoveg(e.leiras)}"] if e.leiras else []),
+            *([f"CATEGORIES:{_szoveg(e.tipus.nev)}"] if e.tipus else []),
             f"STATUS:{'CANCELLED' if e.elmarad else 'CONFIRMED'}",
             "END:VEVENT",
         ]

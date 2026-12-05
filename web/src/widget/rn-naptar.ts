@@ -2,7 +2,9 @@
  * Beágyazható naptár a kari honlapokra (SPEC 002, REQ-110, REQ-111).
  *
  *   <script type="module" src="https://rendezvenynaptar.uni-pannon.hu/widget/rn-naptar.js"></script>
- *   <rn-naptar api="https://rendezvenynaptar.uni-pannon.hu" egyseg="2" darab="5"></rn-naptar>
+ *   <rn-naptar api="https://rendezvenynaptar.uni-pannon.hu" egyseg="2" tipus="3" darab="5"></rn-naptar>
+ *
+ * Bármely honlap beágyazhatja (K-08); szűrés szervezeti egységre és rendezvénytípusra (REQ-110).
  *
  * Saját árnyék-DOM-ban rajzol, így a befogadó oldal stílusa nem rontja el, és ő sem rontja el a befogadót.
  * Csak a nyilvános API-t olvassa; a böngésző a CORS-beállítás alapján engedi (REQ-111).
@@ -11,7 +13,7 @@ import { megjelenit, oraPerc } from "../ido";
 
 interface Esemeny {
   id: number; cim: string; kezdes: string; befejezes: string; helyszin: string;
-  egyseg: { id: number; nev: string }; elmarad: boolean;
+  egyseg: { id: number; nev: string }; tipus: { id: number; nev: string } | null; elmarad: boolean;
 }
 
 const STILUS = `
@@ -27,7 +29,7 @@ const STILUS = `
 `;
 
 export class RnNaptar extends HTMLElement {
-  static observedAttributes = ["api", "egyseg", "darab", "cim"];
+  static observedAttributes = ["api", "egyseg", "tipus", "darab", "cim"];
   private gyoker = this.attachShadow({ mode: "open" });
 
   connectedCallback() { void this.frissit(); }
@@ -37,11 +39,13 @@ export class RnNaptar extends HTMLElement {
     const api = (this.getAttribute("api") ?? "").replace(/\/$/, "");
     const darab = Math.min(Math.max(Number(this.getAttribute("darab") ?? 5) || 5, 1), 50);
     const egyseg = this.getAttribute("egyseg");
+    const tipus = this.getAttribute("tipus");
     const cim = this.getAttribute("cim") ?? "Közelgő rendezvények";
     this.rajzol(cim, `<p aria-live="polite">Betöltés…</p>`, api);
     try {
       const url = new URL(`${api}/api/public/events`, location.href);
       if (egyseg) url.searchParams.set("egyseg", egyseg);
+      if (tipus) url.searchParams.set("tipus", tipus);
       const valasz = await fetch(url, { credentials: "omit" });
       if (!valasz.ok) throw new Error(String(valasz.status));
       const esemenyek = ((await valasz.json()) as Esemeny[]).slice(0, darab);

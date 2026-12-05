@@ -35,6 +35,18 @@ describe("REQ-110 beágyazható naptár", () => {
     expect(kert).toBe("2");
   });
 
+  it("AC-110a: a tipus attribútum a típusra szűr", async () => {
+    let kert = "";
+    szerver.use(http.get("*/api/public/events", ({ request }) => {
+      kert = new URL(request.url).searchParams.get("tipus") ?? "";
+      return HttpResponse.json(nyilvanos.filter((e) => String(e.tipus?.id) === kert));
+    }));
+    const gyoker = beagyaz({ api: location.origin, tipus: "2" });
+    await waitFor(() => expect(gyoker.querySelectorAll("li")).toHaveLength(1));
+    expect(kert).toBe("2");
+    expect(gyoker.textContent).toContain("Nyílt labornap");
+  });
+
   it("a rendezvény címét szövegként jeleníti meg (nincs HTML-befecskendezés)", async () => {
     szerver.use(http.get("*/api/public/events", () =>
       HttpResponse.json([{ ...nyilvanos[0], cim: '<img src=x onerror="alert(1)">' }])));

@@ -52,3 +52,13 @@ def test_req026_dontes_utan_nincs_emlekezteto(sz, rendezveny):
     sz.s.execute(update(NaploBejegyzes).where(NaploBejegyzes.rendezveny_id == rid).values(idopont=HETFO))
     sz.s.commit()
     assert _futtat(3, 14) == 0
+
+
+def test_k03_alapertelmezes_harom_munkanap(monkeypatch):
+    """K-03 eldöntve: 3 munkanap az alapérték; 0 kikapcsolja."""
+    from app import config
+
+    monkeypatch.delenv("EMLEKEZTETO_MUNKANAP", raising=False)
+    assert config.betolt().emlekezteto_munkanap == 3
+    monkeypatch.setenv("EMLEKEZTETO_MUNKANAP", "0")
+    assert config.betolt().emlekezteto_munkanap is None

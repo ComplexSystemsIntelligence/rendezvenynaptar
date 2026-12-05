@@ -26,6 +26,7 @@ def test_ac101a_ervenyes_naptar_utc_idopontokkal(sz, rendezveny, monkeypatch):
     assert f"UID:rendezveny-{rid}@rendezvenynaptar.uni-pannon.hu" in t  # REQ-102
     assert "DTSTART:20270510T080000Z" in t and "DTEND:20270510T120000Z" in t
     assert "STATUS:CONFIRMED" in t
+    assert "CATEGORIES:Előadás" in t
     assert "Szervező Szilvia" not in t and "szervezo@teszt.hu" not in t  # NFR-03
 
 
@@ -54,3 +55,8 @@ def test_rfc5545_kiiras_es_sortores():
     assert all(len(r.encode("utf-8")) <= 75 for r in hajtogatott)
     assert all(r.startswith(" ") for r in hajtogatott[1:])
     assert "".join(r[1:] if i else r for i, r in enumerate(hajtogatott)) == sor
+
+
+def test_req101_szures_tipusra(sz, rendezveny):
+    rendezveny("jovahagyott")
+    assert "BEGIN:VEVENT" not in _ics(sz, tipus=sz.nyilt_nap.id)
