@@ -2,10 +2,10 @@
 Egyetemi rendezvénynaptár, a „Vibe coding és hatékony szoftverfejlesztés MI-ágensekkel” tankönyv mintaprojektje.
 Projektleírás: @docs/mintaprojekt.md · Alapelvek: @docs/alapelvek.md
 
-## Állapot
-A projekt specifikációs fázisban van: kód még nincs. A tervezett technológia: FastAPI + PostgreSQL
-backend (api/), React + TypeScript frontend (web/), Expo-alkalmazás (mobile/). A parancsok a megfelelő
-modulban kerülnek ide.
+## Környezet
+- Fejlesztői konténer: .devcontainer/ (Python 3.12, Node.js 22, gh, Claude Code) – VS Code: „Reopen in Container”
+- Adatbázis: `docker compose up -d` (PostgreSQL 17, localhost:5432); kapcsolat: .env.example alapján .env
+- Tervezett szerkezet: api/ (FastAPI), web/ (React + TypeScript), mobile/ (Expo); a parancsok modulonként kerülnek ide
 
 ## Munkarend
 - Új funkció előtt: specs/<azonosító>-<név>/SPEC.md (/fejlesztoi-keszlet:spec-interview), jóváhagyás után PLAN.md

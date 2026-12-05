@@ -5,7 +5,13 @@
       "Bash(git status)",
       "Bash(git diff *)",
       "Bash(git log *)",
-      "Bash(gh issue view *)"
+      "Bash(gh issue view *)",
+      "Bash(uv run pytest *)",
+      "Bash(uv run ruff *)",
+      "Bash(pnpm test *)",
+      "Bash(pnpm lint *)",
+      "Bash(make *)",
+      "Bash(docker compose ps)"
     ],
     "deny": [
       "Read(./.env)",
@@ -19,7 +25,10 @@
   },
   "extraKnownMarketplaces": {
     "vibe-coding": {
-      "source": { "source": "github", "repo": "ComplexSystemsIntelligence/vibe-coding" }
+      "source": {
+        "source": "github",
+        "repo": "ComplexSystemsIntelligence/vibe-coding"
+      }
     }
   }
 }

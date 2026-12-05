@@ -1,0 +1,18 @@
+# Helyi fejlesztői adatbázis. Indítás: docker compose up -d   ·   Leállítás: docker compose down
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: rendezveny
+      POSTGRES_PASSWORD: fejlesztoi-jelszo   # csak helyi fejlesztéshez
+      POSTGRES_DB: rendezveny
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rendezveny"]
+      interval: 5s
+      retries: 10
+volumes:
+  pgdata:
