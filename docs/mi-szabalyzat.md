@@ -43,8 +43,8 @@ A helyi munkamenet-átiratokat 14 napig őrizzük meg. — *`cleanupPeriodDays: 
 | J1 – SPEC jóváhagyása | C | C | A/R | I | C (R2-nél A is) |
 | J2 – terv és ADR | R | A | C | I | C (R2-nél A is) |
 | J3 – lépés commitja | A/R | I | – | – | – |
-| J4 – átnézés | C | I | – | R | C (R2-nél A is) |
-| J5 – beolvasztás a fő ágba | R | A | I | C | I |
+| J4 – átnézés és beolvasztás a fő ágba | R | C | – | A | C (R2-nél A is) |
+| J5 – kiadás | I | A/R | I | – | C |
 
 R: végrehajtja · A: jóváhagyja, felel érte · C: konzultál · I: tájékoztatják. A szervezeti beállításokért a konfigurációgazda (R) és a biztonsági felelős (A), a költségkeretért a fejlesztési vezető felel.
 
