@@ -139,3 +139,61 @@ def test_kesz_hook_bukasnal_2_es_kod_es_uzenet(tmp_path):
     )
     assert ki.returncode == 2, ki.stderr
     assert "ruff" in ki.stderr and "nem kész" in ki.stderr
+
+
+# --- titokvédelem (13. modul, REQ-502, AC-502a) -------------------------------------------------------
+
+# A tesztben a titokformátumokat darabokból építjük fel, hogy maga a tesztfájl ne tartalmazzon titkot
+# (különben a saját hookunk és a titokkereső is megállítaná).
+KULCS = "-----BEGIN " + "PRIVATE KEY-----"
+ANTHROPIC = "sk-" + "ant-" + "a" * 30
+GITHUB = "gh" + "p_" + "A" * 36
+
+
+def tilt(ki: subprocess.CompletedProcess) -> str | None:
+    if not ki.stdout.strip():
+        return None
+    d = json.loads(ki.stdout)["hookSpecificOutput"]
+    assert d["permissionDecision"] == "deny"
+    return d["permissionDecisionReason"]
+
+
+@pytest.mark.parametrize(
+    ("szoveg", "fajta"),
+    [(KULCS, "privát kulcs"), (ANTHROPIC, "Anthropic API-kulcs"), (GITHUB, "GitHub-token")],
+)
+def test_titokvedelem_megtagadja_a_titkot_es_nem_idezi(szoveg, fajta):
+    """A titoknak látszó értéket nem írhatja be az ágens; az indoklás a fajtát mondja, az értéket nem."""
+    ok = tilt(futtat("titokvedelem.py", edit("api/app/config.py", "", f'KULCS = "{szoveg}"')))
+    assert ok and fajta in ok and szoveg not in ok
+
+
+@pytest.mark.parametrize("fajl", [".env", "api/.env", ".env.eles"])
+def test_titokvedelem_valodi_kornyezeti_fajlt_nem_ir(fajl):
+    adat = {"tool_name": "Write", "tool_input": {"file_path": fajl, "content": "SECRET_KEY=x"}}
+    assert "valódi környezeti fájl" in tilt(futtat("titokvedelem.py", adat))
+
+
+def test_titokvedelem_engedi_a_mintafajlt_es_a_kozonseges_kodot():
+    adat = {
+        "tool_name": "Write",
+        "tool_input": {"file_path": ".env.eles.example", "content": "SECRET_KEY=\n"},
+    }
+    assert tilt(futtat("titokvedelem.py", adat)) is None
+    multi = {
+        "tool_name": "MultiEdit",
+        "tool_input": {"file_path": "a.py", "edits": [{"old_string": "", "new_string": "x = 1"}]},
+    }
+    assert tilt(futtat("titokvedelem.py", multi)) is None
+    assert futtat("titokvedelem.py", {}).stdout == ""
+
+
+def test_titokvedelem_ertelmezhetetlen_bemenetnel_nem_akadalyoz():
+    ki = subprocess.run(
+        [sys.executable, str(HOOKOK / "titokvedelem.py")],
+        input="nem json",
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert ki.returncode == 0 and ki.stdout == ""
