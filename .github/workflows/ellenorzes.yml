@@ -59,14 +59,15 @@ jobs:
         run: uv run python scripts/visszaallitas_proba.py
 
   uzemeltetes:
-    name: Üzemeltetési leírások (Blueprint, riasztások)
+    name: Üzemeltetési leírások (éles Compose, riasztások)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.3.2
-      - name: render.yaml a platform sémája szerint
-        run: uvx check-jsonschema --schemafile https://render.com/schema/render.yaml.json render.yaml
+      - name: Az éles Compose-leírás érvényes (a minta beállításaival)
+        run: |
+          sed -E 's/^([A-Z_]+)=[[:space:]]*(#.*)?$/\1=ci-proba/' .env.eles.example > /tmp/ci.env
+          docker compose -f compose.eles.yaml --env-file /tmp/ci.env config --quiet
       - name: Prometheus-konfiguráció és riasztási szabályok (promtool)
         run: |
           mkdir -p /tmp/prom && cp uzemeltetes/*.yml /tmp/prom/ && echo proba > /tmp/prom/metrika_token

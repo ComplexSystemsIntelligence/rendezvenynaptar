@@ -1,47 +1,59 @@
 # Üzemeltetési kézikönyv
 
-A rendezvénynaptár élesítése és üzemeltetése (15. modul, SPEC 004, ADR-0008). A riasztások (`uzemeltetes/riasztasok.yml`) „teendo” címkéje ennek a dokumentumnak az R-szakaszaira mutat.
+A rendezvénynaptár élesítése és üzemeltetése (15. modul, SPEC 004, ADR-0008). A rendszer egy virtuális gépen, Docker Compose-zal fut (K-15). Nem üzemkritikus (K-16): nincs ügyelet és vállalt szolgáltatási szint, a hibákat munkaidőben kezeljük. A riasztási szabályok (`uzemeltetes/riasztasok.yml`) „teendo” címkéje ennek a dokumentumnak az R-szakaszaira mutat; ugyanezek a teendők érvényesek, ha a hibát a napi ellenőrzés vagy egy felhasználó jelzi.
 
 ## Környezetek
 
 | Környezet | Mire való | Adat | Ki telepít |
 |:--|:--|:--|:--|
-| fejlesztői | helyi munka (`make api`, `docker compose`) | mintaadat | a fejlesztő |
-| előnézeti | pull requestenként, a változás kipróbálása | mintaadat, üres induló adatbázis | a platform, automatikusan |
-| éles | a felhasználók | valódi adat | ember, a kiadás után (docs/kiadas.md) |
+| fejlesztői | helyi munka (`make api`, `docker compose --profile teljes`) | mintaadat | a fejlesztő |
+| éles | a felhasználók, egy virtuális gépen (`compose.eles.yaml`) | valódi adat | ember, a kiadás után (docs/kiadas.md) |
 
-A három környezet ugyanazt a konténerképet futtatja; a különbség csak a környezeti változókban van. Az előnézeti környezet soha nem kap éles adatot, és nem küld valódi levelet (nincs `SMTP_GAZDA`, a munkás csak naplóz).
+Mindkét környezet ugyanazokat a konténerképeket futtatja; a különbség csak a beállításokban van.
 
 ## Beállítások és titkok
 
-| Változó | Éles érték | Honnan |
-|:--|:--|:--|
-| `ENV` | `eles` | blueprint |
-| `AUTH_MODE` | `oidc` | blueprint |
-| `DATABASE_URL` | a felügyelt adatbázis kapcsolati címe | a platform adja (`fromDatabase`) |
-| `SECRET_KEY` | véletlen, legalább 256 bit | a platform képzi (`generateValue`) |
-| `OIDC_KIADO`, `OIDC_KLIENS`, `OIDC_TITOK` | az egyetemi azonosítási szolgáltatótól | ember viszi fel a platform felületén |
-| `METRIKA_TOKEN` | véletlen, legalább 32 karakter | a platform képzi |
-| `SMTP_GAZDA`, `SMTP_PORT`, `SMTP_FELADO` | az egyetemi levelezőszerver | ember viszi fel |
-| `NAPLO_FORMATUM` | `json` (élesben ez az alapértelmezés) | — |
+A gépen a `.env.eles` fájl tartalmazza őket (minta: `.env.eles.example`). A fájl nem kerül a tárolóba, csak a gép gazdája és az üzemeltető olvashatja (`chmod 600`).
 
-Titok soha nem kerül a tárolóba, a konténerképbe vagy a naplóba. A titkokat a platform titoktára tárolja; a tárolóban csak a nevük szerepel. Titokcserekor (például kiszivárgás gyanújánál) a régi értéket azonnal érvénytelenítjük, és a cserét feljegyezzük.
+| Változó | Tartalom |
+|:--|:--|
+| `RN_VALTOZAT` | a telepített kiadás címkéje, például `v0.5.0` |
+| `RN_TARTOMANY` | a tartománynév; a Caddy erre kér TLS-tanúsítványt |
+| `POSTGRES_JELSZO`, `SECRET_KEY` | hosszú, véletlen érték (`openssl rand -base64 32`) |
+| `OIDC_KIADO`, `OIDC_KLIENS`, `OIDC_TITOK` | az egyetemi azonosítási szolgáltatótól |
+| `SMTP_GAZDA`, `SMTP_PORT` | az egyetemi levelezőszerver |
+| `METRIKA_TOKEN` | üresen hagyva a metrikavégpont nem létezik |
+
+Titok soha nem kerül a tárolóba, a konténerképbe vagy a naplóba. Titokcserekor (például kiszivárgás gyanújánál) a régi értéket azonnal érvénytelenítjük, és a cserét feljegyezzük.
+
+## A gép előkészítése
+
+1. Docker és Docker Compose telepítése; a tűzfalon csak a 80-as és a 443-as port nyitott (SSH a gép gazdájának szabályai szerint).
+2. A tartománynév a gép címére mutat (a Caddy csak így kap tanúsítványt).
+3. A tároló klónozása, a `.env.eles` kitöltése, majd az első telepítés (lent).
+4. A `mentesek/` mappa gépen kívüli másolása (például éjszakai `rsync` egy egyetemi tárhelyre) – a gép gazdájával egyeztetve.
 
 ## Telepítés
 
-1. A kiadást ember hozza létre (docs/kiadas.md); a `kiadas.yml` a képeket a kiadás címkéjével feltölti.
-2. A platformon az API és a munkás képét a kiadás címkéjére állítjuk.
-3. A telepítés előtti lépés (`preDeployCommand: alembic upgrade head`) lefuttatja a migrációt. Ha elbukik, a telepítés leáll, a régi változat fut tovább.
-4. Az új példány csak akkor kap forgalmat, ha a `/api/ready` 200-at ad (elérhető adatbázis, naprakész séma).
-5. Telepítés után: `/api/ready`, a nyilvános naptár és egy bejelentkezés kézi ellenőrzése; a riasztások 30 percig figyelemmel.
+```bash
+# a kiadás címkéje: RN_VALTOZAT a .env.eles-ben
+docker compose -f compose.eles.yaml --env-file .env.eles pull
+docker compose -f compose.eles.yaml --env-file .env.eles run --rm api alembic upgrade head
+docker compose -f compose.eles.yaml --env-file .env.eles up -d
+```
 
-**Visszaállítás.** Az előző címkéjű képet telepítjük újra. A migrációk bővítő jellegűek (docs/kiadas.md), ezért a régi kód az újabb sémán is fut. Adatbázis-visszaállításra csak adatvesztés vagy -sérülés esetén kerül sor (lásd alább).
+1. A kiadást ember hozza létre (docs/kiadas.md); a `kiadas.yml` a képeket a kiadás címkéjével feltölti.
+2. A migráció külön, egyszer fut, a régi változat futása mellett. Ha elbukik, nem indítjuk az új változatot.
+3. Telepítés után: `curl https://<tartomány>/api/ready` (200, a séma az új migráció), a nyilvános naptár és egy bejelentkezés kézi ellenőrzése.
+
+**Visszaállítás.** Az előző kiadás címkéjét írjuk vissza, majd `pull` és `up -d`. A migrációk bővítő jellegűek (docs/kiadas.md), ezért a régi kód az újabb sémán is fut. Adatbázis-visszaállításra csak adatvesztés vagy -sérülés esetén kerül sor (lásd alább).
 
 ## Mentés és visszaállítás
 
-- A felügyelt adatbázis folyamatos mentést és időpontra visszaállítást (PITR) ad; a visszaállítási ablak a platform előfizetésétől függ.
-- Ezen felül hetente logikai mentés (`pg_dump -Fc`) készül, amelyet a platformtól független helyen tárolunk. A megőrzési idő nyitott kérdés (K-17).
-- **Visszaállítási próba** havonta és minden nagyobb migráció előtt: `uv run python scripts/visszaallitas_proba.py`. A szkript mentést készít, ideiglenes adatbázisba visszaállítja, összeveti a sorok számát és a séma változatát, és kiírja az időt. Az eredményt (dátum, idő, eltérés) ide, a próbanaplóba jegyezzük. A CI minden futáskor a tesztadatbázison is lefuttatja.
+- A `mentes` szolgáltatás naponta logikai mentést készít (`pg_dump -Fc`) a `mentesek/` mappába, dátummal ellátott fájlnévvel. Mentést nem törlünk (K-17); a lemezhelyet figyelni kell.
+- A mentések személyes adatot is tartalmaznak, az adatbázisból már törölt adatot is. A megőrzés adatvédelmi vonatkozását a K-18 rögzíti.
+- **Visszaállítás egy mentésből:** a mentést egy új adatbázisba állítjuk vissza, ellenőrizzük, majd az alkalmazást átállítjuk rá. Egy éles adatbázis felülírása előtt mindig friss mentés készül.
+- **Visszaállítási próba** havonta és minden nagyobb migráció előtt: `uv run python scripts/visszaallitas_proba.py`. A szkript mentést készít, ideiglenes adatbázisba visszaállítja, összeveti a sorok számát és a séma változatát, és kiírja az időt. Az eredményt ide, a próbanaplóba jegyezzük. A CI minden futáskor a tesztadatbázison is lefuttatja.
 - Éles adatbázison a próbát ember futtatja. Az ágensnek nincs éles hozzáférése (alapelvek, 7. pont).
 
 | Dátum | Környezet | Táblák / sorok | Eltérés | Idő | Ki |
@@ -54,7 +66,7 @@ A riasztás akkor jó, ha emberi teendő tartozik hozzá. Minden szabályhoz itt
 
 ### R1 – Az API nem érhető el
 
-1. A platform felületén: fut-e a szolgáltatás, mi volt az utolsó telepítés, sikerült-e?
+1. A gépen: `docker compose -f compose.eles.yaml ps` – fut-e minden konténer, mikor indult újra, mi volt az utolsó telepítés?
 2. `curl https://<cím>/api/health` és `/api/ready`: ha a health is hibás, a folyamat áll (napló: indítási hiba, például `KonfiguraciosHiba`); ha csak a ready, az adatbázis vagy a séma a gond (R2, illetve az utolsó migráció).
 3. Ha az utolsó telepítés óta romlott el: visszaállítás az előző képre, a vizsgálat utána.
 
@@ -68,7 +80,7 @@ A riasztás akkor jó, ha emberi teendő tartozik hozzá. Minden szabályhoz itt
 
 1. Az NFR-01 küszöbe 500 ms a 95. percentilisben. Nőtt-e a forgalom (`rn_keresek_total`), vagy csak a válaszidő?
 2. Az adatbázis lassú lekérdezései (`pg_stat_statements`, ha elérhető); hiányzó index a szűrőfeltételekre (egység, téma, campus, időszak).
-3. Átmenetileg: a példányszám növelése. A tartós megoldás pull requestben, teszttel.
+3. Átmenetileg: a gép erőforrásainak (processzor, memória) ellenőrzése, szükség esetén bővítése a gép gazdájával. A tartós megoldás pull requestben, teszttel.
 
 ### R4 – Akadozik az értesítések küldése
 
@@ -81,7 +93,7 @@ A riasztás akkor jó, ha emberi teendő tartozik hozzá. Minden szabályhoz itt
 **Incidens** minden olyan esemény, amely a felhasználók számára rontja a szolgáltatást vagy veszélyezteti az adatokat.
 
 1. **Észlelés és bejelentés.** Aki észleli, a csapat csatornáján jelzi; egy ember átveszi az irányítást (incidensfelelős).
-2. **Hatás csökkentése előbb, ok keresése utána.** Visszaállítás, a hibás funkció kikapcsolása, példányszám növelése.
+2. **Hatás csökkentése előbb, ok keresése utána.** Visszaállítás az előző kiadásra, a hibás funkció kikapcsolása.
 3. **Személyes adat érintettsége.** Ha személyes adat sérülhetett (kiszivárgás, jogosulatlan hozzáférés, adatvesztés), az incidensfelelős azonnal értesíti az egyetem adatvédelmi tisztviselőjét. A felügyeleti hatóság felé a bejelentésről a GDPR 33. cikke szerint ő dönt; ennek határideje a tudomásszerzéstől számított 72 óra.
 4. **Utólagos elemzés** a `docs/templates/incidens.md` sablonnal, a helyreállítás után, hibáztatás nélkül: a kérdés az, mi tette lehetővé a hibát, nem az, hogy ki hibázott.
 
@@ -93,7 +105,7 @@ A riasztás akkor jó, ha emberi teendő tartozik hozzá. Minden szabályhoz itt
 | incidensjelentés vázlatát írja a sablonból | igen, ember átnézi |
 | ütemezetten ellenőrzi a nyilvános végpontokat (`eles-ellenorzes.yml`) | igen, csak olvasva |
 | javítást ír pull requestben, teszttel | igen, a szokásos kapukon át |
-| éles adatbázishoz, titkokhoz, a platform telepítési jogához hozzáfér | nem |
+| éles adatbázishoz, titkokhoz, a géphez hozzáfér | nem |
 | éles migrációt, visszaállítást, adatjavítást futtat | nem |
 
 A naplórészletet átadás előtt ellenőrizzük: a napló személyes adatot nem tartalmaz (NFR-03), de egy hibaüzenet idézhet felhasználói bevitelt.

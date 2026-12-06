@@ -1,0 +1,97 @@
+# Éles telepítés egy virtuális gépen (15. modul, ADR-0008, K-15 döntése: virtuális gép).
+#
+# Első indítás a gépen (Docker és Docker Compose telepítve, a tároló klónozva):
+#   cp .env.eles.example .env.eles   # és kitöltés: tartomány, titkok, OIDC, SMTP
+#   docker compose -f compose.eles.yaml --env-file .env.eles pull
+#   docker compose -f compose.eles.yaml --env-file .env.eles run --rm api alembic upgrade head
+#   docker compose -f compose.eles.yaml --env-file .env.eles up -d
+# Új kiadás: RN_VALTOZAT átírása a .env.eles-ben, majd ugyanez a három parancs (docs/uzemeltetes.md).
+#
+# K-16: a rendszer nem üzemkritikus – nincs ügyelet és vállalt szolgáltatási szint. A konténerek leállás
+# után újraindulnak; az állapotot a napi „Éles ellenőrzés” munkafolyamat nézi.
+
+x-alkalmazas: &alkalmazas
+  image: ghcr.io/complexsystemsintelligence/rendezvenynaptar-api:${RN_VALTOZAT:?add meg a kiadás címkéjét}
+  restart: unless-stopped
+  environment: &kornyezet
+    ENV: eles
+    AUTH_MODE: oidc
+    DATABASE_URL: postgresql+psycopg://rendezveny:${POSTGRES_JELSZO:?}@db:5432/rendezveny
+    SECRET_KEY: ${SECRET_KEY:?}
+    OIDC_KIADO: ${OIDC_KIADO:?}
+    OIDC_KLIENS: ${OIDC_KLIENS:?}
+    OIDC_TITOK: ${OIDC_TITOK:?}
+    SMTP_GAZDA: ${SMTP_GAZDA:-}
+    SMTP_PORT: ${SMTP_PORT:-25}
+    METRIKA_TOKEN: ${METRIKA_TOKEN:-}
+  depends_on:
+    db: { condition: service_healthy }
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rendezveny
+      POSTGRES_PASSWORD: ${POSTGRES_JELSZO:?}
+      POSTGRES_DB: rendezveny
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rendezveny"]
+      interval: 10s
+      retries: 10
+    # nincs ports: az adatbázis csak a belső hálózatról érhető el
+
+  api:
+    <<: *alkalmazas
+    volumes:
+      - dokumentumok:/adat/dokumentumok
+
+  munkas:
+    <<: *alkalmazas
+    command: ["python", "-m", "app.munkas"]
+
+  web:
+    image: ghcr.io/complexsystemsintelligence/rendezvenynaptar-web:${RN_VALTOZAT:?}
+    restart: unless-stopped
+    environment:
+      API_CIM: api:8000
+    depends_on: [api]
+
+  # HTTPS: a Caddy a tartománynévre automatikusan kér és megújít tanúsítványt (80/443 kell hozzá)
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    command: ["caddy", "reverse-proxy", "--from", "${RN_TARTOMANY:?}", "--to", "web:8080"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_adat:/data
+    depends_on: [web]
+
+  # Mentés (K-17: a mentéseket örökre megőrizzük): naponta egy logikai mentés a mentesek/ mappába,
+  # dátummal; törlés nincs. A mappát a gépen kívülre is másolni kell (docs/uzemeltetes.md).
+  mentes:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      PGPASSWORD: ${POSTGRES_JELSZO:?}
+    volumes:
+      - ./mentesek:/mentesek
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          f=/mentesek/rendezveny-$$(date -u +%Y%m%dT%H%M%SZ).dump
+          pg_dump -h db -U rendezveny -Fc rendezveny > "$$f.tmp" && mv "$$f.tmp" "$$f" && echo "mentés: $$f"
+          sleep 86400
+        done
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  dokumentumok:
+  caddy_adat:

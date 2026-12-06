@@ -14,9 +14,7 @@ API = Path(__file__).parents[1]
 SPECEK = sorted((API.parent / "specs").glob("*/SPEC.md"))
 
 # Tudatos, indokolt kivételek – a PR-ban is ezek szerepelnek
-KIVETELEK = {
-    "REQ-307": "a platform előnézeti környezete (render.yaml); a CI a Blueprint sémáját ellenőrzi",
-}
+KIVETELEK = {}
 RESZLEGES = {
     "REQ-028": "a K-05 döntésére vár; addig a jóváhagyott rendezvény csak megjegyzésben módosítható",
     "REQ-050": "OIDC-folyamat helyettesített szolgáltatóval tesztelve; valódi SSO-val: kézi ellenőrzés",
