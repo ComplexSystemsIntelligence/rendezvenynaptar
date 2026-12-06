@@ -2,7 +2,8 @@
 # Container” és a devcontainer CLI használja). A helyi indítás (make db) változatlanul a compose.yaml-t futtatja.
 services:
   fejleszto:
-    image: mcr.microsoft.com/devcontainers/python:3.12
+    # előre elkészített kép: Python 3.12 + uv, Node.js 22, GitHub CLI (.devcontainer/kep, .github/workflows/fejlesztoi-kep.yml)
+    image: ghcr.io/complexsystemsintelligence/rendezvenynaptar-fejlesztoi:latest
     volumes:
       # A relatív útvonal az első Compose-fájlhoz (a tároló gyökeréhez) képest értendő.
       - .:/workspaces/rendezvenynaptar:cached

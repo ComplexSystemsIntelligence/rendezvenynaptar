@@ -1,0 +1,29 @@
+name: Fejlesztői konténer próbája
+
+# A 0. gyakorlat ajánlott útját próbálja ki: felépíti a fejlesztői konténert ugyanabból a
+# .devcontainer/devcontainer.json-ból, amelyet a VS Code „Reopen in Container” használ, és a
+# konténerben lefuttatja a migrációt, a mintaadatokat és a backend tesztjeit.
+on:
+  push:
+    branches: [main]
+    paths: [".devcontainer/**", "compose.yaml", "Makefile", ".github/workflows/fejlesztoi-kontener.yml"]
+  pull_request:
+    paths: [".devcontainer/**", "compose.yaml", "Makefile", ".github/workflows/fejlesztoi-kontener.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proba:
+    name: Konténer felépítése és tesztek a konténerben
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: A fejlesztői konténer felépítése (devcontainer CLI)
+        run: npx -y @devcontainers/cli up --workspace-folder .
+      - name: Eszközök a konténerben
+        run: npx -y @devcontainers/cli exec --workspace-folder . bash -lc 'python --version && uv --version && node --version && gh --version | head -1 && claude --version'
+      - name: Migráció, mintaadatok és backend-tesztek a konténerben
+        run: npx -y @devcontainers/cli exec --workspace-folder . bash -lc 'make api-telepites && make migracio && make mintaadatok && make test-api'

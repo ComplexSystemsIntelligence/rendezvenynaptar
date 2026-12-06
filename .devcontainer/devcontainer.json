@@ -10,9 +10,8 @@
   "workspaceFolder": "/workspaces/rendezvenynaptar",
   "shutdownAction": "stopCompose",
   "features": {
-    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
-    "ghcr.io/devcontainers/features/github-cli:1": {},
-    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
+    // a Debian trixie alapú képen a moby-csomagok nem érhetők el, ezért a Docker hivatalos CLI-je kell
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": { "moby": false },
     "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
   },
   // A bejelentkezés és a Claude Code beállításai projektenként külön kötetben: túlélik az újraépítést.
@@ -24,7 +23,7 @@
     "RN_FEJLESZTOI_KONTENER": "1"
   },
   "remoteUser": "vscode",
-  "postCreateCommand": "pip install --user uv && corepack enable && (test -f .env || cp .env.example .env)",
+  "postCreateCommand": "corepack enable && (test -f .env || cp .env.example .env)",
   "forwardPorts": [5173, 8000, 8025, 8081],
   "portsAttributes": {
     "5173": { "label": "Felület (make web)" },
