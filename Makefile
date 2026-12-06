@@ -1,5 +1,5 @@
 # Gyakori parancsok. A backend parancsai az api/ mappában futnak (uv).
-.PHONY: visszaallitas-proba megfigyeles e2e kodlefedettseg mutacio gyors munkas mcp db api-telepites api migracio mintaadatok test-api lint-api lefedettseg web-telepites web test-web lint-web ellenorzes
+.PHONY: mobil mobil-telepites test-mobil visszaallitas-proba megfigyeles e2e kodlefedettseg mutacio gyors munkas mcp db api-telepites api migracio mintaadatok test-api lint-api lefedettseg web-telepites web test-web lint-web ellenorzes
 
 db:            ## helyi PostgreSQL és levélfogó (Docker Compose)
 	docker compose up -d db mail
@@ -60,5 +60,14 @@ test-web:      ## felületi tesztek (Vitest, MSW, axe-core)
 
 lint-web:      ## típusellenőrzés és oxlint
 	cd web && pnpm tipusok && pnpm lint
+
+mobil-telepites: ## a mobilalkalmazás függőségei (npm, zárolt változatokkal)
+	cd mobile && npm ci
+
+mobil:         ## Expo fejlesztői szerver; a telefonról: EXPO_PUBLIC_API_CIM=http://<gép-IP>:8000
+	cd mobile && npx expo start
+
+test-mobil:    ## a mobilalkalmazás tesztjei és típusellenőrzése
+	cd mobile && npm run tipusok && npm test
 
 ellenorzes: lint-api kodlefedettseg lint-web test-web ## a PR előtt (az e2e és a mutacio külön, lassabb)
