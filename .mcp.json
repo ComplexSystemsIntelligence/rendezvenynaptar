@@ -1,9 +1,22 @@
 {
   "mcpServers": {
+    "claude-code-docs": {
+      "type": "http",
+      "url": "https://code.claude.com/docs/mcp"
+    },
     "rendezvenynaptar": {
       "command": "uv",
-      "args": ["run", "--directory", "api", "python", "-m", "app.mcp_szerver"],
-      "env": { "DATABASE_URL": "postgresql+psycopg://rendezveny:fejlesztoi-jelszo@localhost:5432/rendezveny" }
+      "args": [
+        "run",
+        "--directory",
+        "api",
+        "python",
+        "-m",
+        "app.mcp_szerver"
+      ],
+      "env": {
+        "DATABASE_URL": "postgresql+psycopg://rendezveny:fejlesztoi-jelszo@localhost:5432/rendezveny"
+      }
     }
   }
 }
