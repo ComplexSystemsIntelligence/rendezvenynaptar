@@ -1,21 +1,38 @@
 {
+  // A rendezvénynaptár fejlesztői konténere (3. fejezet, 0. gyakorlat).
+  // A konténer a Compose-projekt része: az adatbázis (db) és a levélfogó (mail) vele együtt indul,
+  // és ugyanazon a hálózati névtéren osztoznak, ezért a konténerből a localhost:5432 az adatbázis,
+  // a localhost:1025/8025 a levélfogó – pontosan úgy, mint a helyi telepítésnél (.env.example).
   "name": "rendezvenynaptar",
-  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "dockerComposeFile": ["../compose.yaml", "compose.devcontainer.yaml"],
+  "service": "fejleszto",
+  "runServices": ["db", "mail", "fejleszto"],
+  "workspaceFolder": "/workspaces/rendezvenynaptar",
+  "shutdownAction": "stopCompose",
   "features": {
     "ghcr.io/devcontainers/features/node:1": { "version": "22" },
     "ghcr.io/devcontainers/features/github-cli:1": {},
     "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
     "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
   },
+  // A bejelentkezés és a Claude Code beállításai projektenként külön kötetben: túlélik az újraépítést.
   "mounts": [
     "source=claude-code-config-${devcontainerId},target=/home/vscode/.claude,type=volume"
   ],
   "containerEnv": {
-    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    "RN_FEJLESZTOI_KONTENER": "1"
   },
   "remoteUser": "vscode",
-  "postCreateCommand": "pip install --user uv && corepack enable",
-  "forwardPorts": [8000, 5173],
+  "postCreateCommand": "pip install --user uv && corepack enable && (test -f .env || cp .env.example .env)",
+  "forwardPorts": [5173, 8000, 8025, 8081],
+  "portsAttributes": {
+    "5173": { "label": "Felület (make web)" },
+    "8000": { "label": "API (make api) – /docs" },
+    "8025": { "label": "Levélfogó (Mailpit)" },
+    "8081": { "label": "Expo fejlesztői szerver (make mobil)" },
+    "5432": { "label": "PostgreSQL", "onAutoForward": "ignore" }
+  },
   "customizations": {
     "vscode": {
       "extensions": [

@@ -1,8 +1,12 @@
 # Gyakori parancsok. A backend parancsai az api/ mappában futnak (uv).
 .PHONY: mobil mobil-telepites test-mobil visszaallitas-proba megfigyeles e2e kodlefedettseg mutacio gyors munkas mcp db api-telepites api migracio mintaadatok test-api lint-api lefedettseg web-telepites web test-web lint-web ellenorzes
 
-db:            ## helyi PostgreSQL és levélfogó (Docker Compose)
-	docker compose up -d db mail
+db:            ## helyi PostgreSQL és levélfogó (Docker Compose); a fejlesztői konténerben ezek már futnak
+	@if [ -n "$$RN_FEJLESZTOI_KONTENER" ]; then \
+		echo "A fejlesztői konténerben az adatbázis és a levélfogó a konténerrel együtt indul (localhost:5432, localhost:8025)."; \
+	else \
+		docker compose up -d db mail; \
+	fi
 
 munkas:        ## háttérfolyamat: értesítések, emlékeztetők (ADR-0005)
 	cd api && uv run --env-file ../.env python -m app.munkas

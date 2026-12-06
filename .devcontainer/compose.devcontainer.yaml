@@ -1,0 +1,18 @@
+# A fejlesztői konténer kiegészítése a gyökérben lévő compose.yaml-hez (csak a VS Code „Reopen in
+# Container” és a devcontainer CLI használja). A helyi indítás (make db) változatlanul a compose.yaml-t futtatja.
+services:
+  fejleszto:
+    image: mcr.microsoft.com/devcontainers/python:3.12
+    volumes:
+      # A relatív útvonal az első Compose-fájlhoz (a tároló gyökeréhez) képest értendő.
+      - .:/workspaces/rendezvenynaptar:cached
+    command: sleep infinity
+    # Az adatbázis hálózati névterében fut: a konténerből a localhost:5432 a PostgreSQL.
+    network_mode: service:db
+    depends_on:
+      db: { condition: service_healthy }
+  mail:
+    # A levélfogó is ide költözik: a localhost:1025 (SMTP) és a localhost:8025 (webes felület) így a
+    # konténerből is elérhető; a gazdagép böngészőjébe a VS Code továbbítja (Portok panel).
+    network_mode: service:db
+    ports: !reset []
