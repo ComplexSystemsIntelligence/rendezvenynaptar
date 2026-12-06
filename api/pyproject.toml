@@ -29,6 +29,7 @@ dev = [
     "hypothesis>=6.170.29",
     "mutmut>=3.10.0",
     "python-dateutil>=4.0.0",
+    "mypy>=2.4.1",
 ]
 
 [tool.pytest.ini_options]
@@ -68,3 +69,9 @@ exclude_also = ['if __name__ == "__main__":']
 source_paths = ["app/modulok/munkafolyamat/allapotgep.py", "app/munkanap.py", "app/modulok/kozzetetel/ical.py"]
 also_copy = ["app/", "alembic/", "alembic.ini"]
 pytest_add_cli_args_test_selection = ["-m", "db_nelkul", "tests/test_allapotgep.py", "tests/test_munkanap.py", "tests/test_tulajdonsagok.py", "tests/test_ical.py"]
+
+[tool.mypy]
+# 13. modul: típusellenőrzés a CI-ban és a „kész” hookban (make gyors)
+python_version = "3.12"
+ignore_missing_imports = true
+warn_unused_ignores = true

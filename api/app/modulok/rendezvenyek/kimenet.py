@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.modulok.rendezvenyek import service
 from app.modulok.rendezvenyek.models import Rendezveny
+from app.modulok.rendezvenyek.schemas import Cimke, Dokumentum, FelelosSema
 from app.modulok.rendezvenyek.schemas import Rendezveny as RendezvenyKi
 
 
@@ -16,12 +17,12 @@ def rendezveny_ki(s: Session, r: Rendezveny) -> RendezvenyKi:
         befejezes=r.befejezes,
         helyszin=r.helyszin,
         egyseg_id=r.egyseg_id,
-        temak=[{"id": t.id, "nev": t.nev} for t in r.temak],
-        campusok=[{"id": c.id, "nev": c.nev} for c in r.campusok],
+        temak=[Cimke(id=t.id, nev=t.nev) for t in r.temak],
+        campusok=[Cimke(id=c.id, nev=c.nev) for c in r.campusok],
         lathatosag=r.lathatosag,
         kiemelt=r.kiemelt,
         megjegyzes=r.megjegyzes,
-        felelosok=[{"nev": fe.nev, "email": fe.email} for fe in r.felelosok],
+        felelosok=[FelelosSema(nev=fe.nev, email=fe.email) for fe in r.felelosok],
         allapot=r.allapot,
         letrehozva=r.letrehozva,
         kozzetette=r.kozzetevo.nev if r.kozzetevo else None,
@@ -31,14 +32,14 @@ def rendezveny_ki(s: Session, r: Rendezveny) -> RendezvenyKi:
         igenyek=r.igenyek,
         mediaigenyek=r.mediaigenyek,
         dokumentumok=[
-            {
-                "id": d.id,
-                "fajlnev": d.fajlnev,
-                "meret": d.meret,
-                "tipus": d.tipus,
-                "feltoltve": d.feltoltve,
-                "feltoltotte": d.feltolto.nev,
-            }
+            Dokumentum(
+                id=d.id,
+                fajlnev=d.fajlnev,
+                meret=d.meret,
+                tipus=d.tipus,
+                feltoltve=d.feltoltve,
+                feltoltotte=d.feltolto.nev,
+            )
             for d in r.dokumentumok
         ],
         figyelmeztetesek=service.figyelmeztetesek(s, r),

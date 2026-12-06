@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, raiseload
 
 from app.modulok.jogosultsag.models import Egyseg
+from app.modulok.jogosultsag.schemas import EgysegKi
 from app.modulok.kozzetetel.schemas import NyilvanosRendezveny
 from app.modulok.rendezvenyek.models import (
     Allapot,
@@ -87,7 +88,7 @@ def nyilvanos(
             kezdes=r.kezdes,
             befejezes=r.befejezes,
             helyszin=r.helyszin,
-            egyseg=egysegek[r.egyseg_id],
+            egyseg=EgysegKi.model_validate(egysegek[r.egyseg_id]),
             temak=r_temak[r.id],
             campusok=r_campusok[r.id],
             elmarad=r.allapot == Allapot.lemondott,

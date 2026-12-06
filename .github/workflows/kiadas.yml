@@ -38,6 +38,11 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+      # Szoftverjegyzék (SBOM, 13. modul): a kép összes összetevője SPDX-formátumban, a kiadáshoz csatolva
+      - uses: anchore/sbom-action@v0.24.0
+        with:
+          image: ghcr.io/${{ github.repository_owner }}/rendezvenynaptar-${{ matrix.resz }}:${{ github.event.release.tag_name }}
+          artifact-name: sbom-${{ matrix.resz }}.spdx.json
 
   lefedettseg:
     runs-on: ubuntu-24.04

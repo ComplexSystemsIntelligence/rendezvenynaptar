@@ -4,6 +4,8 @@ Folyamat: /api/auth/bejelentkezes → átirányítás a szolgáltatóhoz (state,
 /api/auth/visszahivas → kódcsere, az azonosító token ellenőrzése (Authlib) → felhasználó az e-mail-cím
 alapján → saját, rövid élettartamú munkamenet HttpOnly sütiben. A szolgáltató tokenjét nem tároljuk."""
 
+from urllib.parse import urlsplit
+
 from authlib.integrations.starlette_client import OAuth, OAuthError
 from fastapi import APIRouter, Request
 from fastapi.responses import RedirectResponse
@@ -21,6 +23,7 @@ router = APIRouter(prefix="/api/auth", tags=["jogosultság"])
 
 def regisztral() -> None:
     b = beallitasok()
+    assert b.oidc_kiado, "a beállítások ellenőrzése (config.py) garantálja"  # típusszűkítés a mypy-nak
     if "egyetem" not in oauth._clients:  # noqa: SLF001 – az Authlib nem ad nyilvános lekérdezést
         oauth.register(
             "egyetem",
@@ -31,6 +34,22 @@ def regisztral() -> None:
         )
 
 
+def biztonsagos_vissza(cel: str) -> str:
+    """A bejelentkezés utáni visszatérés csak a saját oldal egy útvonalára mehet (nyitott átirányítás ellen,
+    OWASP A01). A böngészők a fordított perjelet perjelnek veszik, így a „/\\pelda.hu” idegen oldalra
+    vinne; a vezérlőkarakter és a séma is tilos."""
+    if (
+        not cel.startswith("/")
+        or cel.startswith("//")
+        or "\\" in cel
+        or any(ord(k) < 0x20 or ord(k) == 0x7F for k in cel)
+        or urlsplit(cel).scheme
+        or urlsplit(cel).netloc
+    ):
+        return "/"
+    return cel
+
+
 @router.get(
     "/bejelentkezes",
     operation_id="bejelentkezes",
@@ -39,7 +58,7 @@ def regisztral() -> None:
 )
 async def bejelentkezes(request: Request, vissza: str = "/rendezvenyek"):
     """REQ-050, AC-050a: az egyetemi bejelentkezésre irányít; utána a `vissza` útvonalra tér vissza."""
-    request.session["vissza"] = vissza if vissza.startswith("/") and not vissza.startswith("//") else "/"
+    request.session["vissza"] = biztonsagos_vissza(vissza)
     return await oauth.egyetem.authorize_redirect(request, str(request.url_for("visszahivas")))
 
 

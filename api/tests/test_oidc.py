@@ -4,6 +4,8 @@ import pytest
 from authlib.integrations.starlette_client import OAuthError
 from fastapi.responses import RedirectResponse
 from fastapi.testclient import TestClient
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 from app import oidc
 from tests.conftest import OIDC_ENV
@@ -69,3 +71,37 @@ def test_nyitott_atiranyitas_ellen(kliens_oidc, monkeypatch):
 def test_kijelentkezes(kliens_oidc):
     r = kliens_oidc.post("/api/auth/kijelentkezes")
     assert r.status_code == 204 and "rn_session=" in r.headers["set-cookie"]
+
+
+@pytest.mark.db_nelkul
+@pytest.mark.parametrize(
+    ("cel", "vart"),
+    [
+        ("/rendezvenyek/5", "/rendezvenyek/5"),
+        ("/media?allapot=varakozik", "/media?allapot=varakozik"),
+        ("https://tamado.example", "/"),
+        ("//tamado.example", "/"),
+        ("/\\tamado.example", "/"),  # a böngésző //tamado.example-nek veszi
+        ("/\ttamado", "/"),
+        ("javascript:alert(1)", "/"),
+        ("", "/"),
+    ],
+)
+def test_req050_bejelentkezes_utan_csak_sajat_utvonalra_ter_vissza(cel, vart):
+    """REQ-050, OWASP A01 (nyitott átirányítás): a `vissza` csak a saját oldal útvonala lehet."""
+    from app.oidc import biztonsagos_vissza
+
+    assert biztonsagos_vissza(cel) == vart
+
+
+@pytest.mark.db_nelkul
+@settings(max_examples=300)
+@given(st.text())
+def test_req050_biztonsagos_vissza_soha_nem_visz_idegen_gepre(cel):
+    """REQ-050: tetszőleges bemenetre az eredmény egyetlen perjellel kezdődő, gépnév nélküli útvonal."""
+    from urllib.parse import urlsplit
+
+    from app.oidc import biztonsagos_vissza
+
+    ki = biztonsagos_vissza(cel)
+    assert ki.startswith("/") and not ki.startswith("//") and "\\" not in ki and urlsplit(ki).netloc == ""

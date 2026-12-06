@@ -26,7 +26,7 @@ test-api:      ## tesztek a rendezveny_teszt adatbázison
 	cd api && uv run pytest
 
 lint-api:      ## stílus és statikus ellenőrzés
-	cd api && uv run ruff check . && uv run ruff format --check .
+	cd api && uv run ruff check . && uv run ruff format --check . && uv run mypy app
 
 kodlefedettseg: ## ág-lefedettség a teljes backend-tesztkészlettel (küszöb: pyproject.toml)
 	cd api && uv run pytest --cov
@@ -34,8 +34,8 @@ kodlefedettseg: ## ág-lefedettség a teljes backend-tesztkészlettel (küszöb:
 mutacio:       ## mutációs tesztelés a szabálysűrű modulokra (mutmut; eredmény: uv run mutmut results)
 	cd api && rm -rf mutants && uv run mutmut run
 
-gyors:         ## adatbázis nélküli tesztek és lint – ezt futtatja a Stop-hook is
-	cd api && uv run ruff check . && uv run pytest -q -m db_nelkul
+gyors:         ## adatbázis nélküli tesztek, lint és típusellenőrzés – ezt futtatja a Stop-hook is
+	cd api && uv run ruff check . && uv run mypy app && uv run pytest -q -m db_nelkul
 
 e2e:           ## végponttól végpontig (Playwright): API + felület + rendezveny_e2e adatbázis
 	cd web && pnpm e2e
