@@ -1,41 +1,36 @@
-# ADR-0008: Élesítés PaaS-en EU-régióban, megfigyelhetőség saját metrikákkal
-Dátum: 2026-12-06 · Állapot: javasolt (a K-15 döntésére vár)
+# ADR-0008: Élesítés egy virtuális gépen Docker Compose-zal; egyszerű üzemeltetés
+Dátum: 2026-12-06 · Állapot: elfogadott (a K-15…K-17 döntése alapján)
 
 ## Kontextus
 A rendezvénynaptár egy webes API-ból, egy háttérfolyamatból (munkás), egy statikus felületből és egy
-PostgreSQL-adatbázisból áll (ADR-0001, ADR-0005). Kis csapat üzemelteti, külön üzemeltetői szerepkör nélkül.
-Személyes adatot kezel (felelősök neve, e-mail-címe), ezért az adatkezelés helye és a visszaállíthatóság
-jogi követelmény is (GDPR 32. cikk). Az éles környezetet ember telepíti (ADR-0007).
+PostgreSQL-adatbázisból áll (ADR-0001, ADR-0005). Kis csapat üzemelteti. A termékgazda döntései
+(2026-12-06): a rendszer egy virtuális gépen fusson, a gép helye nem szempont (K-15); nem üzemkritikus,
+maradjon egyszerű (K-16); a mentéseket örökre megőrizzük (K-17).
 
 ## Döntés
-- **Platform:** platformszolgáltatás (PaaS) konténerekkel és felügyelt PostgreSQL-lel, EU-régióban. A minta a
-  Render Blueprintje (`render.yaml`, Frankfurt): három szolgáltatás (API, munkás, felület) és egy adatbázis,
-  amely csak a belső hálózatról érhető el. A konfiguráció a tárolóban él, a CI a platform sémájával ellenőrzi.
-- **Építés és telepítés:** a platform a tároló Dockerfile-jaiból épít; előnézeti környezet minden pull
-  requesthez automatikusan, az éles telepítés kézi (`autoDeployTrigger: off`). A migráció a telepítés előtti
-  lépés (`preDeployCommand`), forgalmat csak a `/api/ready`-n átment példány kap.
-- **Megfigyelhetőség:** strukturált JSON-napló kérésazonosítóval a szabványos kimeneten (a platform gyűjti);
-  Prometheus-metrikák a négy aranyjel szerint, a telítettséget a kimenő értesítések sora jelzi; riasztási
-  szabályok a tárolóban, teendővel (docs/uzemeltetes.md). Elosztott nyomkövetés (OpenTelemetry) most nem kell:
-  egy kérés egy folyamaton belül marad.
-- **Mentés:** a felügyelt adatbázis időpontra visszaállítása (PITR), ezen felül heti logikai mentés a
-  platformtól független helyre; havi visszaállítási próba szkripttel (REQ-305).
-- **Az ágens helye:** az ágensnek nincs éles hozzáférése (alapelvek, 7. pont); kiexportált naplót elemezhet,
-  incidensjelentést vázolhat, a nyilvános végpontokat ütemezetten ellenőrizheti.
+- **Futtatás:** egy virtuális gép, Docker Compose (`compose.eles.yaml`): PostgreSQL, API, munkás, felület és
+  egy Caddy, amely a tartománynévre automatikusan kér és megújít TLS-tanúsítványt. Az adatbázis kívülről
+  nem érhető el. A konténerek leállás után újraindulnak (`restart: unless-stopped`).
+- **Telepítés:** a CI által épített, a kiadás címkéjével ellátott képek (ADR-0007); a gépen a kiadás címkéjét
+  kell átírni, majd: képek letöltése, migráció (`alembic upgrade head`), indítás. Mindig ember telepít.
+- **Titkok:** a gépen lévő `.env.eles` fájlban, amely nem kerül a tárolóba; a tárolóban csak a minta
+  (`.env.eles.example`) van.
+- **Megfigyelés:** strukturált JSON-napló kérésazonosítóval (`docker compose logs`), `/api/health` és
+  `/api/ready`, napi csak olvasó ellenőrzés a GitHubon (`eles-ellenorzes.yml`). A metrikavégpont és a
+  riasztási szabályok megmaradnak, de élesben nincs megfigyelő kiszolgáló és ügyelet (K-16); helyben
+  `make megfigyeles` indítja őket.
+- **Mentés:** naponta logikai mentés (`pg_dump -Fc`) dátummal a `mentesek/` mappába; törlés nincs (K-17).
+  A mappát a gépen kívülre is másolni kell. Visszaállítási próba havonta (REQ-305).
 
 ## Megfontolt alternatívák
-- **Egyetemi virtuális gép (IaaS):** az adat házon belül marad, de az operációs rendszer, a mentés, a TLS és a
-  frissítések a csapatra hárulnak. Ha a K-15 ezt választja, a konténerképek és a Compose-leírás változatlanul
-  használhatók.
-- **Konténerplatform (Kubernetes):** rugalmasabb, de egy négy összetevős rendszerhez aránytalanul sok üzemeltetési
-  tudást kíván.
-- **Szerver nélküli futtatás:** a munkás folyamatosan fut, és az adatbázis-kapcsolatok kezelése rövid életű
-  példányokkal bonyolultabb; nem illik ehhez a felépítéshez.
-- **A CI által épített kép telepítése:** pontosan az ellenőrzött kép kerülne élesbe, de az előnézeti környezet
-  a pull request kódját nem látná. A két Dockerfile és a zárolt függőségek miatt a különbség kicsi.
+- **Platformszolgáltatás (PaaS) EU-régióban** (az első javaslat, Render Blueprinttel): előnézeti környezet
+  pull requestenként, felügyelt adatbázis időpontra visszaállítással, kevesebb üzemeltetési teher. A termékgazda
+  a virtuális gépet választotta; a képek változatlanok, így a váltás később is lehetséges.
+- **Konténerplatform (Kubernetes):** négy összetevőhöz aránytalan.
+- **Prometheus és riasztáskezelő élesben:** a K-16 szerint fölösleges teher egy nem üzemkritikus rendszernél.
 
 ## Következmények
-- A platform havidíjas; a költség a példányok méretétől és számától függ, havonta felülvizsgáljuk.
-- A szolgáltató az Egyesült Államokban bejegyzett; az adatfeldolgozói szerződést és az adattovábbítás
-  jogalapját az adatvédelmi tisztviselő vizsgálja (K-15).
-- A riasztások küszöbei technikai javaslatok, amíg a K-16 el nem dől.
+- A gép operációs rendszerének frissítése, a tűzfal (csak 80 és 443) és a lemez figyelése a gép gazdájáé.
+- Előnézeti környezet nincs: a változásokat a CI és a helyi `docker compose --profile teljes` ellenőrzi.
+- A mentések nőnek: a lemezhelyet és a gépen kívüli másolatot figyelni kell.
+- Az örökre megőrzött mentésekben személyes adat is van, az adatbázisból már törölt is; ezt a K-18 rögzíti.

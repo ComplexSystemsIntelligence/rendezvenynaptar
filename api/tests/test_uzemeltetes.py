@@ -3,6 +3,7 @@
 import io
 import json
 import logging
+import re
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -280,7 +281,6 @@ def test_riasztasok_csak_letezo_metrikakra_hivatkoznak():
     kezikonyv = (GYOKER / "docs" / "uzemeltetes.md").read_text(encoding="utf-8")
     osszes = [sz for csoport in szabalyok["groups"] for sz in csoport["rules"]]
     assert len(osszes) >= 4
-    import re
 
     for sz in osszes:
         hasznalt = set(re.findall(r"\b(rn_[a-z_]+|up)\b", sz["expr"]))
@@ -301,3 +301,41 @@ def test_riasztasok_csak_letezo_metrikakra_hivatkoznak():
 def test_platform_adatbazis_cime(kapott, vart):
     """REQ-306: a felügyelt adatbázis `postgres://` címe a telepített psycopg meghajtóval működik."""
     assert config.sqlalchemy_cim(kapott) == vart
+
+
+# --- REQ-308, REQ-309: éles telepítés egy virtuális gépen -----------------------------------------------
+
+
+@pytest.fixture
+def eles_compose():
+    return yaml.safe_load((GYOKER / "compose.eles.yaml").read_text(encoding="utf-8"))
+
+
+@pytest.mark.db_nelkul
+def test_req308_eles_compose_szolgaltatasok(eles_compose):
+    """REQ-308: minden összetevő benne van, leállás után újraindul; kívülről csak a Caddy érhető el (80, 443);
+    az adatbázisnak nincs kifelé nyitott portja; az alkalmazás éles módban, OIDC-vel indul."""
+    sz = eles_compose["services"]
+    assert {"db", "api", "munkas", "web", "caddy", "mentes"} <= set(sz)
+    assert all(s.get("restart") == "unless-stopped" for s in sz.values())
+    nyitott = {nev for nev, s in sz.items() if s.get("ports")}
+    assert nyitott == {"caddy"} and sz["caddy"]["ports"] == ["80:80", "443:443"]
+    assert sz["api"]["environment"]["ENV"] == "eles" and sz["api"]["environment"]["AUTH_MODE"] == "oidc"
+    assert sz["munkas"]["command"] == ["python", "-m", "app.munkas"]
+
+
+@pytest.mark.db_nelkul
+def test_req308_titok_nincs_a_leirasban(eles_compose):
+    """REQ-308, NFR-07: a titkok csak változóként szerepelnek, kötelező értékkel (${…:?})."""
+    kornyezet = eles_compose["services"]["api"]["environment"]
+    for kulcs in ("SECRET_KEY", "OIDC_TITOK"):
+        assert kornyezet[kulcs].startswith("${") and ":?" in kornyezet[kulcs]
+    assert ":?" in kornyezet["DATABASE_URL"]
+
+
+@pytest.mark.db_nelkul
+def test_req309_napi_mentes_torles_nelkul(eles_compose):
+    """REQ-309, K-17: naponta egy dátumozott logikai mentés; a mentés szolgáltatás nem töröl fájlt."""
+    parancs = "\n".join(eles_compose["services"]["mentes"]["command"])
+    assert "pg_dump" in parancs and "-Fc" in parancs and "date -u" in parancs and "sleep 86400" in parancs
+    assert not re.search(r"\brm\b|find .*-delete", parancs)

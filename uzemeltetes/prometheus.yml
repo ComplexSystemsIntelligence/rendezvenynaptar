@@ -1,5 +1,5 @@
 # Helyi megfigyelés a riasztások kipróbálásához (docker compose --profile megfigyeles up -d).
-# Élesben a platform vagy egy külső szolgáltatás gyűjt; a szabályok ugyanazok.
+# Élesben nincs megfigyelő kiszolgáló (K-16); a szabályok helyben, igény szerint futtathatók.
 global:
   scrape_interval: 15s
   evaluation_interval: 15s

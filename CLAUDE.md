@@ -64,5 +64,5 @@ Projektleírás: @docs/mintaprojekt.md · Alapelvek: @docs/alapelvek.md
 - Élő: `/api/health` (adatbázis nélkül) · kész: `/api/ready` (adatbázis és séma) · metrikák: `/api/metrics` (csak METRIKA_TOKEN-nel)
 - Naplózás csak a `logging` modullal, `extra=` mezőkkel; élesben JSON, kérésazonosítóval. Útvonal mintát, nem konkrét értéket naplózz; személyes adatot soha (NFR-03)
 - Új riasztási szabályhoz teendő kell a docs/uzemeltetes.md-ben (a test_uzemeltetes.py ellenőrzi)
-- Nagyobb migráció előtt: `make visszaallitas-proba`
+- Éles telepítés: compose.eles.yaml egy virtuális gépen (K-15); a titkok a gépen, a .env.eles-ben. Nagyobb migráció előtt: `make visszaallitas-proba`
 - Az ágensnek nincs éles hozzáférése: éles adatbázison, titokkal, telepítéssel ember dolgozik. Naplót csak kiexportálva, átnézés után kapsz

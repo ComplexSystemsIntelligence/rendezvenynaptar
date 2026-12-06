@@ -12,3 +12,5 @@ dist/
 
 # Háttérdokumentumok helyi tára (REQ-207)
 api/tar/
+!.env.eles.example
+mentesek/
