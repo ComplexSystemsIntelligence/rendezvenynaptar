@@ -1,6 +1,6 @@
 # Üzemeltetési kézikönyv
 
-A rendezvénynaptár élesítése és üzemeltetése (15. modul, SPEC 004, ADR-0008). A rendszer egy virtuális gépen, Docker Compose-zal fut (K-15). Nem üzemkritikus (K-16): nincs ügyelet és vállalt szolgáltatási szint, a hibákat munkaidőben kezeljük. A riasztási szabályok (`uzemeltetes/riasztasok.yml`) „teendo” címkéje ennek a dokumentumnak az R-szakaszaira mutat; ugyanezek a teendők érvényesek, ha a hibát a napi ellenőrzés vagy egy felhasználó jelzi.
+A rendezvénynaptár élesítése és üzemeltetése (16. modul, SPEC 004, ADR-0008). A rendszer egy virtuális gépen, Docker Compose-zal fut (K-15). Nem üzemkritikus (K-16): nincs ügyelet és vállalt szolgáltatási szint, a hibákat munkaidőben kezeljük. A riasztási szabályok (`uzemeltetes/riasztasok.yml`) „teendo” címkéje ennek a dokumentumnak az R-szakaszaira mutat; ugyanezek a teendők érvényesek, ha a hibát a napi ellenőrzés vagy egy felhasználó jelzi.
 
 ## Környezetek
 

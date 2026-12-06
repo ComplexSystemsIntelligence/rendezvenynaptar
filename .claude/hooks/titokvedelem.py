@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse-hook (Edit|Write|MultiEdit): titok nem kerülhet a tárolóba (13. modul, docs/biztonsag.md).
+"""PreToolUse-hook (Edit|Write|MultiEdit): titok nem kerülhet a tárolóba (14. modul, docs/biztonsag.md).
 
 Ha a beírt szöveg ismert titokformátumot tartalmaz (privát kulcs, felhőszolgáltatói vagy API-kulcs,
 GitHub-token), vagy a fájl egy valódi környezeti fájl (.env, .env.eles), a hook megtagadja a műveletet.

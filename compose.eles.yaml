@@ -1,4 +1,4 @@
-# Éles telepítés egy virtuális gépen (15. modul, ADR-0008, K-15 döntése: virtuális gép).
+# Éles telepítés egy virtuális gépen (16. modul, ADR-0008, K-15 döntése: virtuális gép).
 #
 # Első indítás a gépen (Docker és Docker Compose telepítve, a tároló klónozva):
 #   cp .env.eles.example .env.eles   # és kitöltés: tartomány, titkok, OIDC, SMTP

@@ -1,4 +1,4 @@
-# Statikus biztonsági elemzés (13. modul): CodeQL a Python- és a TypeScript-kódon.
+# Statikus biztonsági elemzés (14. modul): CodeQL a Python- és a TypeScript-kódon.
 # Az eredmény a tároló Security lapjára kerül; a pull requestben megjegyzésként jelenik meg.
 name: CodeQL
 

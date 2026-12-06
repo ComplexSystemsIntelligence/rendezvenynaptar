@@ -30,12 +30,12 @@ belőle – ezt a megvalósítás közben vettük észre; a szerződés módosí
 | REQ-010 | M | lefedve | test_igenyek.py |  |
 | REQ-011 | M | lefedve | test_mediaigenyek.py |  |
 | REQ-020 | M | lefedve | test_allapotgep.py, test_bekuldes.py |  |
-| REQ-021 | M | részleges | test_bekuldes.py | értesítés interfészen át tesztelve; valódi e-mail-küldés a 10. modulban |
+| REQ-021 | M | részleges | test_bekuldes.py | értesítés interfészen át tesztelve; valódi e-mail-küldés a 11. modulban |
 | REQ-022 | M | lefedve | test_allapotgep.py, test_bekuldes.py, test_modositas.py |  |
 | REQ-023 | M | lefedve | test_allapotgep.py, test_jovahagyas.py |  |
 | REQ-024 | M | lefedve | test_allapotgep.py, test_jovahagyas.py |  |
 | REQ-025 | M | lefedve | test_jovahagyas.py |  |
-| REQ-026 | S | kivétel |  | emlékeztető háttérfeladattal – 10. modul |
+| REQ-026 | S | kivétel |  | emlékeztető háttérfeladattal – 11. modul |
 | REQ-027 | M | lefedve | test_allapotgep.py, test_lemondas.py, test_mediaigenyek.py, test_nyilvanos.py |  |
 | REQ-028 | S | részleges | test_modositas.py | a K-05 döntésére vár; addig a jóváhagyott rendezvény csak megjegyzésben módosítható |
 | REQ-030 | M | lefedve | test_mediaigenyek.py |  |
@@ -43,8 +43,8 @@ belőle – ezt a megvalósítás közben vettük észre; a szerződés módosí
 | REQ-040 | M | lefedve | test_nyilvanos.py |  |
 | REQ-041 | M | lefedve | test_nyilvanos.py |  |
 | REQ-042 | M | lefedve | test_lathatosag.py, test_nyilvanos.py |  |
-| REQ-043 | M | részleges | test_nyilvanos.py | az egységszűrés API-része tesztelve; a lista- és havi nézet a 9. modulban |
-| REQ-050 | M | részleges | test_azonositas.py, test_migracio.py | fejlesztői azonosítás tesztelve; az OpenID Connect-folyamat a 10. modulban |
+| REQ-043 | M | részleges | test_nyilvanos.py | az egységszűrés API-része tesztelve; a lista- és havi nézet a 10. modulban |
+| REQ-050 | M | részleges | test_azonositas.py, test_migracio.py | fejlesztői azonosítás tesztelve; az OpenID Connect-folyamat a 11. modulban |
 | REQ-051 | M | lefedve | test_migracio.py, test_szerepkorok.py |  |
 
 ## MI-közreműködés

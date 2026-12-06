@@ -8,7 +8,7 @@ készülnek. Az ágensek hajlamosak a végpontokat a megvalósítás közben „
 ## Döntés
 Az API szerződése a kézzel szerkesztett, verziókezelt `docs/api/openapi.yaml` (OpenAPI 3.1). A backend
 megvalósítása ehhez igazodik; egy szerződésteszt a FastAPI által generált sémát összeveti a fájllal
-(útvonalak, metódusok, állapotkódok, sémanevek). A kliensek típusai a fájlból generálódnak (9. modul).
+(útvonalak, metódusok, állapotkódok, sémanevek). A kliensek típusai a fájlból generálódnak (10. modul).
 A szerződés módosítása pull requestben, a SPEC-hez hasonló jóváhagyással történik.
 
 ## Megfontolt alternatívák

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stop-hook: a „kész” állítás futtatható ellenőrzéshez kötése (12. modul).
+"""Stop-hook: a „kész” állítás futtatható ellenőrzéshez kötése (13. modul).
 
 Amikor az ágens befejezné a munkát, és a munkakönyvtárban változás van, lefuttatja a gyors ellenőrzéseket
 (ruff és az adatbázis nélküli tesztek az api/ alatt; típusellenőrzés és Vitest a web/ alatt). Ha valami

@@ -5,7 +5,7 @@
         └──────visszavonas───────┘
     piszkozat, kozzetett ──lemondas──▶ lemondott
 
-A korábbi, jóváhagyásos változat (öt állapot, REQ-020…025) az m10-dontesek címkén olvasható.
+A korábbi, jóváhagyásos változat (öt állapot, REQ-020…025) az m11-dontesek címkén olvasható.
 """
 
 import enum

@@ -11,7 +11,7 @@ ugyanazt az adatot olvassa.
 Egyetlen telepíthető FastAPI-alkalmazás (moduláris monolit), belső modulokra bontva:
 `rendezvenyek`, `igenyek`, `jovahagyas`, `kozzetetel`, `jogosultsag`. A modulok csak egymás
 szolgáltatásrétegén keresztül hívják egymást, a másik modul tábláit közvetlenül nem érik el.
-Az értesítések és emlékeztetők háttérfeladatként, ugyanabból a kódbázisból futnak (10. modul).
+Az értesítések és emlékeztetők háttérfeladatként, ugyanabból a kódbázisból futnak (11. modul).
 
 ## Megfontolt alternatívák
 - **Mikroszolgáltatások** (külön szolgáltatás a rendezvényeknek, értesítéseknek, közzétételnek): független
@@ -23,7 +23,7 @@ Az értesítések és emlékeztetők háttérfeladatként, ugyanabból a kódbá
 
 ## Következmények
 - Egy telepítési egység, egy adatbázis, egyszerű helyi fejlesztés és CI.
-- A modulhatárokat kódellenőrzés védi (import-szabály a kódelemzőben, 13. modul); ha később egy modult
+- A modulhatárokat kódellenőrzés védi (import-szabály a kódelemzőben, 14. modul); ha később egy modult
   ki kell emelni, a szolgáltatásréteg a természetes vágási pont.
 
 ## MI-közreműködés

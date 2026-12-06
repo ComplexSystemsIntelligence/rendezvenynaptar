@@ -12,7 +12,7 @@ rendezvény elmarad vagy megváltozik.
 Benne: PWA (manifest, service worker, offline olvasás), Expo-alkalmazás (lista, campusszűrő, részletek,
 követés), push-feliratkozás bejelentkezés nélkül, push-küldés az Expo szolgáltatásán át.
 Nem része: bejelentkezés és szerkesztés mobilon (a webes felület reszponzív), webes push a PWA-ban,
-az alkalmazásbolti közzététel (kézi lépés, a 11. fejezet leírja).
+az alkalmazásbolti közzététel (kézi lépés, a 12. fejezet leírja).
 
 ## 3. Követelmények
 - REQ-401 [M] A webes felület telepíthető: manifest (magyar név, ikonok 192 és 512 képpontban, önálló megjelenítés) és service worker.

@@ -22,7 +22,7 @@ elérhető, a felhasználó vár, vagy az állapotváltás is elbukik.
 ## Következmények
 - Az értesítés legalább egyszer megy el; egy ritka hibánál (küldés után, a véglegesítés előtt leálló munkás)
   kétszer is elmehet – e-mailnél ez elfogadható.
-- Kell egy második futó folyamat (a 15. modul telepítési leírásában).
+- Kell egy második futó folyamat (a 16. modul telepítési leírásában).
 
 ## MI-közreműködés
 A tervezetet Claude Code készítette; az alternatívák közül a döntést ember hozta. Jóváhagyta: dr. Abonyi János.

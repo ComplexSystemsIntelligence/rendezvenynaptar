@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse-hook (Edit|Write|MultiEdit): a specifikáció jóváhagyását emberi döntéshez köti (16. modul).
+"""PreToolUse-hook (Edit|Write|MultiEdit): a specifikáció jóváhagyását emberi döntéshez köti (17. modul).
 
 A CLAUDE.md szabálya szerint egy SPEC.md jóváhagyott állapotát csak ember állíthatja be. A CLAUDE.md
 azonban kérés, nem garancia; ez a hook kikényszeríti. Ha egy specs/*/SPEC.md módosítása után több

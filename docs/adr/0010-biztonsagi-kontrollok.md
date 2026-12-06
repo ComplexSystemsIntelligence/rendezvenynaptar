@@ -9,7 +9,7 @@ réteg közül legalább egynek meg kell fognia.
 
 ## Döntés
 Mélységi védelem, a hiba keletkezéséhez közeli rétegektől a kiadásig:
-1. **Az ágens munkája közben:** PreToolUse-hookok – tesztvédelem (12. modul) és titokvédelem; a „kész” hook a
+1. **Az ágens munkája közben:** PreToolUse-hookok – tesztvédelem (13. modul) és titokvédelem; a „kész” hook a
    gyors kört (ruff, mypy, adatbázis nélküli tesztek) futtatja.
 2. **A pull requesten:** CI-kapu (ADR-0007) mypy-jal; titokkeresés a teljes előzményen (gitleaks); CodeQL;
    tájékoztató Claude-átnézés és szükség szerint `/security-review`; emberi átnézés.

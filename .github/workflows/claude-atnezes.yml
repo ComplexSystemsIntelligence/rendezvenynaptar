@@ -1,4 +1,4 @@
-# Tájékoztató átnézés Claude-dal (14. modul, ADR-0007). A megjegyzés tanács, nem kapu:
+# Tájékoztató átnézés Claude-dal (15. modul, ADR-0007). A megjegyzés tanács, nem kapu:
 # a jóváhagyás és az összefésülés emberi döntés. Az ágens nem ír a tárolóba, nem futtat telepítést.
 # Előfeltétel: ANTHROPIC_API_KEY titok a tároló beállításaiban; ha nincs, a feladat kimarad.
 name: Claude-átnézés

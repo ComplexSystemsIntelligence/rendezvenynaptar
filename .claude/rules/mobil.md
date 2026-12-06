@@ -5,7 +5,7 @@ paths:
   - "api/app/modulok/push/**"
 ---
 
-# Mobil (11. modul, SPEC 005, ADR-0009)
+# Mobil (12. modul, SPEC 005, ADR-0009)
 
 - A service worker döntései a web/src/pwa/strategia.ts-ben, tesztelve; bejelentkezett vagy módosító kérést soha ne gyorsítótárazz
 - A mobilalkalmazás (mobile/) csak a nyilvános API-t használja; függőséget `npx expo install`-lal vagy az SDK bundledNativeModules szerinti változattal adj hozzá

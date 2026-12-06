@@ -1,4 +1,4 @@
-# Tesztelési stratégia (12. modul)
+# Tesztelési stratégia (13. modul)
 
 A tesztek két szerepet töltenek be: minőségbiztosítást és irányítást – az ágens a „kész” állítást
 futtatható ellenőrzéshez köti. Ezért szabályozzuk, mit tesztelünk melyik szinten, és ki módosíthat egy
@@ -20,8 +20,8 @@ szemben futó komponensintegrációs teszteken; néhány végponttól végpontig
 ## Mérőszámok
 
 - **Követelmény-lefedettség:** minden [M] követelményhez van hivatkozott teszt (`test_lefedettseg.py` őrzi).
-- **Kódlefedettség (ág):** 98,7% a 12. modulban; küszöb 95% (`pyproject.toml`). A cél nem a szám, hanem a
-  lefedetlen sorok átnézése: a 12. modulban így derült ki három halott függvény a változáskérés után.
+- **Kódlefedettség (ág):** 98,7% a 13. modulban; küszöb 95% (`pyproject.toml`). A cél nem a szám, hanem a
+  lefedetlen sorok átnézése: a 13. modulban így derült ki három halott függvény a változáskérés után.
 - **Mutációs pontszám:** `make mutacio` a munkanap-, az állapotgép- és az iCal-modulra. Első futás:
   258 vizsgált mutánsból 216 elpusztult (83,7%); a pótlólagos tesztek után 255. A maradék 3 egyenértékű
   mutáns (a kód viselkedése nem változik): `husvetvasarnap` – `(b+9)//25`, `-15 mod 30`, `-8*m` a hónapnál.

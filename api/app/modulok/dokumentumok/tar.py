@@ -1,5 +1,5 @@
 """Fájltár a háttérdokumentumokhoz. Helyben egy könyvtár (DOKUMENTUM_TAR); élesben objektumtár
-(15. modul) – ugyanezzel a kis felülettel. A fájl neve a tárban véletlen kulcs, nem a felhasználó által
+(16. modul) – ugyanezzel a kis felülettel. A fájl neve a tárban véletlen kulcs, nem a felhasználó által
 adott név, így útvonal-manipulációra (../) nincs lehetőség."""
 
 import secrets

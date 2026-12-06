@@ -1,6 +1,6 @@
-# Kiadás (14. modul): egy GitHub-kiadás közzétételekor a konténerképek a kiadás címkéjével
+# Kiadás (15. modul): egy GitHub-kiadás közzétételekor a konténerképek a kiadás címkéjével
 # (például v1.2.0) is felkerülnek, és a kiadáshoz csatolódik a követelmény–teszt tábla.
-# A kiadást ember hozza létre és hagyja jóvá; az éles telepítés a 15. modul témája.
+# A kiadást ember hozza létre és hagyja jóvá; az éles telepítés a 16. modul témája.
 name: Kiadás
 
 on:
@@ -38,7 +38,7 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-      # Szoftverjegyzék (SBOM, 13. modul): a kép összes összetevője SPDX-formátumban, a kiadáshoz csatolva
+      # Szoftverjegyzék (SBOM, 14. modul): a kép összes összetevője SPDX-formátumban, a kiadáshoz csatolva
       - uses: anchore/sbom-action@v0.24.0
         with:
           image: ghcr.io/${{ github.repository_owner }}/rendezvenynaptar-${{ matrix.resz }}:${{ github.event.release.tag_name }}

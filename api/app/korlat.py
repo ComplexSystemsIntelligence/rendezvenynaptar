@@ -1,7 +1,7 @@
 """A nyilvános API sebességkorlátja (NFR-04): kliensenkénti tokenvödör, memóriában.
 
 Egy példánynál ez elég; több példány mögött a korlátot a fordított proxy vagy egy közös tár
-(például Redis) adja – ez a 15. modul döntése.
+(például Redis) adja – ez a 16. modul döntése.
 A távoli MCP-végpontra (/mcp, REQ-122) is vonatkozik.
 Túllépéskor 429, RFC 9457 hibával és Retry-After fejléccel."""
 

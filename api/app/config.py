@@ -23,7 +23,7 @@ class Beallitasok:
     database_url: str
     secret_key: str
     munkamenet_perc: int = 480
-    # Értesítések (10. modul). SMTP nélkül a munkás csak naplóz.
+    # Értesítések (11. modul). SMTP nélkül a munkás csak naplóz.
     smtp_gazda: str | None = None
     smtp_port: int = 25
     smtp_felado: str = "rendezvenynaptar@uni-pannon.hu"
@@ -34,13 +34,13 @@ class Beallitasok:
     nyilvanos_korlat_perc: int = 120
     # Beágyazás (widget): K-08 szerint bárhonnan (*); vesszővel felsorolt eredetekre szűkíthető
     cors_eredetek: tuple[str, ...] = ("*",)
-    # Háttérdokumentumok fájltára (REQ-207); élesben objektumtár (15. modul)
+    # Háttérdokumentumok fájltára (REQ-207); élesben objektumtár (16. modul)
     dokumentum_tar: str = "./tar"
     # OpenID Connect (ADR-0003)
     oidc_kiado: str | None = None
     oidc_kliens: str | None = None
     oidc_titok: str | None = None
-    # Üzemeltetés (15. modul, SPEC 004): naplóformátum (json élesben) és a metrikavégpont tokenje
+    # Üzemeltetés (16. modul, SPEC 004): naplóformátum (json élesben) és a metrikavégpont tokenje
     naplo_formatum: str = "szoveg"
     naplo_szint: str = "INFO"
     metrika_token: str | None = None

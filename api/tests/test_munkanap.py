@@ -47,7 +47,7 @@ def test_k12_2027_husvet_es_unnepek_athelyezesek_nelkul():
     assert not munkanap(date(2027, 3, 29))  # húsvéthétfő 2027
 
 
-# --- A mutációs tesztelés túlélőire írt tesztek (12. modul) ---
+# --- A mutációs tesztelés túlélőire írt tesztek (13. modul) ---
 
 HUSVET = {
     2000: date(2000, 4, 23),

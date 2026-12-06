@@ -1,4 +1,4 @@
-# Folyamatos integráció (14. modul, ADR-0007). Minden pull requesten és a main ágon:
+# Folyamatos integráció (15. modul, ADR-0007). Minden pull requesten és a main ágon:
 # statikus ellenőrzés, tesztek valódi PostgreSQL-lel, végponttól végpontig, konténerképek.
 # Ez a kapu: a main ágra csak zöld ellenőrzéssel kerülhet kód (ágvédelem a tároló beállításaiban).
 name: Ellenőrzés
@@ -205,7 +205,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.resz }}
           cache-to: type=gha,mode=max,scope=${{ matrix.resz }}
-      - name: A felület képe elindul, és az API címét a környezetből veszi (15. modul)
+      - name: A felület képe elindul, és az API címét a környezetből veszi (16. modul)
         if: matrix.resz == 'web'
         run: |
           kep=$(echo "${{ steps.meta.outputs.tags }}" | head -n1)
@@ -213,7 +213,7 @@ jobs:
           sleep 2
           curl -fsS http://localhost:8080/ | grep -q '<div id="root">'
           docker exec web grep -q "proxy_pass http://127.0.0.1:8000;" /etc/nginx/conf.d/default.conf
-          # 13. modul: a biztonsági fejlécek minden válaszban ott vannak (az index.html-ben és a fájlokon is)
+          # 14. modul: a biztonsági fejlécek minden válaszban ott vannak (az index.html-ben és a fájlokon is)
           for ut in / /manifest.webmanifest /sw.js; do
             curl -fsSI "http://localhost:8080$ut" | grep -qi "^content-security-policy: default-src 'self'"
             curl -fsSI "http://localhost:8080$ut" | grep -qi "^x-content-type-options: nosniff"

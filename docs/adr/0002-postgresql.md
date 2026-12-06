@@ -8,7 +8,7 @@ Az adatok erősen kapcsolódnak (rendezvény – egység – felelős – igény
 
 ## Döntés
 PostgreSQL 17, SQLAlchemy 2 ORM-mel és Alembic-migrációkkal. Az időpontok `timestamptz` típusúak (UTC-ben
-tárolva). Helyi fejlesztéshez Docker Compose, felhőben felügyelt PostgreSQL (15. modul).
+tárolva). Helyi fejlesztéshez Docker Compose, felhőben felügyelt PostgreSQL (16. modul).
 
 ## Megfontolt alternatívák
 - **SQLite**: egyszerű, fájlalapú – de az egyidejű írás és a felhős üzemeltetés korlátozott; a tesztekben

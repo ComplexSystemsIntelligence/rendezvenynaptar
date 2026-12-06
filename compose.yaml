@@ -1,7 +1,7 @@
 # Helyi fejlesztés: docker compose up -d (adatbázis és levélfogó).
-# A teljes rendszer konténerben (14. modul): docker compose --profile teljes up -d --build
+# A teljes rendszer konténerben (15. modul): docker compose --profile teljes up -d --build
 #   majd egyszer: docker compose run --rm api alembic upgrade head  ·  felület: http://localhost:8080
-# Megfigyelés (15. modul): --profile megfigyeles hozzáadásával Prometheus a riasztási szabályokkal
+# Megfigyelés (16. modul): --profile megfigyeles hozzáadásával Prometheus a riasztási szabályokkal
 services:
   db:
     image: postgres:17
@@ -29,13 +29,13 @@ services:
     build: ./api
     image: ghcr.io/complexsystemsintelligence/rendezvenynaptar-api:helyi
     environment:
-      ENV: fejlesztes            # helyi kipróbálás; élesben ENV=eles, AUTH_MODE=oidc (15. modul)
+      ENV: fejlesztes            # helyi kipróbálás; élesben ENV=eles, AUTH_MODE=oidc (16. modul)
       AUTH_MODE: fejlesztoi
       SECRET_KEY: helyi-kontener-titok
       DATABASE_URL: postgresql+psycopg://rendezveny:fejlesztoi-jelszo@db:5432/rendezveny
       SMTP_GAZDA: mail
       SMTP_PORT: "1025"
-      NAPLO_FORMATUM: json          # mint élesben (15. modul): docker compose logs api
+      NAPLO_FORMATUM: json          # mint élesben (16. modul): docker compose logs api
       METRIKA_TOKEN: helyi-metrika-token-csak-fejleszteshez   # a megfigyeles profil Prometheusa olvassa
     ports:
       - "8000:8000"
@@ -64,7 +64,7 @@ services:
     depends_on:
       - api
   prometheus:
-    # Riasztások helyi kipróbálása (15. modul): docker compose --profile teljes --profile megfigyeles up -d
+    # Riasztások helyi kipróbálása (16. modul): docker compose --profile teljes --profile megfigyeles up -d
     # Felület: http://localhost:9090/alerts · a szabályok: uzemeltetes/riasztasok.yml
     profiles: [megfigyeles]
     image: prom/prometheus:v3.13.5

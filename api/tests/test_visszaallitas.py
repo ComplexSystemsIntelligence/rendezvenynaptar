@@ -1,4 +1,4 @@
-"""Mentés–visszaállítás próba (15. modul, SPEC 004)."""
+"""Mentés–visszaállítás próba (16. modul, SPEC 004)."""
 
 import os
 import re

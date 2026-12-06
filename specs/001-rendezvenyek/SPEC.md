@@ -3,7 +3,7 @@
 Állapot: **mintamegoldás – tervezet (J1-re vár)** · **Részben felváltotta: SPEC 003 (2026-12-05)** · Módosítva: 2026-12-05 (K-03 döntés, REQ-006, REQ-043 típusszűrés) · Jóváhagyta: –
 Kockázati osztály: **R2** (szerepkörök és jogosultságok, személyes adat) · Kapcsolódó jegy: –
 
-> Ez a fájl a tankönyv 6. gyakorlatának mintamegoldása. A számok és határidők egy része
+> Ez a fájl a tankönyv 7. gyakorlatának mintamegoldása. A számok és határidők egy része
 > javaslat; ezek a Nyitott kérdések között, felelőssel szerepelnek. Saját projektben a
 > termékgazda dönt róluk.
 
@@ -34,7 +34,7 @@ rendszeren keresztül jelenik meg a honlapon.
 - ismétlődő rendezvények;
 - hírlevél-integráció (K-06);
 - a rendezvényleírás többnyelvűsége (a felület magyar és angol, a leírás egynyelvű);
-- push értesítés és iCal-előfizetés (a 10–11. modul önálló specifikációja).
+- push értesítés és iCal-előfizetés (a 10–12. modul önálló specifikációja).
 
 ## 4. Szereplők és forgatókönyvek
 
@@ -129,7 +129,7 @@ bármely állapotból → lemondott.
 
 ## 8. Érintett komponensek és interfészek
 
-Új rendszer; a részletes terv a PLAN.md dolga (7. modul). Ismert interfészek: egyetemi OpenID Connect-azonosítás;
+Új rendszer; a részletes terv a PLAN.md dolga (8. modul). Ismert interfészek: egyetemi OpenID Connect-azonosítás;
 e-mail-küldés (SMTP vagy szolgáltatás); nyilvános REST API a honlapnak és a mobilnak (`/api/public/events`).
 
 ## 9. Nyitott kérdések
@@ -145,7 +145,7 @@ e-mail-küldés (SMTP vagy szolgáltatás); nyilvános REST API a honlapnak és 
 
 ## 10. Végponttól végpontig ellenőrzés
 
-1. `make e2e` (a 9. modultól): a szervező felvesz egy nyilvános rendezvényt fotósigénnyel, beküldi;
+1. `make e2e` (a 10. modultól): a szervező felvesz egy nyilvános rendezvényt fotósigénnyel, beküldi;
    a jóváhagyó jóváhagyja; a rendezvény megjelenik a nyilvános naptárban és a `/api/public/events` válaszában;
    a fotósigény megjelenik a kommunikációs feladatlistán.
 2. Ugyanez egyetemi belső rendezvénnyel: a bejelentkezés nélküli nézetben és a nyilvános API-ban nem jelenik meg.

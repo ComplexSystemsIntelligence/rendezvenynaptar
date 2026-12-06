@@ -1,4 +1,4 @@
-# Ütemezett, csak olvasó ellenőrzés az éles környezeten (15. modul, docs/uzemeltetes.md).
+# Ütemezett, csak olvasó ellenőrzés az éles környezeten (16. modul, docs/uzemeltetes.md).
 # Az ELES_URL a tároló változója (Settings → Variables); amíg nincs beállítva, a feladat kimarad.
 # Titkot nem használ, a tárolóba nem ír: a hibás futásról a GitHub értesíti a feliratkozottakat.
 name: Éles ellenőrzés

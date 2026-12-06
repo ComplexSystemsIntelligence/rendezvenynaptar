@@ -1,4 +1,4 @@
-"""Metrikák Prometheus-formátumban (15. modul, SPEC 004).
+"""Metrikák Prometheus-formátumban (16. modul, SPEC 004).
 
 A négy „aranyjel” közül a kérésekre a latenciát, a forgalmat és a hibát mérjük (`rn_keresek_*`); a
 telítettséget itt a kimenő értesítések sora jelzi: ha a sor nő, vagy a legrégebbi függő értesítés egyre

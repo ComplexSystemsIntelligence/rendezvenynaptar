@@ -1,9 +1,9 @@
-# Kiadás és visszaállítás (14. modul, ADR-0007)
+# Kiadás és visszaállítás (15. modul, ADR-0007)
 
 ## Verziózás
 Szemantikus verziózás (MAJOR.MINOR.PATCH): MAJOR, ha a nyilvános API vagy a szerződés nem visszafelé kompatibilis
 módon változik (például a 0.5.0-s szerződés a közös karbantartásnál); MINOR új funkciónál; PATCH javításnál.
-A tankönyv modulcímkéi (`m12-kesz` stb.) ettől függetlenek: oktatási állapotokat jelölnek.
+A tankönyv modulcímkéi (`m13-kesz` stb.) ettől függetlenek: oktatási állapotokat jelölnek.
 
 ## Kiadás lépései
 1. A main ág zöld (Ellenőrzés munkafolyamat), és a szerződés verziója a `docs/api/openapi.yaml`-ban a megfelelő.

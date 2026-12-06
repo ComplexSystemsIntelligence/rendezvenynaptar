@@ -2,7 +2,7 @@
 
 Miért outbox? Ha a kérés közben közvetlenül e-mailt küldenénk, egy későbbi hiba miatt visszagörgetett
 tranzakció után is elmenne a levél – vagy fordítva: a levélküldő lassúsága a felhasználót várakoztatná.
-Így az értesítés pontosan akkor létezik, amikor az állapotváltás is (10. modul, ADR-0005).
+Így az értesítés pontosan akkor létezik, amikor az állapotváltás is (11. modul, ADR-0005).
 A naplóba címzett nem kerül (NFR-03)."""
 
 import logging

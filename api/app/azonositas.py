@@ -1,6 +1,6 @@
 """Azonosítás: munkamenet-süti (ADR-0003).
 
-Az OpenID Connect-bejelentkezés a 10. modulban készül; addig a fejlesztői mód
+Az OpenID Connect-bejelentkezés a 11. modulban készül; addig a fejlesztői mód
 (`AUTH_MODE=fejlesztoi`) egy rejtett végponttal ad munkamenetet a tesztfelhasználóknak.
 Élesben ez a mód nem indítható (config.Beallitasok.ellenoriz).
 """

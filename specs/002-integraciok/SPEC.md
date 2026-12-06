@@ -11,7 +11,7 @@ az egyetemi azonosítással lépnek be.
 ## 2. Hatókör és nem cél
 Hatókör: e-mail-értesítések háttérfolyamattal; emlékeztető (REQ-026); iCal-előfizetés; beágyazható
 naptár (widget); csak olvasó MCP-szerver; OpenID Connect-bejelentkezés. **Nem cél:** push értesítés
-(11. modul), kétirányú naptárszinkron, hírlevél (K-06).
+(12. modul), kétirányú naptárszinkron, hírlevél (K-06).
 
 ## 3. Követelmények (EARS, MoSCoW)
 - REQ-090 [M] Amikor a rendszer értesítést állít elő, azt az állapotváltással azonos tranzakcióban rögzíti, és egy háttérfolyamat küldi el; sikertelen küldésnél legfeljebb hat alkalommal, növekvő várakozással újrapróbálja.

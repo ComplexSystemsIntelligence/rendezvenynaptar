@@ -1,4 +1,4 @@
-# Függőségfrissítések hetente, csoportosítva (14. modul). A frissítés pull requestként érkezik,
+# Függőségfrissítések hetente, csoportosítva (15. modul). A frissítés pull requestként érkezik,
 # és ugyanazon a CI-kapun megy át, mint bármely más változás.
 # A futtatókörnyezetek (Python, Node.js) fő verzióját kézzel, egy helyen váltjuk (.python-version,
 # package.json, Dockerfile-ok építő és futtató lépcsője együtt) – ezeket a Dependabot nem javasolja.
@@ -34,7 +34,7 @@ updates:
     schedule: { interval: weekly }
     groups:
       mobil: { patterns: ["*"] }
-    # Az Expo SDK és a hozzá illő natív modulok együtt, `npx expo install --fix`-szel frissülnek (11. modul)
+    # Az Expo SDK és a hozzá illő natív modulok együtt, `npx expo install --fix`-szel frissülnek (12. modul)
     ignore:
       - dependency-name: "expo*"
         update-types: ["version-update:semver-major"]

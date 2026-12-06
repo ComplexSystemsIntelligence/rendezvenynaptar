@@ -76,7 +76,7 @@ def test_req206_szures_temara_es_campusra(sz, rendezveny, monkeypatch):
 
 @pytest.mark.db_nelkul
 def test_rfc5545_mutacios_teszt_tuleloi():
-    """A mutációs tesztelés túlélőire írt esetek (12. modul)."""
+    """A mutációs tesztelés túlélőire írt esetek (13. modul)."""
     assert _szoveg("a\r\nb") == "a\\nb", "a CRLF egyetlen sortörés, nem kettő"
     assert _szoveg("a\rb") == "a\\nb"
     sor = "X" * 75

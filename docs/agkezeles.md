@@ -1,4 +1,4 @@
-# Ágkezelés, commitok és pull requestek (5. modul)
+# Ágkezelés, commitok és pull requestek (6. modul)
 
 A tároló a GitHub flow-t követi rövid életű ágakkal. A `main` ág mindig működő, kiadható állapotban van;
 minden változás pull requesten, zöld CI-on és emberi jóváhagyáson át kerül rá. A szabály emberre és ágensre

@@ -27,7 +27,7 @@ app/
   db.py            SQLAlchemy-motor, kérésenkénti munkamenet (DB függőség)
   hibak.py         RFC 9457 Problem Details, magyar mezőhibák
   azonositas.py    munkamenet-süti, fejlesztői bejelentkezés
-  ertesites.py     Ertesito interfész (naplózó / memóriabeli; e-mail a 10. modulban)
+  ertesites.py     Ertesito interfész (naplózó / memóriabeli; e-mail a 11. modulban)
   modulok/
     jogosultsag/   egységek, felhasználók, szerepkörök (REQ-050, REQ-051)
     rendezvenyek/  rögzítés, láthatóság, módosítás, témák, campusok, ütközés (REQ-001…005, REQ-042, REQ-201…205)
@@ -41,7 +41,7 @@ tests/             teszt valódi PostgreSQL-en; szerzodes.py: válaszok mérése
 scripts/lefedettseg.py   követelmény–teszt táblázat
 ```
 
-## Integrációk (10. modul)
+## Integrációk (11. modul)
 
 - **Háttérfolyamat:** `make munkas` – a kimenő értesítések küldése (ADR-0005). Helyben a levelek a Mailpitben:
   http://localhost:8025. A REQ-026 emlékeztető jóváhagyás híján szünetel; új tárgyát a K-11 dönti el
@@ -49,7 +49,7 @@ scripts/lefedettseg.py   követelmény–teszt táblázat
 - **iCal:** `GET /api/public/events.ics?egyseg=…&tema=…&campus=…` (RFC 5545; a `tema` és a `campus` ismételhető,
   bármelyik egyezése elég); listák: `GET /api/public/temak`, `GET /api/public/campusok`.
 - **Beágyazás (K-08):** bárhonnan (`CORS_EREDETEK=*`, csak GET, süti nélkül); `<rn-naptar egyseg="…" tema="3,5" campus="1">`.
-- **Háttérdokumentumok:** `DOKUMENTUM_TAR` könyvtárba kerülnek (véletlen kulccsal); élesben objektumtár (15. modul).
+- **Háttérdokumentumok:** `DOKUMENTUM_TAR` könyvtárba kerülnek (véletlen kulccsal); élesben objektumtár (16. modul).
 - **Sebességkorlát:** a nyilvános API kliensenként percenként `NYILVANOS_KORLAT_PERC` kérést enged (429 + Retry-After).
 - **Egyetemi bejelentkezés:** `AUTH_MODE=oidc` és `OIDC_KIADO`, `OIDC_KLIENS`, `OIDC_TITOK`; útvonalak: `/api/auth/…`.
 - **MCP-szerver:** `app/mcp_szerver.py` – három csak olvasó eszköz (keresés egységre, témára és campusra, részletek,

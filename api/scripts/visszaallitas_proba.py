@@ -1,4 +1,4 @@
-"""Mentés–visszaállítás próba (15. modul, SPEC 004, REQ-305).
+"""Mentés–visszaállítás próba (16. modul, SPEC 004, REQ-305).
 
 Egy mentés csak akkor ér valamit, ha vissza is lehet állítani belőle. A szkript
 

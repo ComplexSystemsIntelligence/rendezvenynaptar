@@ -7,7 +7,7 @@ Moduláris monolit FastAPI-val (ADR-0001), PostgreSQL + SQLAlchemy 2 + Alembic (
 `docs/api/openapi.yaml` szerződést valósítja meg (ADR-0004); a szerződésteszt a generált sémát vele veti
 össze. A jóváhagyási folyamat egy kis, tiszta állapotgép a `jovahagyas` modulban (megengedett átmenetek
 táblázata), minden átmenet tranzakcióban, naplóbejegyzéssel. Az értesítés kezdetben szinkron, egy
-cserélhető `Ertesito` interfész mögött (teszteknél memóriabeli); a háttérfeladatos változat a 10. modulban.
+cserélhető `Ertesito` interfész mögött (teszteknél memóriabeli); a háttérfeladatos változat a 11. modulban.
 
 Elvetett alternatívák: állapotgép-könyvtár (kevés átmenethez fölösleges függőség); adatbázis-triggeres
 napló (nehezebben tesztelhető, a felhasználó azonosítása körülményes).
@@ -31,7 +31,7 @@ időablaka a mai naptól 92 nap; oldalanként legfeljebb 500 elem.
 - Minden teszt neve vagy dokumentációja REQ-azonosítót tartalmaz; a PR-ban követelmény–teszt táblázat.
 
 ## Kockázatok és visszaállítás
-- **Jogosultsági hiba (R2):** minden módosító végpontra szerepkör × egység tesztmátrix; biztonsági átnézés (13. modul).
+- **Jogosultsági hiba (R2):** minden módosító végpontra szerepkör × egység tesztmátrix; biztonsági átnézés (14. modul).
 - **Fejlesztői azonosítási mód élesben (ADR-0003):** induláskor tiltás, ha `ENV=eles`; teszt rá.
 - **Időzóna (REQ-004):** `timestamptz`, ISO 8601 időzónával; teszt az időszámítás-váltás napjára (AC-004a).
 - **Migráció:** minden migráció visszafordítható (`alembic downgrade -1` a CI-ben is lefut).

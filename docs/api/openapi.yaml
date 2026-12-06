@@ -14,8 +14,8 @@ info:
     is rögzíti; témák és campusok (REQ-204…206) a típus helyett, /api/public/temak, /api/public/campusok;
     háttérdokumentumok (REQ-207); a jóváhagyó szerepkör megszűnik. Nem visszafelé kompatibilis.
     0.4.0 (K-03, K-08, K-09 döntései) – rendezvénytípus (REQ-006), szűrés típusra (REQ-043,
-    REQ-101, REQ-110), /api/public/tipusok. 0.3.0 (10. modul, SPEC 002) – iCal-előfizetés, egyetemi bejelentkezés (OIDC),
-    429 a nyilvános API sebességkorlátjánál. 0.2.0 (8. modul) – szerepkör visszavonása (REQ-051, DELETE …/szerepkorok/{szerepkorId});
+    REQ-101, REQ-110), /api/public/tipusok. 0.3.0 (11. modul, SPEC 002) – iCal-előfizetés, egyetemi bejelentkezés (OIDC),
+    429 a nyilvános API sebességkorlátjánál. 0.2.0 (9. modul) – szerepkör visszavonása (REQ-051, DELETE …/szerepkorok/{szerepkorId});
     a kiosztásnál 404 (ismeretlen egység) és 422 (érvénytelen adat).
   license:
     name: MIT

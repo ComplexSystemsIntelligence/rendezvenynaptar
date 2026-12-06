@@ -14,7 +14,7 @@ egy része már „beküldött” vagy „visszaküldött” állapotban áll.
   marad); a felelősséget a teljes napló adja (REQ-202), nem a szerepkör.
 - A `jovahagyo` szerepkör értéke az adatbázisban megmarad (visszafelé kompatibilitás), de nem ad jogot.
 - Típus helyett témák és campusok többes kapcsolótáblákkal; a SPEC 001 REQ-006 típuslistája megszűnik.
-- Háttérdokumentumok fájltárban (helyben könyvtár, élesben objektumtár – 15. modul), csak bejelentkezve,
+- Háttérdokumentumok fájltárban (helyben könyvtár, élesben objektumtár – 16. modul), csak bejelentkezve,
   mindig letöltésként (`Content-Disposition: attachment`), engedélyezett típuslistával és méretkorláttal.
 
 ## Megfontolt alternatívák
@@ -27,7 +27,7 @@ egy része már „beküldött” vagy „visszaküldött” állapotban áll.
 - A nyilvános felületen megjelenő tartalomért a közzétevő felel; a visszaélés ellen a napló és a gyors
   visszavonás véd. Érdemes figyelni, kell-e utólagos moderálás (új nyitott kérdés lehet).
 - Az emlékeztető (REQ-026) tárgytalanná vált (K-11).
-- A 6–10. modul jóváhagyási anyaga a korábbi címkéken (m06…m10) érvényes; ez az ADR a változáskezelés példája.
+- A 6–11. modul jóváhagyási anyaga a korábbi címkéken (m06…m10) érvényes; ez az ADR a változáskezelés példája.
 
 ## MI-közreműködés
 A tervezetet Claude Code készítette a termékgazda válaszai alapján; jóváhagyta: dr. Abonyi János.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse-hook (Edit|Write|MultiEdit): a tesztek gyengítését emberi döntéshez köti (12. modul).
+"""PreToolUse-hook (Edit|Write|MultiEdit): a tesztek gyengítését emberi döntéshez köti (13. modul).
 
 Ha egy tesztfájl módosítása kevesebb ellenőrzést hagyna (assert, expect), vagy kihagyást vezetne be
 (skip, xfail, .only, .todo), a hook nem tilt, hanem rákérdez: a döntés az emberé. Indoklás: a bukó teszt

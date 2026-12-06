@@ -1,6 +1,6 @@
-"""A specifikáció-jóváhagyás hookja (.claude/hooks/jovahagyas.py, 16. modul).
+"""A specifikáció-jóváhagyás hookja (.claude/hooks/jovahagyas.py, 17. modul).
 
-Ugyanúgy teszteljük, mint a 12. modul hookjait: külön folyamatként, a Claude Code által küldött JSON-nal."""
+Ugyanúgy teszteljük, mint a 13. modul hookjait: külön folyamatként, a Claude Code által küldött JSON-nal."""
 
 import json
 import subprocess

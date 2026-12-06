@@ -31,4 +31,4 @@
 Megjegyzés a 16. lépéshez: a szerződésből hiányzott a szerepkör visszavonása (REQ-051) – a szerződés 0.2.0
 változata pótolja (DELETE /api/egysegek/{egysegId}/szerepkorok/{szerepkorId}).
 
-(Az emlékeztető, REQ-026, a 10. modul háttérfeladataival készül; a REQ-028 a K-05 döntésére vár.)
+(Az emlékeztető, REQ-026, a 11. modul háttérfeladataival készül; a REQ-028 a K-05 döntésére vár.)

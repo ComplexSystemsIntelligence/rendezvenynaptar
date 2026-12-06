@@ -51,7 +51,7 @@ body:
     attributes:
       label: Környezet
       description: Változat vagy címke, böngésző vagy eszköz, fejlesztői vagy éles környezet.
-      placeholder: "m11-kesz; Firefox; fejlesztői környezet"
+      placeholder: "m12-kesz; Firefox; fejlesztői környezet"
     validations:
       required: true
   - type: textarea

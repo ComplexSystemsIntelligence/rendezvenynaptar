@@ -1,4 +1,4 @@
-# Riasztási szabályok (15. modul, SPEC 004, REQ-304). Prometheus-formátum; ellenőrzés:
+# Riasztási szabályok (16. modul, SPEC 004, REQ-304). Prometheus-formátum; ellenőrzés:
 #   docker run --rm -v "$PWD/uzemeltetes:/u" --entrypoint promtool prom/prometheus:v3.13.5 check rules /u/riasztasok.yml
 # K-16: a rendszer nem üzemkritikus; élesben nincs megfigyelő kiszolgáló és ügyelet. A szabályok helyben
 # (make megfigyeles) és egy esetleges későbbi megfigyelő számára készültek; a küszöbök technikai javaslatok.

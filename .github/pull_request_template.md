@@ -1,4 +1,4 @@
-<!-- A docs/templates/PR.md szerkezete, kiegészítve (5. modul, docs/agkezeles.md).
+<!-- A docs/templates/PR.md szerkezete, kiegészítve (6. modul, docs/agkezeles.md).
      Ágens is ebből írja a leírást; a szakaszokat ne hagyd ki, ha nem vonatkozik rá, írd: „nincs”. -->
 
 ## Mit és miért

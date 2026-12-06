@@ -20,8 +20,8 @@ szolgáltatójától jönnek.
   az egyetemi címtár nem tartja nyilván, és az egységgazda nem módosíthatná.
 
 ## Következmények
-- A jogosultsági logika tesztelhető a saját kódban (8. és 12. modul).
-- A fejlesztői azonosítási mód veszélyes, ha élesbe kerül: induláskor ellenőrzött tiltás és teszt (13. modul).
+- A jogosultsági logika tesztelhető a saját kódban (9. és 13. modul).
+- A fejlesztői azonosítási mód veszélyes, ha élesbe kerül: induláskor ellenőrzött tiltás és teszt (14. modul).
 
 ## MI-közreműködés
 A tervezetet Claude Code készítette; a fejlesztői mód tiltásának igényét az átnézés vetette fel. Jóváhagyta: dr. Abonyi János.

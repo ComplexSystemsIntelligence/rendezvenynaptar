@@ -1,4 +1,4 @@
-"""Üzemeltetés (15. modul, SPEC 004): készenlét, strukturált napló, kérésazonosító, metrikák."""
+"""Üzemeltetés (16. modul, SPEC 004): készenlét, strukturált napló, kérésazonosító, metrikák."""
 
 import io
 import json

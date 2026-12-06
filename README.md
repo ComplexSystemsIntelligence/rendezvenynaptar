@@ -58,31 +58,32 @@ Az összes parancs leírását a [Makefile](Makefile) tartalmazza, a hibaelhár�
 A tároló a könyv gyakorlataival együtt fejlődik. Minden gyakorlat kiinduló állapota az `mNN-start`, a mintamegoldás az `mNN-kesz` címke:
 
 ```bash
-git switch -c sajat-munkam m08-start    # a 8. gyakorlat kiinduló állapota
-git diff m08-start m08-kesz             # a mintamegoldás változtatásai
+git switch -c sajat-munkam m09-start    # a 9. gyakorlat kiinduló állapota
+git diff m09-start m09-kesz             # a mintamegoldás változtatásai
 ```
 
 | Címke | Állapot |
 |---|---|
 | `m02-start`, `m02-kesz` | a csapat promptkönyvtára (docs/promptkonyvtar.md) |
 | `m03-start`, `m03-kesz` | fejlesztői konténer, PostgreSQL (Compose), közös Claude Code-beállítások |
-| `m04-start`, `m04-kesz` | történettérkép, backlog, Kanban-tábla, Definition of Done |
-| `m05-start`, `m05-kesz` | ágkezelési szabályok, PR- és hibajegy-sablon |
-| `m06-start`, `m06-kesz` | indító tároló → SPEC 001: rendezvények rögzítése, jóváhagyása és közzététele |
-| `m07-start`, `m07-kesz` | architektúra (C4), ADR-0001…0004, OpenAPI-szerződés, PLAN és TASKS |
-| `m08-start`, `m08-kesz` | backend a SPEC 001-hez: API, adatbázis, szerepkörök |
-| `m09-start`, `m09-kesz` | webes felület |
-| `m10-start`, `m10-kesz` | integrációk (SPEC 002): értesítés, iCal, widget, MCP-szerver |
-| `m10-dontesek` | a SPEC 002 nyitott kérdéseinek döntései |
-| `m10-kozos-karbantartas` | SPEC 003: közös karbantartás (ADR-0006) |
-| `m11-start`, `m11-kesz` | mobil (SPEC 005): telepíthető webalkalmazás, Expo-alkalmazás, push |
-| `m12-start`, `m12-kesz` | tesztelés ágenssel: tesztkészlet, tesztvédelem |
-| `m13-start`, `m13-kesz` | kódminőség és biztonság (SPEC 006) |
-| `m14-start`, `m14-kesz` | CI/CD: munkafolyamatok, konténerképek |
-| `m15-start`, `m15-kesz` | élesítés és üzemeltetés (SPEC 004) |
-| `m15-dontesek` | a SPEC 004 nyitott kérdéseinek döntései (éles telepítés virtuális gépen, mentés) |
-| `m16-start`, `m16-kesz` | saját skill, alágens, útvonalhoz kötött szabály, jóváhagyási hook |
-| `m17-start`, `m17-kesz` | MI-használati szabályzat, mérési terv, RACI |
+| `m04-start`, `m04-kesz` | a projekt munkarendje: CLAUDE.md, szabályfájl, commit-uzenet skill, átnéző alágens, hookok, MCP |
+| `m05-start`, `m05-kesz` | történettérkép, backlog, Kanban-tábla, Definition of Done |
+| `m06-start`, `m06-kesz` | ágkezelési szabályok, PR- és hibajegy-sablon |
+| `m07-start`, `m07-kesz` | indító tároló → SPEC 001: rendezvények rögzítése, jóváhagyása és közzététele |
+| `m08-start`, `m08-kesz` | architektúra (C4), ADR-0001…0004, OpenAPI-szerződés, PLAN és TASKS |
+| `m09-start`, `m09-kesz` | backend a SPEC 001-hez: API, adatbázis, szerepkörök |
+| `m10-start`, `m10-kesz` | webes felület |
+| `m11-start`, `m11-kesz` | integrációk (SPEC 002): értesítés, iCal, widget, MCP-szerver |
+| `m11-dontesek` | a SPEC 002 nyitott kérdéseinek döntései |
+| `m11-kozos-karbantartas` | SPEC 003: közös karbantartás (ADR-0006) |
+| `m12-start`, `m12-kesz` | mobil (SPEC 005): telepíthető webalkalmazás, Expo-alkalmazás, push |
+| `m13-start`, `m13-kesz` | tesztelés ágenssel: tesztkészlet, tesztvédelem |
+| `m14-start`, `m14-kesz` | kódminőség és biztonság (SPEC 006) |
+| `m15-start`, `m15-kesz` | CI/CD: munkafolyamatok, konténerképek |
+| `m16-start`, `m16-kesz` | élesítés és üzemeltetés (SPEC 004) |
+| `m16-dontesek` | a SPEC 004 nyitott kérdéseinek döntései (éles telepítés virtuális gépen, mentés) |
+| `m17-start`, `m17-kesz` | csapatszintű munkarend: a spec-ellenorzes skill, a biztonsagi-atnezo alágens, útvonalhoz kötött szabály, jóváhagyási hook tesztekkel, kódgazdák |
+| `m18-start`, `m18-kesz` | MI-használati szabályzat, mérési terv, RACI |
 
 A fő ág (`main`) a legfrissebb, teljes állapot; a 0. gyakorlat ezzel dolgozik.
 

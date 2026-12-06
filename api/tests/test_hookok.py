@@ -1,4 +1,4 @@
-"""A Claude Code projekt-hookjai (.claude/hooks): a tesztvédelem és a „kész” ellenőrzése (12. modul).
+"""A Claude Code projekt-hookjai (.claude/hooks): a tesztvédelem és a „kész” ellenőrzése (13. modul).
 
 A hookok maguk is kódok – ha hibásak, csendben semmit sem védenek. Ezért tesztjük őket: a valódi
 indítási módban, a szabványos bemeneten kapott JSON-nal, külön folyamatként."""
@@ -141,7 +141,7 @@ def test_kesz_hook_bukasnal_2_es_kod_es_uzenet(tmp_path):
     assert "ruff" in ki.stderr and "nem kész" in ki.stderr
 
 
-# --- titokvédelem (13. modul, REQ-502, AC-502a) -------------------------------------------------------
+# --- titokvédelem (14. modul, REQ-502, AC-502a) -------------------------------------------------------
 
 # A tesztben a titokformátumokat darabokból építjük fel, hogy maga a tesztfájl ne tartalmazzon titkot
 # (különben a saját hookunk és a titokkereső is megállítaná).

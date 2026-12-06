@@ -1,4 +1,4 @@
-"""Strukturált naplózás és kérésazonosító (15. modul, SPEC 004).
+"""Strukturált naplózás és kérésazonosító (16. modul, SPEC 004).
 
 Élesben minden naplósor egy JSON-objektum a szabványos kimeneten (12 faktoros alkalmazás: a napló
 eseményfolyam, a gyűjtése a platform dolga). Minden kéréshez tartozik egy azonosító (`X-Request-ID`):

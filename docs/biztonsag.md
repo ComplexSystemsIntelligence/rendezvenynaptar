@@ -1,6 +1,6 @@
 # Biztonsági áttekintés
 
-A rendezvénynaptár biztonsági kontrolljai (13. modul, SPEC 006, ADR-0010). Új funkció előtt és nagyobb változásnál ez a dokumentáció a kiindulópont; a `/security-review` és a Claude-átnézés ehhez méri a változást.
+A rendezvénynaptár biztonsági kontrolljai (14. modul, SPEC 006, ADR-0010). Új funkció előtt és nagyobb változásnál ez a dokumentáció a kiindulópont; a `/security-review` és a Claude-átnézés ehhez méri a változást.
 
 ## Fenyegetésmodell röviden
 
@@ -27,7 +27,7 @@ A rendezvénynaptár biztonsági kontrolljai (13. modul, SPEC 006, ADR-0010). Ú
 | A06 Nem biztonságos tervezés | SPEC, ADR, fenyegetésmodell; kockázati osztály minden SPEC-ben |
 | A07 Hitelesítési hibák | egyetemi SSO (OIDC, PKCE); nincs saját jelszókezelés |
 | A08 Szoftver- vagy adatintegritási hibák | a CI rögzített akcióváltozatokkal; a kiadást ember hozza létre; a képeket a CI építi |
-| A09 Biztonsági naplózás és riasztás hibái | strukturált napló kérésazonosítóval, személyes adat nélkül; riasztási szabályok (15. modul) |
+| A09 Biztonsági naplózás és riasztás hibái | strukturált napló kérésazonosítóval, személyes adat nélkül; riasztási szabályok (16. modul) |
 | A10 Kivételes helyzetek hibás kezelése | RFC 9457 hibaválaszok belső részletek nélkül; a készenléti végpont hibánál sem ad ki kapcsolati adatot |
 
 ## MI-specifikus kockázatok és szabályok
@@ -61,4 +61,4 @@ A rendezvénynaptár biztonsági kontrolljai (13. modul, SPEC 006, ADR-0010). Ú
 | Eszköz és konnektor | a projekt `.mcp.json`-ja csak a saját, csak olvasó szervert tartalmazza; a plugin a könyv tárolójából |
 | Ágens | engedélyező és tiltó szabályok (`.claude/settings.json`); tesztvédelmi, titokvédelmi, jóváhagyási és „kész” hook; fejlesztői konténer |
 | Ellenőrzés | átnézés friss kontextussal és emberrel; `/security-review`; CI: tesztek, mypy, CodeQL, gitleaks, fejlécek |
-| Napló és audit | git-előzmény és pull requestek; CI-napló; strukturált alkalmazásnapló (15. modul) |
+| Napló és audit | git-előzmény és pull requestek; CI-napló; strukturált alkalmazásnapló (16. modul) |

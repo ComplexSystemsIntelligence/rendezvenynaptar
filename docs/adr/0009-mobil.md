@@ -2,7 +2,7 @@
 Dátum: 2026-12-06 · Állapot: elfogadott
 
 ## Kontextus
-A nyilvános naptárat sokan telefonról nézik. A webes felület reszponzív (9. modul), de nem telepíthető, és
+A nyilvános naptárat sokan telefonról nézik. A webes felület reszponzív (10. modul), de nem telepíthető, és
 hálózat nélkül üres. Egy követett rendezvény lemondásáról vagy változásáról értesítés kellene, bejelentkezés nélkül.
 A csapat React- és TypeScript-tudású; natív (Swift, Kotlin) fejlesztő nincs.
 
