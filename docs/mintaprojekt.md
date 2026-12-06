@@ -9,7 +9,7 @@ Egy egyetem több szervezeti egysége rendszeresen szervez rendezvényt. A cél 
 - **közös szerkesztést** tesz lehetővé: több szervezeti egység több szerepkörű munkatársa dolgozik benne, és mindenki csak a saját jogosultsága szerinti rendezvényeket látja és módosítja;
 - **rendezvényenként rögzíti, mi kell hozzá:** helyszín, technika, ellátás, szervezési feladatok, és mindegyikhez felelős és határidő;
 - **kezeli a médiamegjelenést:** a szervező fotós-, videós-, sajtóközlemény- és közösségimédia-igényt rögzíthet, amelyet a kommunikációs munkatársak fogadnak be;
-- **jóváhagyási menetet** követ: a rendezvény csak az arra jogosult jóváhagyó döntése után válik nyilvánossá;
+- **jóváhagyási menettel indult**: az első változatban (SPEC 001) a rendezvény csak az arra jogosult jóváhagyó döntése után vált nyilvánossá; a termékgazda változáskérésére a SPEC 003 (`specs/003-kozos-karbantartas`) ezt közös karbantartásra cserélte – ez a projekt egyik tanulságos fordulata;
 - **megjelenik a honlapon és mobilon:** beágyazható naptár, nyilvános API, iCal-előfizetés, progresszív webalkalmazás és egyszerű natív alkalmazás.
 
 ## Szerepkörök

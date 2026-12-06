@@ -1,5 +1,5 @@
 # Rendezvénynaptár
-Egyetemi rendezvénynaptár, a „Vibe coding és hatékony szoftverfejlesztés MI-ágensekkel” tankönyv mintaprojektje.
+Egyetemi rendezvénynaptár, a „A vibe codingtól az ágensalapú szoftverfejlesztésig” tankönyv mintaprojektje.
 Projektleírás: @docs/mintaprojekt.md · Alapelvek: @docs/alapelvek.md
 
 ## Környezet

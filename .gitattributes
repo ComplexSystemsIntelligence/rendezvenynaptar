@@ -1,0 +1,23 @@
+# Egységes sorvégek minden operációs rendszeren: a tárolóban és a munkakönyvtárban is LF.
+# Enélkül Windows-on a Git CRLF-re alakíthatja a szkripteket, és a konténerben (Linux) a hookok,
+# a shell-szkriptek és a Makefile elhalhatnak (például: /usr/bin/env: 'python3\r': No such file).
+* text=auto eol=lf
+
+# Windows-parancsfájlok: CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Bináris fájlok: nincs sorvégátalakítás, nincs szöveges diff
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.zip binary
+*.gz binary
