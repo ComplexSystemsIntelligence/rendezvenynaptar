@@ -10,7 +10,8 @@
   "workspaceFolder": "/workspaces/rendezvenynaptar",
   "shutdownAction": "stopCompose",
   "features": {
-    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
+    // a Debian trixie alapú képen a moby-csomagok nem érhetők el, ezért a Docker hivatalos CLI-je kell
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": { "moby": false },
     "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
   },
   // A bejelentkezés és a Claude Code beállításai projektenként külön kötetben: túlélik az újraépítést.
