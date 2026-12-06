@@ -11,11 +11,15 @@
       "Bash(pnpm test *)",
       "Bash(pnpm lint *)",
       "Bash(make *)",
-      "Bash(docker compose ps)"
+      "Bash(docker compose ps)",
+      "Bash(docker compose config *)",
+      "Bash(python3 -m unittest *)",
+      "Bash(python3 -m json.tool *)"
     ],
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",
+      "Edit(./.env)",
       "Bash(git push --force *)",
       "Bash(git push origin main)"
     ]
@@ -30,5 +34,40 @@
         "repo": "ComplexSystemsIntelligence/vibe-coding"
       }
     }
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/titokvedelem.py"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/formazas.py"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/kesz.py",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
   }
 }
