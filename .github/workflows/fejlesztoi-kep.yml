@@ -1,0 +1,43 @@
+name: Fejlesztői kép
+
+# Az előre elkészített fejlesztői kép (Python 3.12 + uv, Node.js 22, GitHub CLI) a ghcr.io-ra.
+# A fejlesztői konténer ebből indul, így a megnyitás gyorsabb, és mindenki ugyanazt a változatot kapja.
+on:
+  push:
+    branches: [main]
+    paths: [".devcontainer/kep/**", ".github/workflows/fejlesztoi-kep.yml"]
+  pull_request:
+    paths: [".devcontainer/kep/**", ".github/workflows/fejlesztoi-kep.yml"]
+  schedule:
+    - cron: "17 4 * * 1"   # hetente egyszer: biztonsági frissítések az alapképben
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  kep:
+    name: Fejlesztői kép építése
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: devcontainers/ci@v0.3
+        with:
+          configFile: .devcontainer/kep/devcontainer.json
+          imageName: ghcr.io/complexsystemsintelligence/rendezvenynaptar-fejlesztoi
+          imageTag: latest
+          cacheFrom: ghcr.io/complexsystemsintelligence/rendezvenynaptar-fejlesztoi
+          platform: linux/amd64,linux/arm64
+          push: filter
+          refFilterForPush: refs/heads/main
+          eventFilterForPush: push,schedule,workflow_dispatch
+          runCmd: uv --version && node --version && gh --version

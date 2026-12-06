@@ -1,0 +1,11 @@
+{
+  // Csak az előre elkészített kép építéséhez (.github/workflows/fejlesztoi-kep.yml).
+  // A mindennapi munkához a ../devcontainer.json kell.
+  "name": "rendezvenynaptar-fejlesztoi-kep",
+  "build": { "dockerfile": "Dockerfile" },
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "remoteUser": "vscode"
+}
