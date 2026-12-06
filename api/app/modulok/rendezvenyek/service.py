@@ -114,6 +114,9 @@ def modosit(s: Session, f: Felhasznalo, rendezveny_id: int, adatok: RendezvenyMo
                 mezok=mezok,
             )
         )
+        from app.modulok.push import service as push  # körkörös import elkerülése
+
+        push.modositaskor(s, r, mezok)  # REQ-406: időpont vagy helyszín változása a követőknek
     s.flush()
     s.refresh(r)
     return r

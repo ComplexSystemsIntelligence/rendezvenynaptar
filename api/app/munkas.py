@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import db, modellek  # noqa: F401 – minden modell betöltése
+from app import db, modellek, push_kuldes  # noqa: F401 – minden modell betöltése
 from app.config import beallitasok
 from app.ertesites import Ertesito, KimenoSorErtesito
 from app.modulok.ertesites.models import KimenoErtesites, TeendoEmlekezteto
@@ -150,6 +150,7 @@ def kuldo_beallitasbol() -> Kuldo:
 
 def fut(egyszer: bool = False, varakozas: float = 10.0) -> None:
     kuldo = kuldo_beallitasbol()
+    expo = push_kuldes.ExpoPush(hozzaferes=beallitasok().expo_token)
     db.motor()
     while True:
         b = beallitasok()
@@ -160,6 +161,12 @@ def fut(egyszer: bool = False, varakozas: float = 10.0) -> None:
         with Session(db.motor()) as s:
             kuld_fuggoket(s, kuldo)
             s.commit()
+        if b.push_kuldes:  # SPEC 005: push az Expo szolgáltatásán át; élesben PUSH_KULDES=igen
+            with Session(db.motor()) as s:
+                push_kuldes.kuld(s, expo)
+                push_kuldes.nyugtaz(s, expo)
+                push_kuldes.lejart_feliratkozasok_torlese(s)
+                s.commit()
         if egyszer:
             return
         time.sleep(varakozas)

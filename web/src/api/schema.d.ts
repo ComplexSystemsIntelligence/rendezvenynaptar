@@ -75,6 +75,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/push-feliratkozasok": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Egy eszköz követ egy nyilvános rendezvényt (REQ-404)
+         * @description Bejelentkezés nélkül; csak közzétett, nyilvános rendezvényre. Ismételt kérésre nem duplikál.
+         */
+        post: operations["pushFeliratkozas"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/push-leiratkozasok": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A követés megszüntetése (REQ-405)
+         * @description A token a kérés törzsében van, nem az URL-ben (napló, proxy).
+         */
+        post: operations["pushLeiratkozas"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/bejelentkezes": {
         parameters: {
             query?: never;
@@ -431,6 +471,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        PushFeliratkozas: {
+            /** @description Expo push token; személyes adatot nem tartalmaz, a követés megszűnésekor törlődik */
+            token: string;
+            rendezveny_id: number;
+        };
         /** @enum {string} */
         Allapot: "piszkozat" | "kozzetett" | "lemondott";
         /** @enum {string} */
@@ -800,6 +845,55 @@ export interface operations {
                     "application/json": components["schemas"]["Cimke"][];
                 };
             };
+            429: components["responses"]["TulSokKeres"];
+        };
+    };
+    pushFeliratkozas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushFeliratkozas"];
+            };
+        };
+        responses: {
+            /** @description a feliratkozás rögzítve */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NemTalalhato"];
+            422: components["responses"]["ErvenytelenAdat"];
+            429: components["responses"]["TulSokKeres"];
+        };
+    };
+    pushLeiratkozas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushFeliratkozas"];
+            };
+        };
+        responses: {
+            /** @description a feliratkozás törölve (vagy nem is volt) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: components["responses"]["ErvenytelenAdat"];
             429: components["responses"]["TulSokKeres"];
         };
     };

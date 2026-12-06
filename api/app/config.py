@@ -44,6 +44,9 @@ class Beallitasok:
     naplo_formatum: str = "szoveg"
     naplo_szint: str = "INFO"
     metrika_token: str | None = None
+    # Push (SPEC 005): a munkás küld-e az Expo push szolgáltatásnak; opcionális Expo hozzáférési token
+    push_kuldes: bool = False
+    expo_token: str | None = None
 
     def ellenoriz(self) -> None:
         if self.env not in KORNYEZETEK:
@@ -96,6 +99,8 @@ def betolt() -> Beallitasok:
         naplo_formatum=os.environ.get("NAPLO_FORMATUM", "json" if env == "eles" else "szoveg"),
         naplo_szint=os.environ.get("NAPLO_SZINT", "INFO"),
         metrika_token=os.environ.get("METRIKA_TOKEN") or None,
+        push_kuldes=os.environ.get("PUSH_KULDES", "") == "igen",
+        expo_token=os.environ.get("EXPO_TOKEN") or None,
     )
     b.ellenoriz()
     return b
