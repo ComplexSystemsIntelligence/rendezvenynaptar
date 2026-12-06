@@ -47,3 +47,18 @@ A rendezvénynaptár biztonsági kontrolljai (13. modul, SPEC 006, ADR-0010). Ú
 | minden pull requesten | Claude-átnézés, emberi átnézés; szükség szerint `/security-review` | ember dönt |
 | hetente | függőségvizsgálat, CodeQL a teljes kódon, mutációs tesztelés | nem; issue lesz belőle |
 | kiadáskor | SBOM a képekhez | nem |
+
+## Az ágens munkakörnyezete és a mélységi védelem
+
+- **Külső határ.** Az ágens a fejlesztői konténerben dolgozik (`.devcontainer/`); ez a munkamenet határa: a fájleszközök, az MCP-szerverek és a hookok is ezen belül futnak. A jóváhagyások teljes kikapcsolása csak ezen a határon belül megengedett.
+- **Beépített sandbox.** Aki konténer nélkül, a saját gépén (macOS, Linux, WSL2) dolgozik, kapcsolja be a Claude Code sandboxát (`/sandbox`), és a hitelesítő mappákat (például `~/.ssh`) tiltsa olvasásra. A konténeren belül nem használjuk: ott csak gyengített üzemmódban indulna, és a Docker-parancsokat ki kellene venni alóla.
+- **Hálózati engedélylista.** Csak a munkához szükséges, szűk tartományok; tág, közös tartomány (például `github.com`) nem kerül rá.
+
+| Réteg | Kontroll a rendezvénynaptárban |
+|:--|:--|
+| Fiók és hozzáférés | egyetemi SSO; a tároló írási joga csak a csapatnak; ágvédelem |
+| Adat | `.env` olvasása tiltva; mintaadat kitalált szereplőkkel; személyes adat nem kerül a munkamenetbe |
+| Eszköz és konnektor | a projekt `.mcp.json`-ja csak a saját, csak olvasó szervert tartalmazza; a plugin a könyv tárolójából |
+| Ágens | engedélyező és tiltó szabályok (`.claude/settings.json`); tesztvédelmi, titokvédelmi, jóváhagyási és „kész” hook; fejlesztői konténer |
+| Ellenőrzés | átnézés friss kontextussal és emberrel; `/security-review`; CI: tesztek, mypy, CodeQL, gitleaks, fejlécek |
+| Napló és audit | git-előzmény és pull requestek; CI-napló; strukturált alkalmazásnapló (15. modul) |
