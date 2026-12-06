@@ -29,3 +29,16 @@ updates:
     ignore:
       - dependency-name: node
         update-types: ["version-update:semver-major"]
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule: { interval: weekly }
+    groups:
+      mobil: { patterns: ["*"] }
+    # Az Expo SDK és a hozzá illő natív modulok együtt, `npx expo install --fix`-szel frissülnek (11. modul)
+    ignore:
+      - dependency-name: "expo*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-native*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

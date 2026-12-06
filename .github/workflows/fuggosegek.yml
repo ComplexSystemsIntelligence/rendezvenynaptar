@@ -1,0 +1,38 @@
+# Ismert sebezhetőségek a függőségekben (13. modul). Hetente és kézzel: egy új figyelmeztetés nem a
+# pull request hibája, ezért nem kapu; a talált tételből issue vagy Dependabot-frissítés lesz.
+name: Függőségek ellenőrzése
+
+on:
+  schedule:
+    - cron: "41 4 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.2
+      - name: pip-audit a zárolt függőségekre
+        working-directory: api
+        run: |
+          uv export --frozen --no-dev --no-hashes --format requirements-txt > /tmp/kovetelmenyek.txt
+          uvx pip-audit --strict -r /tmp/kovetelmenyek.txt
+  felulet:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: web/package.json
+      - run: pnpm audit --prod
+        working-directory: web
+  mobil:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm audit --omit=dev
+        working-directory: mobile

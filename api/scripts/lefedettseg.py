@@ -14,7 +14,10 @@ API = Path(__file__).parents[1]
 SPECEK = sorted((API.parent / "specs").glob("*/SPEC.md"))
 
 # Tudatos, indokolt kivételek – a PR-ban is ezek szerepelnek
-KIVETELEK = {}
+KIVETELEK = {
+    "REQ-503": "CI-ellenőrzés: mypy a backend- és a „kész” körben, CodeQL (.github/workflows/codeql.yml)",
+    "REQ-505": "heti munkafolyamat (fuggosegek.yml) és SBOM a kiadásban (kiadas.yml)",
+}
 RESZLEGES = {
     "REQ-028": "a K-05 döntésére vár; addig a jóváhagyott rendezvény csak megjegyzésben módosítható",
     "REQ-050": "OIDC-folyamat helyettesített szolgáltatóval tesztelve; valódi SSO-val: kézi ellenőrzés",
