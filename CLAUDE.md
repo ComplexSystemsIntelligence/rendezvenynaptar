@@ -67,11 +67,8 @@ Projektleírás: @docs/mintaprojekt.md · Alapelvek: @docs/alapelvek.md
 - Éles telepítés: compose.eles.yaml egy virtuális gépen (K-15); a titkok a gépen, a .env.eles-ben. Nagyobb migráció előtt: `make visszaallitas-proba`
 - Az ágensnek nincs éles hozzáférése: éles adatbázison, titokkal, telepítéssel ember dolgozik. Naplót csak kiexportálva, átnézés után kapsz
 
-## Mobil (11. modul, SPEC 005, ADR-0009)
-- A service worker döntései a web/src/pwa/strategia.ts-ben, tesztelve; bejelentkezett vagy módosító kérést soha ne gyorsítótárazz
-- A mobilalkalmazás (mobile/) csak a nyilvános API-t használja; függőséget `npx expo install`-lal vagy az SDK bundledNativeModules szerinti változattal adj hozzá
-- Push csak a kimenő sorba (app/modulok/push/service.py), a változás tranzakciójában; a küldés a munkás dolga
-- `make test-mobil` · a push valódi eszközön, fejlesztői builddel próbálható ki
+## Mobil
+- Útvonalhoz kötött szabályok: .claude/rules/mobil.md (web/src/pwa, mobile, push)
 
 ## Biztonság (13. modul, SPEC 006, ADR-0010, docs/biztonsag.md)
 - Titkot ne írj fájlba; a .env fájlokat ne olvasd és ne írd (a titokvédelmi hook megtagadja); tesztben a titokformátumot darabokból építsd
