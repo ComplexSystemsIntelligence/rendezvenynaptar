@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "PE Rendezvények",
+    "slug": "rendezvenynaptar",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": { "image": "./assets/splash-icon.png", "backgroundColor": "#ffffff", "resizeMode": "contain" },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "hu.uni_pannon.rendezvenynaptar"
+    },
+    "android": {
+      "package": "hu.uni_pannon.rendezvenynaptar",
+      "adaptiveIcon": {
+        "backgroundColor": "#285780",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [["expo-notifications", { "color": "#285780" }]],
+    "web": { "favicon": "./assets/favicon.png" }
+  }
+}

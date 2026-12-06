@@ -5,7 +5,7 @@ Projektleírás: @docs/mintaprojekt.md · Alapelvek: @docs/alapelvek.md
 ## Környezet
 - Fejlesztői konténer: .devcontainer/ (Python 3.12, Node.js 22, gh, Claude Code) – VS Code: „Reopen in Container”
 - Adatbázis: `docker compose up -d` (PostgreSQL 17, localhost:5432); kapcsolat: .env.example alapján .env
-- Szerkezet: api/ (FastAPI, 8. modul), web/ (React + TypeScript + Vite, 9. modul); tervezett: mobile/ (Expo)
+- Szerkezet: api/ (FastAPI, 8. modul), web/ (React + TypeScript + Vite, 9. modul), mobile/ (Expo, npm, 11. modul)
 
 ## Parancsok (Makefile)
 - `make db` · `make migracio` · `make api` (http://localhost:8000/docs)
@@ -66,3 +66,9 @@ Projektleírás: @docs/mintaprojekt.md · Alapelvek: @docs/alapelvek.md
 - Új riasztási szabályhoz teendő kell a docs/uzemeltetes.md-ben (a test_uzemeltetes.py ellenőrzi)
 - Éles telepítés: compose.eles.yaml egy virtuális gépen (K-15); a titkok a gépen, a .env.eles-ben. Nagyobb migráció előtt: `make visszaallitas-proba`
 - Az ágensnek nincs éles hozzáférése: éles adatbázison, titokkal, telepítéssel ember dolgozik. Naplót csak kiexportálva, átnézés után kapsz
+
+## Mobil (11. modul, SPEC 005, ADR-0009)
+- A service worker döntései a web/src/pwa/strategia.ts-ben, tesztelve; bejelentkezett vagy módosító kérést soha ne gyorsítótárazz
+- A mobilalkalmazás (mobile/) csak a nyilvános API-t használja; függőséget `npx expo install`-lal vagy az SDK bundledNativeModules szerinti változattal adj hozzá
+- Push csak a kimenő sorba (app/modulok/push/service.py), a változás tranzakciójában; a küldés a munkás dolga
+- `make test-mobil` · a push valódi eszközön, fejlesztői builddel próbálható ki

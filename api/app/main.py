@@ -17,6 +17,7 @@ from app.modulok.jogosultsag.routes import router as jogosultsag
 from app.modulok.jogosultsag.szerepkorok import router as szerepkorok
 from app.modulok.kozzetetel.routes import router as kozzetetel
 from app.modulok.munkafolyamat.routes import router as munkafolyamat
+from app.modulok.push.routes import router as push
 from app.modulok.rendezvenyek.routes import router as rendezvenyek
 
 
@@ -58,6 +59,7 @@ def letrehoz() -> FastAPI:
     app.include_router(metrika.router(b.metrika_token))
 
     app.include_router(kozzetetel)
+    app.include_router(push)
     app.include_router(jogosultsag)
     app.include_router(szerepkorok)
     app.include_router(rendezvenyek)

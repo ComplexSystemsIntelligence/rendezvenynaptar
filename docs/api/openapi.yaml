@@ -1,14 +1,15 @@
 openapi: 3.1.0
 info:
   title: Rendezvénynaptár API
-  version: 0.5.0
+  version: 0.6.0
   description: |
     A rendezvénynaptár szerződése (ADR-0004: szerződés előbb). A végpontok a SPEC 001 követelményeit
     valósítják meg; a REQ-azonosítók a műveletek leírásában szerepelnek.
     Hibák: RFC 9457 Problem Details (application/problem+json).
     Hitelesítés: munkamenet-süti (`rn_session`) az OpenID Connect-bejelentkezés után (ADR-0003).
 
-    Változások: 0.5.0 (SPEC 003, ADR-0006: közös karbantartás) – a beküldés, jóváhagyás, visszaküldés megszűnik,
+    Változások: 0.6.0 (SPEC 005) – push-feliratkozás nyilvános rendezvényre (visszafelé kompatibilis bővítés).
+    0.5.0 (SPEC 003, ADR-0006: közös karbantartás) – a beküldés, jóváhagyás, visszaküldés megszűnik,
     helyette közzététel (REQ-203); bármely munkatárs szerkeszthet (REQ-201, REQ-202), a napló a módosított mezőket
     is rögzíti; témák és campusok (REQ-204…206) a típus helyett, /api/public/temak, /api/public/campusok;
     háttérdokumentumok (REQ-207); a jóváhagyó szerepkör megszűnik. Nem visszafelé kompatibilis.
@@ -107,6 +108,41 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/Cimke' }
+        '429': { $ref: '#/components/responses/TulSokKeres' }
+
+  /api/public/push-feliratkozasok:
+    post:
+      tags: [nyilvános]
+      operationId: pushFeliratkozas
+      summary: Egy eszköz követ egy nyilvános rendezvényt (REQ-404)
+      description: Bejelentkezés nélkül; csak közzétett, nyilvános rendezvényre. Ismételt kérésre nem duplikál.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PushFeliratkozas' }
+      responses:
+        '204': { description: a feliratkozás rögzítve }
+        '404': { $ref: '#/components/responses/NemTalalhato' }
+        '422': { $ref: '#/components/responses/ErvenytelenAdat' }
+        '429': { $ref: '#/components/responses/TulSokKeres' }
+
+  /api/public/push-leiratkozasok:
+    post:
+      tags: [nyilvános]
+      operationId: pushLeiratkozas
+      summary: A követés megszüntetése (REQ-405)
+      description: A token a kérés törzsében van, nem az URL-ben (napló, proxy).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PushFeliratkozas' }
+      responses:
+        '204': { description: a feliratkozás törölve (vagy nem is volt) }
+        '422': { $ref: '#/components/responses/ErvenytelenAdat' }
         '429': { $ref: '#/components/responses/TulSokKeres' }
 
   /api/auth/bejelentkezes:
@@ -572,6 +608,17 @@ components:
           schema: { $ref: '#/components/schemas/Problema' }
 
   schemas:
+    PushFeliratkozas:
+      type: object
+      additionalProperties: false
+      required: [token, rendezveny_id]
+      properties:
+        token:
+          type: string
+          maxLength: 200
+          pattern: '^Expo(nent)?PushToken\[[A-Za-z0-9_-]{10,120}\]$'
+          description: Expo push token; személyes adatot nem tartalmaz, a követés megszűnésekor törlődik
+        rendezveny_id: { type: integer }
     Allapot:
       type: string
       enum: [piszkozat, kozzetett, lemondott]

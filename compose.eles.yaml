@@ -24,6 +24,7 @@ x-alkalmazas: &alkalmazas
     SMTP_GAZDA: ${SMTP_GAZDA:-}
     SMTP_PORT: ${SMTP_PORT:-25}
     METRIKA_TOKEN: ${METRIKA_TOKEN:-}
+    PUSH_KULDES: ${PUSH_KULDES:-nem}   # SPEC 005: igen = a munkás push-értesítést küld
   depends_on:
     db: { condition: service_healthy }
 

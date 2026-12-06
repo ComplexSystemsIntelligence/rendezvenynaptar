@@ -32,6 +32,10 @@ def vegrehajt(
         r.kozzeteve = r.kozzeteve or datetime.now(UTC)  # az első közzététel ideje marad
     s.add(NaploBejegyzes(rendezveny_id=r.id, felhasznalo_id=f.id, regi_allapot=regi, uj_allapot=uj))
     s.flush()
+    if muvelet == Muvelet.lemondas:  # REQ-406: a rendezvényt követő eszközök
+        from app.modulok.push import service as push
+
+        push.lemondaskor(s, r)
     if muvelet == Muvelet.lemondas and r.mediaigenyek:  # REQ-027: a médiaigények kezelői
         cimzettek = [k.email for k in szerepkor_birtokosai(s, Szerep.kommunikacio)]
         ertesito.kuld(cimzettek, f"Elmarad: {r.cim}", "A rendezvényt lemondták; a médiaigények tárgytalanok.")
