@@ -1,0 +1,5 @@
+# Az ágenskonfiguráció gazdái (17. modul). A változtatásukhoz a gazda jóváhagyása kell,
+# ha a fő ág védelme megköveteli a kódgazdák átnézését.
+/CLAUDE.md          @ComplexSystemsIntelligence/rendezvenynaptar-gazdak
+/.claude/           @ComplexSystemsIntelligence/rendezvenynaptar-gazdak
+/.claude/hooks/     @ComplexSystemsIntelligence/rendezvenynaptar-biztonsag
