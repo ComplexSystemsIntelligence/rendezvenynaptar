@@ -10,8 +10,6 @@
   "workspaceFolder": "/workspaces/rendezvenynaptar",
   "shutdownAction": "stopCompose",
   "features": {
-    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
-    "ghcr.io/devcontainers/features/github-cli:1": {},
     "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
     "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
   },
@@ -24,7 +22,7 @@
     "RN_FEJLESZTOI_KONTENER": "1"
   },
   "remoteUser": "vscode",
-  "postCreateCommand": "pip install --user uv && corepack enable && (test -f .env || cp .env.example .env)",
+  "postCreateCommand": "corepack enable && (test -f .env || cp .env.example .env)",
   "forwardPorts": [5173, 8000, 8025, 8081],
   "portsAttributes": {
     "5173": { "label": "Felület (make web)" },
