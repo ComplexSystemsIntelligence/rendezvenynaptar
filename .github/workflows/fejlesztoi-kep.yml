@@ -37,7 +37,6 @@ jobs:
           imageTag: latest
           cacheFrom: ghcr.io/complexsystemsintelligence/rendezvenynaptar-fejlesztoi
           platform: linux/amd64,linux/arm64
-          push: filter
-          refFilterForPush: refs/heads/main
-          eventFilterForPush: push,schedule,workflow_dispatch
+          # feltöltés csak a main ágról (push, ütemezett és kézi futás), pull requestnél csak építés
+          push: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'always' || 'never' }}
           runCmd: uv --version && node --version && gh --version
