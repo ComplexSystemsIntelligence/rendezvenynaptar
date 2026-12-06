@@ -1,0 +1,69 @@
+name: Hibabejelentés
+description: Valami nem úgy működik, ahogy a specifikáció vagy a felület ígéri.
+title: "[Hiba] "
+labels: ["hiba"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Köszönjük a bejelentést. Minél pontosabban írod le a lépéseket, annál gyorsabban
+        reprodukálható a hiba – embernek és ágensnek egyaránt. Biztonsági hibát ne itt
+        jelents, hanem a SECURITY.md szerint.
+  - type: dropdown
+    id: felulet
+    attributes:
+      label: Hol jelentkezik?
+      options:
+        - Webes felület
+        - Nyilvános API, iCal vagy widget
+        - Mobilalkalmazás
+        - Értesítés (levél, push)
+        - Egyéb
+    validations:
+      required: true
+  - type: textarea
+    id: lepesek
+    attributes:
+      label: A hiba előidézésének lépései
+      description: Számozott lépések egy kiinduló állapotból (például a mintaadatokkal).
+      placeholder: |
+        1. Bejelentkezem szervezőként.
+        2. Megnyitom a „…” rendezvényt.
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: vart
+    attributes:
+      label: Várt viselkedés
+      description: Ha tudod, hivatkozz a követelményre (például REQ-027).
+    validations:
+      required: true
+  - type: textarea
+    id: tapasztalt
+    attributes:
+      label: Tapasztalt viselkedés
+      description: Hibaüzenet, rossz adat, képernyőkép.
+    validations:
+      required: true
+  - type: input
+    id: kornyezet
+    attributes:
+      label: Környezet
+      description: Változat vagy címke, böngésző vagy eszköz, fejlesztői vagy éles környezet.
+      placeholder: "m11-kesz; Firefox; fejlesztői környezet"
+    validations:
+      required: true
+  - type: textarea
+    id: naplo
+    attributes:
+      label: Naplórészlet (ha van)
+      description: Csak átnézett részletet illessz be, a kérésazonosítóval.
+      render: text
+  - type: checkboxes
+    id: adatvedelem
+    attributes:
+      label: Adatvédelem
+      options:
+        - label: A bejelentésben nincs személyes adat, jelszó, token vagy más titok.
+          required: true

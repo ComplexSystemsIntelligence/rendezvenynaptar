@@ -1,6 +1,6 @@
 # PR: A SPEC 001 backendje (TASKS 1–18)
 
-**Ág:** `feature/001-backend` (a mintaprojektben: `modul-08`) · **Kockázati osztály:** R2 · **Átnéző:** két fő (J3)
+**Ág:** `feature/001-backend` (a mintaprojektben: `modul-08`) · **Kockázati osztály:** R2 · **Átnéző:** két fő (J4)
 
 ## Mit és miért
 A jóváhagyott PLAN 001 szerinti moduláris monolit backend: rögzítés, jóváhagyási munkafolyamat, igények,
