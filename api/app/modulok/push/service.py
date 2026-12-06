@@ -26,9 +26,8 @@ def feliratkozik(s: Session, token: str, rendezveny_id: int) -> None:
     ):
         return
     if (
-        s.scalar(select(func.count()).where(PushFeliratkozas.token == token))
-        >= LEGTOBB_FELIRATKOZAS_TOKENENKENT
-    ):
+        s.scalar(select(func.count()).where(PushFeliratkozas.token == token)) or 0
+    ) >= LEGTOBB_FELIRATKOZAS_TOKENENKENT:
         raise Problema(429, "Ez az eszköz túl sok rendezvényt követ.")
     s.add(PushFeliratkozas(token=token, rendezveny_id=r.id))
 

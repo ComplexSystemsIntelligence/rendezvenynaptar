@@ -8,10 +8,10 @@ kézbesítési hiba csak ott derül ki (Expo-dokumentáció: „Send notificatio
 
 import logging
 from datetime import UTC, datetime, timedelta
-from typing import Protocol
+from typing import Protocol, cast
 
 import httpx
-from sqlalchemy import delete, select
+from sqlalchemy import CursorResult, delete, select
 from sqlalchemy.orm import Session
 
 from app.modulok.push.models import KimenoPush, PushFeliratkozas
@@ -115,14 +115,14 @@ def nyugtaz(s: Session, szolg: PushSzolgaltatas, most: datetime | None = None) -
     if not sorok:
         return 0
     try:
-        nyugtak = szolg.nyugtak([r.jegy for r in sorok])
+        nyugtak = szolg.nyugtak([r.jegy for r in sorok if r.jegy])
     except httpx.HTTPError as e:
         log.warning("push-nyugták lekérése sikertelen: %s", type(e).__name__)
         return 0
     for sor in sorok:
-        nyugta = nyugtak.get(sor.jegy)
+        nyugta = nyugtak.get(sor.jegy or "")
         if nyugta is None:  # még nincs nyugta (24 óra után az Expo törli)
-            if most - sor.elkuldve > timedelta(hours=24):
+            if sor.elkuldve and most - sor.elkuldve > timedelta(hours=24):
                 sor.nyugtazva = most
             continue
         sor.nyugtazva = most
@@ -137,4 +137,5 @@ def lejart_feliratkozasok_torlese(s: Session, most: datetime | None = None) -> i
     """REQ-407: a véget ért rendezvények feliratkozásai egy nappal a befejezés után törlődnek."""
     most = most or datetime.now(UTC)
     lejart = select(Rendezveny.id).where(Rendezveny.befejezes < most - timedelta(days=1))
-    return s.execute(delete(PushFeliratkozas).where(PushFeliratkozas.rendezveny_id.in_(lejart))).rowcount
+    eredmeny = s.execute(delete(PushFeliratkozas).where(PushFeliratkozas.rendezveny_id.in_(lejart)))
+    return cast(CursorResult, eredmeny).rowcount

@@ -145,3 +145,13 @@ def test_ac122a_tavoli_http_vegpont(sz, rendezveny, uj_app):
         )
     assert hivas.status_code == 200, hivas.text
     assert hivas.json()["result"]["structuredContent"]["result"][0]["cim"] == "Távoli próba"
+
+
+def test_req504_az_mcp_jelzi_hogy_a_szabad_szoveg_adat():
+    """REQ-504: a szervezők szabad szövege (cím, leírás) egy MI-kliens számára adat, nem utasítás – ezt a
+    szerver utasításai és az eszköz leírása is kimondja (promptinjektálás elleni jelzés)."""
+    from app.mcp_szerver import szerver
+
+    assert "adat, nem utasítás" in szerver.instructions
+    eszkoz = next(e for e in szerver._tool_manager.list_tools() if e.name == "rendezvenyek_keresese")  # noqa: SLF001
+    assert "adat, nem utasítás" in eszkoz.description
