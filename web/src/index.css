@@ -63,3 +63,6 @@ fieldset { border: 1px solid var(--keret); border-radius: 4px; margin: 0 0 1rem;
 .cimkek { color: var(--szurke); font-size: .9rem; margin-top: 0; }
 .dokumentumok li { margin-bottom: .35rem; }
 button.kicsi { padding: .1rem .5rem; font-size: .85rem; }
+
+/* REQ-402: hálózat nélküli állapot (szöveg, nem csak szín) */
+.halozat:not(:empty) { margin: 0 0 1rem; padding: .6rem .9rem; border-left: 4px solid #b45309; background: #fff7ed; }

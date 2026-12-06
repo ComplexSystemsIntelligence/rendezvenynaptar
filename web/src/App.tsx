@@ -1,5 +1,6 @@
 import { createBrowserRouter, Link, NavLink, Outlet, RouterProvider, type RouteObject } from "react-router";
 import { AzonositasSzolgaltato, useAzonositas } from "./azonositas";
+import { HalozatJelzo } from "./komponensek/HalozatJelzo";
 import { Belepes } from "./oldalak/Belepes";
 import { Mediaigenyek } from "./oldalak/Mediaigenyek";
 import { Naptar } from "./oldalak/Naptar";
@@ -22,6 +23,7 @@ function Keret() {
         </nav>
       </header>
       <main id="tartalom" tabIndex={-1}>
+        <HalozatJelzo />
         <Outlet />
       </main>
     </>
