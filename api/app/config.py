@@ -27,8 +27,8 @@ class Beallitasok:
     smtp_gazda: str | None = None
     smtp_port: int = 25
     smtp_felado: str = "rendezvenynaptar@uni-pannon.hu"
-    # REQ-026: hány munkanap után menjen emlékeztető (K-03: 3). A jóváhagyás megszűnésével (ADR-0006) a
-    # tárgya nyitott (K-11), ezért a munkás addig nem küld emlékeztetőt.
+    # REQ-211 (K-11): a teendők határideje előtt hány munkanappal menjen emlékeztető (K-03 száma: 3);
+    # 0 vagy üres: nincs emlékeztető
     emlekezteto_munkanap: int | None = 3
     # Nyilvános API sebességkorlátja (NFR-04): kérés / perc / kliens – technikai alapérték (PLAN 002)
     nyilvanos_korlat_perc: int = 120

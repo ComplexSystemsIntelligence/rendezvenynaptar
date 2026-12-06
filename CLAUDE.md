@@ -10,7 +10,7 @@ Projektleírás: @docs/mintaprojekt.md · Alapelvek: @docs/alapelvek.md
 ## Parancsok (Makefile)
 - `make db` · `make migracio` · `make api` (http://localhost:8000/docs)
 - `make test-api` – pytest a rendezveny_teszt adatbázison; `make lint-api` – ruff
-- `make munkas` – értesítések (az emlékeztető a K-11 döntéséig szünetel); levelek: http://localhost:8025 (Mailpit)
+- `make munkas` – értesítések és teendő-emlékeztetők (REQ-211); levelek: http://localhost:8025 (Mailpit)
 - `make web` (http://localhost:5173) · `make test-web` · `make lint-web`
 - Gyors kör: `make gyors` (ruff + adatbázis nélküli tesztek) · PR előtt: `make ellenorzes` és `make e2e`
 - Mélyebb: `make kodlefedettseg` (küszöb a pyproject.toml-ban) · `make mutacio` (mutmut)

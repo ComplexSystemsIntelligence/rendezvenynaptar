@@ -2,7 +2,7 @@
 
 from app.db import Alap
 from app.modulok.dokumentumok.models import Dokumentum
-from app.modulok.ertesites.models import Emlekezteto, KimenoErtesites
+from app.modulok.ertesites.models import KimenoErtesites, TeendoEmlekezteto
 from app.modulok.igenyek.models import Mediaigeny, MediaigenyAllapot, SzervezesiIgeny
 from app.modulok.jogosultsag.models import Egyseg, Felhasznalo, Szerep, Szerepkor
 from app.modulok.munkafolyamat.models import NaploBejegyzes
@@ -12,7 +12,7 @@ __all__ = [
     "Alap",
     "Allapot",
     "Egyseg",
-    "Emlekezteto",
+    "TeendoEmlekezteto",
     "KimenoErtesites",
     "Felelos",
     "Felhasznalo",
